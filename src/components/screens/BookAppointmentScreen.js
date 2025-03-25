@@ -4,6 +4,7 @@ import { Card, ContentContainer } from '../ui-atoms/Card';
 import { H1Text, H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import { PrimaryButton, BackButton } from '../ui-atoms/Buttons';
 import { SelectionOption } from '../ui-atoms/SelectionOption';
+import GradientLayout from '../layouts/GradientLayout';
 
 // Unsplash image URLs for doctor images
 const DOCTOR_IN_PERSON_IMAGE = 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80';
@@ -75,7 +76,7 @@ const LocationSelector = ({ location, onPress }) => {
 };
 
 const BookAppointmentScreen = ({ navigation }) => {
-  const [sessionType, setSessionType] = useState('inPerson');
+  const [sessionType, setSessionType] = useState('in-person');
   const [selectedDate, setSelectedDate] = useState('Mon, 24 Feb');
   const [selectedTime, setSelectedTime] = useState(null);
   const [location, setLocation] = useState('Stance, HSR layout');
@@ -85,8 +86,12 @@ const BookAppointmentScreen = ({ navigation }) => {
   };
 
   const handleProceed = () => {
-    console.log('Proceeding to confirm appointment');
-    // Navigate to confirmation screen
+    navigation.navigate('BookingCrosscheck', {
+      sessionType,
+      location,
+      date: selectedDate,
+      time: selectedTime
+    });
   };
 
   const handleLocationPress = () => {
@@ -114,28 +119,34 @@ const BookAppointmentScreen = ({ navigation }) => {
   ];
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.scrollView}>
-        <Card style={styles.card}>
+    <GradientLayout>
+      <ScrollView 
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollViewContent}
+      >
+        <ContentContainer style={styles.container}>
           <View style={styles.header}>
-            <BackButton onPress={handleBack} style={styles.backButton} />
-            <H1Text style={styles.title}>Book Appointment</H1Text>
+            <BackButton onPress={handleBack} />
+            <H1Text>Book Appointment</H1Text>
           </View>
 
-          <H2Text style={styles.sectionTitle}>Session type</H2Text>
-          <View style={styles.sessionTypeContainer}>
-            <SessionTypeOption
-              title="In Person"
-              imageUrl={DOCTOR_IN_PERSON_IMAGE}
-              selected={sessionType === 'inPerson'}
-              onPress={() => setSessionType('inPerson')}
-            />
-            <SessionTypeOption
-              title="Online"
-              imageUrl={DOCTOR_ONLINE_IMAGE}
-              selected={sessionType === 'online'}
-              onPress={() => setSessionType('online')}
-            />
+          <View style={styles.section}>
+            <H2Text style={styles.sectionTitle}>Session Type</H2Text>
+            <View style={styles.sessionTypeContainer}>
+              <SessionTypeOption
+                title="In Person"
+                imageUrl={DOCTOR_IN_PERSON_IMAGE}
+                selected={sessionType === 'in-person'}
+                onPress={() => setSessionType('in-person')}
+              />
+              <SessionTypeOption
+                title="Online"
+                imageUrl={DOCTOR_ONLINE_IMAGE}
+                selected={sessionType === 'online'}
+                onPress={() => setSessionType('online')}
+              />
+            </View>
           </View>
 
           <H2Text style={styles.sectionTitle}>Session details</H2Text>
@@ -187,7 +198,7 @@ const BookAppointmentScreen = ({ navigation }) => {
               </SmallText>
             </View>
           </View>
-        </Card>
+        </ContentContainer>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -197,43 +208,31 @@ const BookAppointmentScreen = ({ navigation }) => {
           disabled={!selectedTime}
         />
       </View>
-    </View>
+    </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#1E2A47',
-  },
   scrollView: {
     flex: 1,
   },
-  card: {
-    backgroundColor: '#F5F7F0',
-    borderRadius: 20,
-    marginTop: 60,
-    marginBottom: 20,
-    marginHorizontal: 0,
+  scrollViewContent: {
+    paddingTop: 10,
     paddingBottom: 20,
+  },
+  container: {
+    flex: 1,
+    padding: 20,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 24,
   },
-  backButton: {
-    marginRight: 16,
-  },
-  title: {
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
+  section: {
+    marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 20,
-    color: '#1E2A47',
-    marginTop: 24,
     marginBottom: 16,
   },
   sessionTypeContainer: {

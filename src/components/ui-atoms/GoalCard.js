@@ -3,12 +3,14 @@ import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
 import { H1Text, H2Text, BodyText, SmallText } from './Typography';
 import { PrimaryButton } from './Buttons';
 import HealthRings from './HealthRings';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 
 /**
  * ClockIcon - Simple clock icon component
  */
 const ClockIcon = () => (
-  <View style={styles.clockIcon} />
+  <Ionicons name="time-outline" size={14} color="#1E2A47" />
 );
 
 /**
@@ -40,6 +42,8 @@ export const GoalCard = ({
   onGoalPress,
   onTabChange
 }) => {
+  const navigation = useNavigation();
+  
   // Default subgoals if none provided
   const defaultSubGoals = [
     { title: 'Increase Gluteal Strength', color: '#F5B041' },
@@ -48,6 +52,10 @@ export const GoalCard = ({
   ];
 
   const goalsToShow = subGoals.length > 0 ? subGoals : defaultSubGoals;
+
+  const handleProfilePress = () => {
+    navigation.navigate('Profile');
+  };
 
   return (
     <View style={styles.container}>
@@ -58,13 +66,16 @@ export const GoalCard = ({
         </View>
         <View style={styles.headerIcons}>
           <TouchableOpacity style={styles.iconButton}>
-            <View style={styles.calendarIcon} />
+            <Ionicons name="calendar" size={20} color="#1E2A47" />
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconButton}>
-            <View style={styles.notificationIcon} />
+            <Ionicons name="notifications-outline" size={20} color="#1E2A47" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.profileButton}>
-            <View style={styles.profileIcon} />
+          <TouchableOpacity 
+            style={styles.profileButton}
+            onPress={handleProfilePress}
+          >
+            <Ionicons name="person" size={22} color="#1E2A47" />
           </TouchableOpacity>
         </View>
       </View>
@@ -117,11 +128,7 @@ export const GoalCard = ({
             <HealthRings 
               size={65} 
               strokeWidth={8}
-              rings={[
-                { progress: 85, color: '#F5B041' }, // Orange (inner)
-                { progress: 60, color: '#52BE80' }, // Green (middle)
-                { progress: 75, color: '#E67E22' }  // Dark Orange (outer)
-              ]}
+              rings={progressRings}
             />
           </View>
         </View>
@@ -167,20 +174,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E0E0E0',
   },
-  calendarIcon: {
-    width: 20,
-    height: 20,
-    borderWidth: 1,
-    borderColor: '#1E2A47',
-    borderRadius: 2,
-  },
-  notificationIcon: {
-    width: 18,
-    height: 18,
-    borderWidth: 1,
-    borderColor: '#1E2A47',
-    borderRadius: 9,
-  },
   profileButton: {
     width: 40,
     height: 40,
@@ -190,11 +183,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginLeft: 8,
     overflow: 'hidden',
-  },
-  profileIcon: {
-    width: 40,
-    height: 40,
-    backgroundColor: '#D3D3D3',
   },
   appointmentButton: {
     backgroundColor: '#1E2A47',
@@ -258,19 +246,11 @@ const styles = StyleSheet.create({
   dateContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-  },
-  clockIcon: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 1,
-    borderColor: '#6B6B6B',
-    marginRight: 4,
+    marginVertical: 4,
   },
   dateText: {
     color: '#6B6B6B',
-    fontSize: 14,
+    marginLeft: 4,
   },
   goalItem: {
     flexDirection: 'row',

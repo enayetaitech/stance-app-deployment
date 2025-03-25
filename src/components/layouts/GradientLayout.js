@@ -27,6 +27,7 @@ const GradientLayout = ({ children }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    paddingTop: 24,
   },
   gradient: {
     flex: 1,

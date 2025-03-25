@@ -5,54 +5,59 @@ import { LogoWithText } from '../ui-atoms/Logo';
 import { H1Text, BodyText } from '../ui-atoms/Typography';
 import { TextInputField } from '../ui-atoms/Inputs';
 import { PrimaryButton } from '../ui-atoms/Buttons';
+import GradientLayout from '../layouts/GradientLayout';
 
-const LoginScreen = ({ onSubmit }) => {
+const LoginScreen = ({ onSubmit, navigation }) => {
   const [phoneNumber, setPhoneNumber] = useState('');
 
   const handleSendOTP = () => {
     if (onSubmit) {
       onSubmit(phoneNumber);
     }
+    navigation.navigate('OTP');
   };
 
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.keyboardAvoidingView}
-    >
-      <ScrollView 
-        contentContainerStyle={styles.scrollView}
-        keyboardShouldPersistTaps="handled"
+    <GradientLayout>
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardAvoidingView}
       >
-        <ContentContainer style={styles.container}>
-          <View style={styles.logoContainer}>
-            <LogoWithText />
-          </View>
-          
-          <View style={styles.formContainer}>
-            <H1Text>Verify your phone number with code</H1Text>
-            <BodyText style={styles.description}>
-              We'll send you a code. It helps keep your account secure.
-            </BodyText>
+        <ScrollView 
+          contentContainerStyle={styles.scrollView}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <ContentContainer style={styles.container}>
+            <View style={styles.logoContainer}>
+              <LogoWithText />
+            </View>
             
-            <TextInputField
-              label="Phone number"
-              value={phoneNumber}
-              onChangeText={setPhoneNumber}
-              placeholder="Enter your phone number"
-              keyboardType="phone-pad"
-              style={styles.input}
-            />
-            
-            <PrimaryButton 
-              title="Send OTP" 
-              onPress={handleSendOTP}
-              style={styles.button}
-            />
-          </View>
-        </ContentContainer>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            <View style={styles.formContainer}>
+              <H1Text>Verify your phone number with code</H1Text>
+              <BodyText style={styles.description}>
+                We'll send you a code. It helps keep your account secure.
+              </BodyText>
+              
+              <TextInputField
+                label="Phone number"
+                value={phoneNumber}
+                onChangeText={setPhoneNumber}
+                placeholder="Enter your phone number"
+                keyboardType="phone-pad"
+                style={styles.input}
+              />
+              
+              <PrimaryButton 
+                title="Send OTP" 
+                onPress={handleSendOTP}
+                style={styles.button}
+              />
+            </View>
+          </ContentContainer>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </GradientLayout>
   );
 };
 
@@ -62,29 +67,30 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flexGrow: 1,
+    paddingTop: 10,
+    paddingBottom: 20,
   },
   container: {
     flex: 1,
-    justifyContent: 'center',
+    padding: 20,
   },
   logoContainer: {
     alignItems: 'center',
-    marginBottom: 48,
-    marginTop: 20,
+    marginVertical: 40,
   },
   formContainer: {
-    width: '100%',
+    flex: 1,
   },
   description: {
     marginTop: 8,
     marginBottom: 24,
+    opacity: 0.8,
   },
   input: {
-    marginBottom: 32,
+    marginBottom: 24,
   },
   button: {
     marginTop: 16,
-    marginBottom: 20,
   },
 });
 

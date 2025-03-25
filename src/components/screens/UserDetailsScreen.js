@@ -6,6 +6,7 @@ import { H1Text, BodyText } from '../ui-atoms/Typography';
 import { TextInputField, DateInput } from '../ui-atoms/Inputs';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { SelectionOption } from '../ui-atoms/SelectionOption';
+import GradientLayout from '../layouts/GradientLayout';
 
 // Placeholder images for gender selection
 const MALE_IMAGE = { uri: 'https://via.placeholder.com/100' };
@@ -29,78 +30,80 @@ const UserDetailsScreen = ({ onSubmit }) => {
   };
 
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.keyboardAvoidingView}
-    >
-      <ScrollView 
-        contentContainerStyle={styles.scrollView}
-        keyboardShouldPersistTaps="handled"
+    <GradientLayout>
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardAvoidingView}
       >
-        <ContentContainer style={styles.container}>
-          <View style={styles.logoContainer}>
-            <LogoWithText />
-          </View>
-          
-          <View style={styles.formContainer}>
-            <H1Text>Provide your personal information</H1Text>
-            <BodyText style={styles.description}>
-              We'll send you a code. It helps keep your account secure.
-            </BodyText>
-            
-            <TextInputField
-              label="Full Name"
-              value={fullName}
-              onChangeText={setFullName}
-              placeholder="Enter your full name"
-              style={styles.input}
-            />
-            
-            <DateInput
-              label="Date of Birth"
-              value={dateOfBirth}
-              onChangeText={setDateOfBirth}
-              style={styles.input}
-            />
-            
-            <View style={styles.genderContainer}>
-              <BodyText style={styles.label}>Gender</BodyText>
-              <View style={styles.genderOptions}>
-                <SelectionOption
-                  title="Male"
-                  image={MALE_IMAGE}
-                  selected={gender === 'male'}
-                  onPress={() => setGender('male')}
-                  style={styles.genderOption}
-                />
-                <SelectionOption
-                  title="Female"
-                  image={FEMALE_IMAGE}
-                  selected={gender === 'female'}
-                  onPress={() => setGender('female')}
-                  style={styles.genderOption}
-                />
-              </View>
+        <ScrollView 
+          contentContainerStyle={styles.scrollView}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <ContentContainer style={styles.container}>
+            <View style={styles.logoContainer}>
+              <LogoWithText />
             </View>
             
-            <TextInputField
-              label="Email ID"
-              value={email}
-              onChangeText={setEmail}
-              placeholder="Enter your email address here"
-              keyboardType="email-address"
-              style={styles.input}
-            />
-            
-            <PrimaryButton 
-              title="Proceed to Home" 
-              onPress={handleSubmit}
-              style={styles.button}
-            />
-          </View>
-        </ContentContainer>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            <View style={styles.formContainer}>
+              <H1Text>Provide your personal information</H1Text>
+              <BodyText style={styles.description}>
+                We'll send you a code. It helps keep your account secure.
+              </BodyText>
+              
+              <TextInputField
+                label="Full Name"
+                value={fullName}
+                onChangeText={setFullName}
+                placeholder="Enter your full name"
+                style={styles.input}
+              />
+
+              <DateInput
+                label="Date of Birth"
+                value={dateOfBirth}
+                onChangeText={setDateOfBirth}
+                placeholder="Select your date of birth"
+                style={styles.input}
+              />
+
+              <View style={styles.genderContainer}>
+                <BodyText style={styles.label}>Gender</BodyText>
+                <View style={styles.genderOptions}>
+                  <SelectionOption
+                    title="Male"
+                    image={MALE_IMAGE}
+                    selected={gender === 'male'}
+                    onPress={() => setGender('male')}
+                  />
+                  <SelectionOption
+                    title="Female"
+                    image={FEMALE_IMAGE}
+                    selected={gender === 'female'}
+                    onPress={() => setGender('female')}
+                  />
+                </View>
+              </View>
+
+              <TextInputField
+                label="Email"
+                value={email}
+                onChangeText={setEmail}
+                placeholder="Enter your email"
+                keyboardType="email-address"
+                style={styles.input}
+              />
+              
+              <PrimaryButton 
+                title="Continue" 
+                onPress={handleSubmit}
+                style={styles.button}
+              />
+            </View>
+          </ContentContainer>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </GradientLayout>
   );
 };
 
@@ -110,43 +113,40 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flexGrow: 1,
+    paddingTop: 10,
+    paddingBottom: 20,
   },
   container: {
     flex: 1,
+    padding: 20,
   },
   logoContainer: {
     alignItems: 'center',
-    marginBottom: 32,
-    marginTop: 20,
+    marginVertical: 40,
   },
   formContainer: {
-    width: '100%',
+    flex: 1,
   },
   description: {
     marginTop: 8,
     marginBottom: 24,
+    opacity: 0.8,
   },
   input: {
-    marginBottom: 16,
+    marginBottom: 24,
   },
   genderContainer: {
-    marginBottom: 16,
+    marginBottom: 24,
   },
   label: {
-    marginBottom: 8,
-    color: '#132644',
-    fontWeight: 'bold',
+    marginBottom: 12,
   },
   genderOptions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  genderOption: {
-    width: '48%',
-  },
   button: {
-    marginTop: 24,
-    marginBottom: 20,
+    marginTop: 16,
   },
 });
 

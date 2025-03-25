@@ -107,6 +107,8 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.1,
     shadowRadius: 3,
+    paddingBottom: 20,
+    height: 60,
   },
   tabBarItem: {
     height: 60,
