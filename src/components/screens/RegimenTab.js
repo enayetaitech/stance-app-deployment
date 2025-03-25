@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
+import { H1Text, H2Text, BodyText, H3Text, SmallText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
+import { Ionicons } from '@expo/vector-icons';
 
 // Sample profile image from Unsplash
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
@@ -84,9 +85,9 @@ const StatusFilter = ({ title, active, onPress, onLayout }) => (
 const ExerciseItem = ({ name, completed }) => (
   <View style={styles.exerciseItem}>
     <View style={[styles.exerciseDot, completed && styles.exerciseDotCompleted]} />
-    <BodyText style={[styles.exerciseName, !completed && styles.exerciseNamePending]}>
+    <SmallText style={[styles.exerciseName, !completed && styles.exerciseNamePending]}>
       {name}
-    </BodyText>
+    </SmallText>
   </View>
 );
 
@@ -96,11 +97,11 @@ const RegimenCard = ({ regimen, onPress }) => (
     onPress={onPress}
   >
     <View style={styles.regimenHeader}>
-      <View>
-        <H2Text style={styles.regimenTitle}>{regimen.title}</H2Text>
-        <View style={styles.durationContainer}>
-          <BodyText style={styles.durationText}>{regimen.duration}</BodyText>
-        </View>
+      <View style={styles.regimenHeaderText}>
+        <BodyText style={{ fontFamily: 'Poppins-Medium' }}>{regimen.title}</BodyText>
+        <SmallText style={styles.durationText}> 
+          <Ionicons name="time" size={12} color="#6B6B6B" /> {regimen.duration}
+        </SmallText>
       </View>
       <BodyText style={styles.progressText}>{regimen.progress}</BodyText>
     </View>
@@ -120,21 +121,24 @@ const RegimenTab = ({ navigation }) => {
   const [activeFilter, setActiveFilter] = useState('all');
   const filterScrollRef = useRef(null);
   const filterPositions = useRef({}).current;
+  const filterWidths = useRef({}).current;
 
   const handleFilterPress = (filter) => {
     setActiveFilter(filter);
     // Scroll to the position of the selected filter
-    if (filterScrollRef.current && filterPositions[filter]) {
+    if (filterScrollRef.current && filterPositions[filter] !== undefined) {
       filterScrollRef.current.scrollTo({
-        x: filterPositions[filter],
+        x: Math.max(0, filterPositions[filter]),
         animated: true
       });
     }
   };
 
   const handleFilterLayout = (filter, event) => {
-    // Store the x position of each filter button
-    filterPositions[filter] = event.nativeEvent.layout.x;
+    const { x, width } = event.nativeEvent.layout;
+    // Store both position and width of each filter button
+    filterPositions[filter] = x;
+    filterWidths[filter] = width;
   };
 
   const handleRegimenPress = (regimen) => {
@@ -145,7 +149,7 @@ const RegimenTab = ({ navigation }) => {
     if (!regimens || regimens.length === 0) return null;
     return (
       <View style={styles.section}>
-        <H2Text style={styles.sectionTitle}>{title}</H2Text>
+        <H3Text>{title}</H3Text>
         {regimens.map(regimen => (
           <RegimenCard 
             key={regimen.id} 
@@ -178,11 +182,20 @@ const RegimenTab = ({ navigation }) => {
       >
         <ContentContainer style={styles.container}>
           <View style={styles.header}>
-            <H1Text style={styles.headerTitle}>Your Regimen list</H1Text>
-            <Image 
-              source={{ uri: PROFILE_IMAGE }} 
-              style={styles.profileImage}
-            />
+            <View>
+              <H2Text style={styles.greeting}>Your Regimen List</H2Text>
+            </View>
+            <View style={styles.headerIcons}>
+              <TouchableOpacity 
+                style={styles.profileButton}
+                onPress={() => navigation.navigate('Profile')}
+              >
+                <Image 
+                  source={{ uri: PROFILE_IMAGE }} 
+                  style={styles.profileImage}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
         </ContentContainer>
 
@@ -191,6 +204,7 @@ const RegimenTab = ({ navigation }) => {
             ref={filterScrollRef}
             horizontal 
             showsHorizontalScrollIndicator={false}
+            style={styles.filterScroll}
             contentContainerStyle={styles.filterContainer}
           >
             <StatusFilter 
@@ -248,9 +262,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 24,
   },
-  headerTitle: {
+  greeting: {
+    fontSize: 20,
+    fontWeight: 'regular',
     color: '#1E2A47',
     marginBottom: 0,
+  },
+  headerIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  profileButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#E0E0E0',
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
   },
   profileImage: {
     width: 40,
@@ -262,35 +291,33 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingVertical: 8,
   },
+  filterScroll: {
+    paddingLeft: 20,
+  },
   filterContainer: {
-    paddingHorizontal: 20,
+    paddingRight: 20,
     gap: 12,
     flexDirection: 'row',
   },
   filterButton: {
     paddingVertical: 8,
     paddingHorizontal: 20,
-    borderRadius: 24,
-    backgroundColor: '#F5F5F5',
+    borderRadius: 10,
+    backgroundColor: '#F0F0F0',
   },
   filterButtonActive: {
-    backgroundColor: '#1E2A47',
+    backgroundColor: '#2F2F32',
   },
   filterText: {
     color: '#6B6B6B',
-    marginBottom: 0,
-    fontSize: 16,
+    fontFamily: 'Poppins-Regular',
   },
   filterTextActive: {
     color: '#FFFFFF',
+    fontFamily: 'Poppins-Medium',
   },
   section: {
     marginBottom: 24,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 16,
   },
   regimenCard: {
     backgroundColor: '#FFFFFF',
@@ -306,18 +333,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 16,
   },
-  regimenTitle: {
-    fontSize: 18,
-    color: '#1E2A47',
-    marginBottom: 4,
-  },
   durationContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   durationText: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     color: '#6B6B6B',
-    fontSize: 14,
+    fontSize: 12,
     marginBottom: 0,
   },
   progressText: {
@@ -333,6 +358,7 @@ const styles = StyleSheet.create({
   exerciseItem: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 2,
   },
   exerciseDot: {
     width: 8,
@@ -344,13 +370,13 @@ const styles = StyleSheet.create({
   exerciseDotCompleted: {
     backgroundColor: '#1E2A47',
   },
-  exerciseName: {
-    color: '#1E2A47',
-    fontSize: 14,
-    marginBottom: 0,
-  },
   exerciseNamePending: {
     color: '#6B6B6B',
+  },
+  regimenHeaderText: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
 });
 

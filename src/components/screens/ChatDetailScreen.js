@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Image } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, BodyText } from '../ui-atoms/Typography';
+import { BodyText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
 // Sample profile images
 const USER_AVATAR = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
@@ -68,10 +69,6 @@ const ChatDetailScreen = ({ navigation, route }) => {
     }
   ];
 
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
   const handleSendMessage = () => {
     if (message.trim()) {
       console.log('Sending message:', message);
@@ -85,12 +82,7 @@ const ChatDetailScreen = ({ navigation, route }) => {
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-            <Ionicons name="arrow-back" size={24} color="#1E2A47" />
-          </TouchableOpacity>
-          <H1Text style={styles.headerTitle}>{title}</H1Text>
-        </View>
+        <ScreenHeader title={title} />
 
         <ScrollView 
           style={styles.messagesContainer}
@@ -137,19 +129,6 @@ const ChatDetailScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 20,
-  },
-  backButton: {
-    marginRight: 16,
-  },
-  headerTitle: {
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
   },
   messagesContainer: {
     flex: 1,

@@ -1,11 +1,12 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, Image } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
-import { PrimaryButton, BackButton } from '../ui-atoms/Buttons';
+import { H2Text, BodyText } from '../ui-atoms/Typography';
+import { PrimaryButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
 // Sample exercise images from Unsplash
 const EXERCISE_IMAGES = {
@@ -47,10 +48,6 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
     ]
   };
 
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
   const handleProceedToExercise = () => {
     // Navigate to exercise screen
     console.log('Proceeding to exercise...');
@@ -71,12 +68,8 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
       >
+        <ScreenHeader title={regimenData.title} />
         <ContentContainer style={styles.container}>
-          <View style={styles.header}>
-            <BackButton onPress={handleBack} />
-            <H1Text style={styles.headerTitle}>{regimenData.title}</H1Text>
-          </View>
-
           <BodyText style={styles.description}>
             {regimenData.description}
           </BodyText>
@@ -126,16 +119,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  headerTitle: {
-    marginLeft: 12,
-    color: '#1E2A47',
-    marginBottom: 0,
   },
   description: {
     color: '#6B6B6B',

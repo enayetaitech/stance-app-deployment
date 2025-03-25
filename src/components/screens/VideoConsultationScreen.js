@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
+import { H2Text, BodyText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import { PrimaryButton } from '../ui-atoms/Buttons';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
 const ConsultantCard = ({ name, onPress }) => (
   <TouchableOpacity style={styles.consultantCard} onPress={onPress}>
@@ -51,10 +52,6 @@ const VideoConsultationScreen = ({ navigation }) => {
   const [selectedDate, setSelectedDate] = useState('24 Feb');
   const [selectedTime, setSelectedTime] = useState(null);
 
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
   const handleConfirmBooking = () => {
     // Handle booking confirmation
     console.log('Booking confirmed:', { date: selectedDate, time: selectedTime });
@@ -66,14 +63,10 @@ const VideoConsultationScreen = ({ navigation }) => {
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
       >
+        <ScreenHeader
+          title="Video consultation"
+        />
         <ContentContainer style={styles.container}>
-          <View style={styles.header}>
-            <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-              <Ionicons name="arrow-back" size={24} color="#1E2A47" />
-            </TouchableOpacity>
-            <H1Text style={styles.headerTitle}>Video consultation</H1Text>
-          </View>
-
           <View style={styles.section}>
             <H2Text style={styles.sectionTitle}>Session details</H2Text>
             <ConsultantCard 
@@ -170,19 +163,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 32,
-  },
-  backButton: {
-    marginRight: 16,
-  },
-  headerTitle: {
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
   },
   section: {
     marginBottom: 24,

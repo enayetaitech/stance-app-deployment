@@ -46,7 +46,7 @@ const MainTabNavigator = () => {
             <View style={styles.tabIconContainer}>
               <View style={[styles.iconBackground, focused && styles.activeIconBackground]}>
                 <Ionicons
-                  name="calendar-outline"
+                  name="analytics-outline"
                   size={20}
                   color={focused ? '#fff' : '#8e8e93'}
                 />
@@ -80,7 +80,7 @@ const MainTabNavigator = () => {
             <View style={styles.tabIconContainer}>
               <View style={[styles.iconBackground, focused && styles.activeIconBackground]}>
                 <Ionicons
-                  name="chatbubble-outline"
+                  name="chatbubble-ellipses-outline"
                   size={20}
                   color={focused ? '#fff' : '#8e8e93'}
                 />

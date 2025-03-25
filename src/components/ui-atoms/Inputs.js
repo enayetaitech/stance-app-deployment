@@ -164,6 +164,7 @@ const styles = StyleSheet.create({
     padding: 16,
     fontSize: 16,
     color: '#132644',
+    fontFamily: 'Poppins-Regular',
   },
   inputError: {
     borderColor: '#FF3B30',
@@ -196,6 +197,7 @@ const styles = StyleSheet.create({
   otpDigit: {
     fontSize: 20,
     color: '#132644',
+    fontFamily: 'Poppins-Regular',
   },
   hiddenInput: {
     position: 'absolute',

@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
+import { H2Text, BodyText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
 // Sample chat data
 const CHATS = [
@@ -56,33 +57,26 @@ const ChatScreen = ({ navigation }) => {
     navigation.navigate('ChatDetail', { chatId: chat.id, title: chat.title });
   };
 
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
   return (
     <GradientLayout>
       <ScrollView 
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
       >
+        <ScreenHeader
+            title="Messages"
+            actionItems={
+              <>
+                <TouchableOpacity style={styles.iconButton}>
+                  <Ionicons name="search" size={24} color="#1E2A47" />
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.iconButton}>
+                  <Ionicons name="ellipsis-vertical" size={24} color="#1E2A47" />
+                </TouchableOpacity>
+              </>
+            }
+          />
         <ContentContainer style={styles.container}>
-          <View style={styles.header}>
-            <View style={styles.headerTitleContainer}>
-              <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-                <Ionicons name="arrow-back" size={24} color="#1E2A47" />
-              </TouchableOpacity>
-              <H1Text style={styles.headerTitle}>Messages</H1Text>
-            </View>
-            <View style={styles.headerActions}>
-              <TouchableOpacity style={styles.iconButton}>
-                <Ionicons name="search" size={24} color="#1E2A47" />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.iconButton}>
-                <Ionicons name="ellipsis-vertical" size={24} color="#1E2A47" />
-              </TouchableOpacity>
-            </View>
-          </View>
 
           <View style={styles.chatsContainer}>
             {CHATS.map(chat => (
@@ -114,25 +108,8 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 20,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
   headerTitle: {
     fontSize: 28,
-    color: '#1E2A47',
-    marginBottom: 0,
-  },
-  headerTitleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    gap: 16,
   },
   iconButton: {
     padding: 8,

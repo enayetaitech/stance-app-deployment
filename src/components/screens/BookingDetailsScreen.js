@@ -14,7 +14,7 @@ const ThingToBring = ({ item }) => (
   </View>
 );
 
-const BookingConfirmedScreen = ({ navigation, route }) => {
+const BookingDetailsScreen = ({ navigation, route }) => {
   const handleConcern = () => {
     navigation.navigate('UserFeedback');
   };
@@ -123,4 +123,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default BookingConfirmedScreen; 
+export default BookingDetailsScreen; 

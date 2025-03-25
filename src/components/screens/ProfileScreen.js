@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
-import { BackButton } from '../ui-atoms/Buttons';
+import { H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
 const DetailItem = ({ value, label }) => (
   <View style={styles.detailItem}>
@@ -15,10 +15,6 @@ const DetailItem = ({ value, label }) => (
 );
 
 const ProfileScreen = ({ navigation }) => {
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
   const handleLogout = () => {
     // Handle logout logic here
     console.log('Logging out...');
@@ -49,11 +45,8 @@ const ProfileScreen = ({ navigation }) => {
 
   return (
     <GradientLayout>
+      <ScreenHeader title="Your Profile" />
       <View style={styles.container}>
-        <View style={styles.header}>
-          <BackButton onPress={handleBack} />
-          <H1Text style={styles.headerTitle}>Your Profile</H1Text>
-        </View>
 
         <ContentContainer style={styles.profileCard}>
           <View style={styles.profileInfo}>
@@ -103,18 +96,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingTop: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    marginBottom: 24,
-  },
-  headerTitle: {
-    marginLeft: 12,
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
   },
   profileCard: {
     marginHorizontal: 20,

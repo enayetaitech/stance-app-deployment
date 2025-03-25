@@ -4,6 +4,7 @@ import { ContentContainer } from '../ui-atoms/Card';
 import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
+import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 
 // Sample profile image from Unsplash
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
@@ -140,7 +141,7 @@ const AppointmentCard = ({ appointment }) => {
   );
 };
 
-const TimelineTab = () => {
+const TimelineTab = ({ navigation }) => {
   const [activeFilter, setActiveFilter] = useState('all');
 
   const getFilteredAppointments = () => {
@@ -149,9 +150,19 @@ const TimelineTab = () => {
   };
 
   const handleFilterPress = (filter) => {
-    // If the pressed filter is already active, set it back to 'all'
     setActiveFilter(currentFilter => currentFilter === filter ? 'all' : filter);
   };
+
+  const rightActions = [
+    {
+      icon: 'search',
+      onPress: () => console.log('Search pressed')
+    },
+    {
+      icon: 'menu',
+      onPress: () => console.log('Menu pressed')
+    }
+  ];
 
   return (
     <GradientLayout>
@@ -160,25 +171,13 @@ const TimelineTab = () => {
         showsVerticalScrollIndicator={false}
       >
         <ContentContainer style={styles.container}>
-          <View style={styles.header}>
-            <View>
-              <H1Text style={styles.patientName}>Julius Devanand</H1Text>
-              <BodyText style={styles.condition}>Right ACL reconstruction</BodyText>
-            </View>
-            <View style={styles.headerActions}>
-              <TouchableOpacity style={styles.iconButton}>
-                <Ionicons name="search" size={24} color="#1E2A47" />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.iconButton}>
-                <Ionicons name="menu" size={24} color="#1E2A47" />
-              </TouchableOpacity>
-              <Image 
-                source={{ uri: PROFILE_IMAGE }} 
-                style={styles.profileImage}
-              />
-            </View>
-          </View>
-
+          <TabScreenHeader
+            title="Julius Devanand"
+            subtitle="Right ACL reconstruction"
+            rightActions={rightActions}
+            onProfilePress={() => navigation.navigate('Profile')}
+            profileImage={PROFILE_IMAGE}
+          />
           <View style={styles.filterContainer}>
             <StatusFilter 
               title="Upcoming" 
@@ -232,61 +231,10 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 20,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 24,
-  },
-  patientName: {
-    color: '#1E2A47',
-    fontSize: 24,
-    marginBottom: 4,
-  },
-  condition: {
-    color: '#6B6B6B',
-    fontSize: 16,
-    marginBottom: 0,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  iconButton: {
-    padding: 8,
-  },
-  profileImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
   filterContainer: {
     flexDirection: 'row',
     marginBottom: 24,
     gap: 12,
-  },
-  filterButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    backgroundColor: '#F5F5F5',
-  },
-  filterDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 8,
-  },
-  filterText: {
-    color: '#6B6B6B',
-    fontSize: 14,
-    marginBottom: 0,
-  },
-  filterTextActive: {
-    color: '#FFFFFF',
   },
   timeline: {
     flex: 1,
@@ -348,6 +296,28 @@ const styles = StyleSheet.create({
     color: '#6B6B6B',
     fontSize: 14,
     marginBottom: 0,
+  },
+  filterButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    backgroundColor: '#F5F5F5',
+  },
+  filterDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 8,
+  },
+  filterText: {
+    color: '#6B6B6B',
+    fontSize: 14,
+    marginBottom: 0,
+  },
+  filterTextActive: {
+    color: '#FFFFFF',
   },
 });
 

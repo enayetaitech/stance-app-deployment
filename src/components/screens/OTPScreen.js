@@ -28,7 +28,7 @@ const OTPScreen = ({ phoneNumber = '+91 - 8130761120', onBack, onSubmit, navigat
     if (onSubmit) {
       onSubmit(otpCode);
     }
-    navigation.navigate('MainTabs');
+    navigation.navigate('UserDetails');
   };
   
   return (

@@ -1,16 +1,13 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { H1Text, H2Text } from '../ui-atoms/Typography';
-import { PrimaryButton, BackButton } from '../ui-atoms/Buttons';
+import { H2Text } from '../ui-atoms/Typography';
+import { PrimaryButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import { Ionicons } from '@expo/vector-icons';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
-const PaymentsScreen = ({ navigation }) => {
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
+const PaymentsScreen = () => {
   const handleAddPaymentMethod = () => {
     // Handle adding new payment method
     console.log('Adding new payment method...');
@@ -57,11 +54,8 @@ const PaymentsScreen = ({ navigation }) => {
 
   return (
     <GradientLayout>
+      <ScreenHeader title="Payments" />
       <View style={styles.container}>
-        <View style={styles.header}>
-          <BackButton onPress={handleBack} />
-          <H1Text style={styles.headerTitle}>Payments</H1Text>
-        </View>
 
         <ScrollView 
           style={styles.scrollView}
@@ -99,18 +93,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingTop: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    marginBottom: 24,
-  },
-  headerTitle: {
-    marginLeft: 12,
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
   },
   scrollView: {
     flex: 1,

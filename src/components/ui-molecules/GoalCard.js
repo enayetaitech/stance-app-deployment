@@ -18,7 +18,7 @@ const GoalItem = ({ title, color }) => {
   return (
     <View style={styles.goalItem}>
       <View style={[styles.goalDot, { backgroundColor: color }]} />
-      <BodyText style={styles.goalItemText}>{title}</BodyText>
+      <SmallText style={styles.goalItemText}>{title}</SmallText>
     </View>
   );
 };
@@ -35,8 +35,7 @@ export const GoalCard = ({
     { progress: 60, color: '#52BE80' }, // Green (middle)
     { progress: 75, color: '#E67E22' }  // Dark Orange (outer)
   ],
-  onGoalPress,
-  onTabChange
+  onGoalPress
 }) => {
   // Default subgoals if none provided
   const defaultSubGoals = [
@@ -48,86 +47,40 @@ export const GoalCard = ({
   const goalsToShow = subGoals.length > 0 ? subGoals : defaultSubGoals;
 
   return (
-    <View style={styles.container}>
-      <View style={styles.tabContainer}>
-        <TouchableOpacity 
-          style={styles.activeTab}
-          onPress={() => onTabChange && onTabChange('active')}
-        >
-          <Text style={styles.activeTabText}>Active</Text>
-        </TouchableOpacity>
-        <TouchableOpacity 
-          style={styles.inactiveTab}
-          onPress={() => onTabChange && onTabChange('completed')}
-        >
-          <Text style={styles.inactiveTabText}>Completed</Text>
-        </TouchableOpacity>
-      </View>
-
-      <TouchableOpacity 
-        style={styles.goalCard}
-        onPress={() => onGoalPress && onGoalPress(mainGoal)}
-      >
-        <View style={styles.goalCardContent}>
-          <View style={styles.goalInfo}>
-            <H2Text style={styles.goalTitle}>{mainGoal}</H2Text>
-            <View style={styles.dateContainer}>
-              <ClockIcon />
-              <SmallText style={styles.dateText}>{dateRange}</SmallText>
-            </View>
-            
-            {goalsToShow.map((goal, index) => (
-              <GoalItem 
-                key={index}
-                title={goal.title}
-                color={goal.color}
-              />
-            ))}
+    <TouchableOpacity 
+      style={styles.goalCard}
+      onPress={() => onGoalPress && onGoalPress(mainGoal)}
+    >
+      <View style={styles.goalCardContent}>
+        <View style={styles.goalInfo}>
+          <BodyText style={styles.goalTitle}>{mainGoal}</BodyText>
+          <View style={styles.dateContainer}>
+            <ClockIcon />
+            <SmallText style={styles.dateText}>{dateRange}</SmallText>
           </View>
           
-          <View style={styles.progressContainer}>
-            <HealthRings 
-              size={65} 
-              strokeWidth={8}
-              rings={progressRings}
+          {goalsToShow.map((goal, index) => (
+            <GoalItem 
+              key={index}
+              title={goal.title}
+              color={goal.color}
             />
-          </View>
+          ))}
         </View>
-      </TouchableOpacity>
-    </View>
+        
+        <View style={styles.progressContainer}>
+          <HealthRings 
+            size={65} 
+            strokeWidth={8}
+            rings={progressRings}
+          />
+        </View>
+      </View>
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-  },
-  tabContainer: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
-  activeTab: {
-    backgroundColor: '#1E2A47',
-    paddingVertical: 8,
-    paddingHorizontal: 24,
-    borderRadius: 20,
-    marginRight: 8,
-  },
-  activeTabText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  inactiveTab: {
-    backgroundColor: 'transparent',
-    paddingVertical: 8,
-    paddingHorizontal: 24,
-    borderRadius: 20,
-  },
-  inactiveTabText: {
-    color: '#6B6B6B',
-    fontSize: 16,
-  },
   goalCard: {
     backgroundColor: 'white',
     borderRadius: 12,
@@ -147,14 +100,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   goalTitle: {
-    fontSize: 18,
-    marginBottom: 4,
-    color: '#1E2A47',
+    fontFamily: 'Poppins-Medium',
   },
   dateContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 4,
+    marginTop: 4,
+    marginBottom: 12,
   },
   dateText: {
     color: '#6B6B6B',
@@ -163,7 +115,7 @@ const styles = StyleSheet.create({
   goalItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginTop: 12,
   },
   goalDot: {
     width: 10,
@@ -172,9 +124,8 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   goalItemText: {
-    fontSize: 15,
-    marginBottom: 0,
-    color: '#4A4A4A',
+    color: '#1C1A4BCC',
+    fontFamily: 'Poppins-Medium',
   },
   progressContainer: {
     width: 90,
@@ -182,5 +133,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 10,
+    marginTop: 64,
   }
 }); 

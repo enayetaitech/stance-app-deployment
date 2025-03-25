@@ -1,15 +1,11 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { H1Text, H2Text } from '../ui-atoms/Typography';
-import { BackButton } from '../ui-atoms/Buttons';
+import { H2Text } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
 const ClinicalRecordsScreen = ({ navigation }) => {
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
   const visitSummaryDetails = [
     { title: 'Consultant', description: 'Dr. Sumesh Ashokan' },
     { title: 'Date', description: '28th Feb, 2025' },
@@ -36,11 +32,8 @@ const ClinicalRecordsScreen = ({ navigation }) => {
 
   return (
     <GradientLayout>
+      <ScreenHeader title="Clinical records" />
       <View style={styles.container}>
-        <View style={styles.header}>
-          <BackButton onPress={handleBack} />
-          <H1Text style={styles.headerTitle}>Clinical records</H1Text>
-        </View>
 
         <ScrollView 
           style={styles.scrollView}
@@ -78,18 +71,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingBottom: 24,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    marginBottom: 24,
-  },
-  headerTitle: {
-    marginLeft: 12,
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
   },
   section: {
     paddingHorizontal: 20,

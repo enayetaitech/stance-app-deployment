@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, Image, TouchableOpacity, Text } from 'react-native';
 import { Card, ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
-import { PrimaryButton, BackButton } from '../ui-atoms/Buttons';
+import { H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { PrimaryButton } from '../ui-atoms/Buttons';
 import { SelectionOption } from '../ui-atoms/SelectionOption';
 import GradientLayout from '../layouts/GradientLayout';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
 // Unsplash image URLs for doctor images
 const DOCTOR_IN_PERSON_IMAGE = 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80';
@@ -81,10 +82,6 @@ const BookAppointmentScreen = ({ navigation }) => {
   const [selectedTime, setSelectedTime] = useState(null);
   const [location, setLocation] = useState('Stance, HSR layout');
 
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
   const handleProceed = () => {
     navigation.navigate('BookingCrosscheck', {
       sessionType,
@@ -120,16 +117,13 @@ const BookAppointmentScreen = ({ navigation }) => {
 
   return (
     <GradientLayout>
+      <ScreenHeader title="Book Appointment" />
       <ScrollView 
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollViewContent}
       >
         <ContentContainer style={styles.container}>
-          <View style={styles.header}>
-            <BackButton onPress={handleBack} />
-            <H1Text>Book Appointment</H1Text>
-          </View>
 
           <View style={styles.section}>
             <H2Text style={styles.sectionTitle}>Session Type</H2Text>
@@ -217,17 +211,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollViewContent: {
-    paddingTop: 10,
     paddingBottom: 20,
   },
   container: {
     flex: 1,
     padding: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 24,
   },
   section: {
     marginBottom: 24,
@@ -402,8 +390,9 @@ const styles = StyleSheet.create({
     color: '#6B6B6B',
   },
   footer: {
-    backgroundColor: '#F5F7F0',
-    padding: 16,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
     borderTopWidth: 1,
     borderTopColor: '#E0E0E0',
   },

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, Image } from 'react-native';
+import { View, StyleSheet, ScrollView, Image, TouchableOpacity } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
 import { H1Text, H2Text } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
@@ -59,14 +59,20 @@ const SupportTab = ({ navigation }) => {
       >
         <ContentContainer style={styles.container}>
           <View style={styles.header}>
-            <View style={styles.greetingContainer}>
-              <H1Text style={styles.greeting}>How can we help you,</H1Text>
-              <H1Text style={styles.name}>Julius!</H1Text>
+            <View>
+              <H2Text style={styles.greeting}>How can we help you,{'\n'}Julius!</H2Text>
             </View>
-            <Image 
-              source={{ uri: PROFILE_IMAGE }}
-              style={styles.profileImage}
-            />
+            <View style={styles.headerIcons}>
+              <TouchableOpacity 
+                style={styles.profileButton}
+                onPress={() => navigation.navigate('Profile')}
+              >
+                <Image 
+                  source={{ uri: PROFILE_IMAGE }} 
+                  style={styles.profileImage}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
 
           <View style={styles.section}>
@@ -93,27 +99,32 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 40,
-  },
-  greetingContainer: {
-    flex: 1,
+    alignItems: 'center',
+    marginBottom: 24,
   },
   greeting: {
-    fontSize: 28,
-    color: '#1E2A47',
-    marginBottom: 4,
-  },
-  name: {
-    fontSize: 28,
+    fontSize: 20,
+    fontWeight: 'regular',
     color: '#1E2A47',
     marginBottom: 0,
   },
+  headerIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  profileButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#E0E0E0',
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
   profileImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    marginLeft: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
   },
   section: {
     marginBottom: 24,

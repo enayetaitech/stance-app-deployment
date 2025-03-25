@@ -24,6 +24,17 @@ export const H2Text = ({ children, style, ...props }) => {
 };
 
 /**
+ * H3Text - Small heading text component
+ */
+export const H3Text = ({ children, style, ...props }) => {
+  return (
+    <Text style={[styles.h3, style]} {...props}>
+      {children}
+    </Text>
+  );
+};
+
+/**
  * BodyText - Regular text component for body content
  */
 export const BodyText = ({ children, style, ...props }) => {
@@ -60,24 +71,29 @@ const styles = StyleSheet.create({
   h1: {
     fontFamily: 'Poppins-Bold',
     fontSize: 24,
-    color: '#132644',
+    color: '#1C1A4B',
     marginBottom: 8,
   },
   h2: {
-    fontFamily: 'Poppins-Bold',
+    fontFamily: 'Poppins-SemiBold',
     fontSize: 20,
-    color: '#132644',
+    color: '#1C1A4B',
     marginBottom: 6,
+  },
+  h3: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 18,
+    color: '#1C1A4B',
+    marginBottom: 4,
   },
   body: {
     fontFamily: 'Poppins-Regular',
-    fontSize: 16,
-    color: '#4A4A4A',
-    marginBottom: 4,
+    fontSize: 14,
+    color: '#1C1A4B',
   },
   small: {
     fontFamily: 'Poppins-Regular',
-    fontSize: 14,
+    fontSize: 12,
     color: '#6B6B6B',
   },
   link: {

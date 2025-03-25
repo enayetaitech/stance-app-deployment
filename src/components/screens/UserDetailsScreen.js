@@ -12,7 +12,7 @@ import GradientLayout from '../layouts/GradientLayout';
 const MALE_IMAGE = { uri: 'https://via.placeholder.com/100' };
 const FEMALE_IMAGE = { uri: 'https://via.placeholder.com/100' };
 
-const UserDetailsScreen = ({ onSubmit }) => {
+const UserDetailsScreen = ({ onSubmit, navigation }) => {
   const [fullName, setFullName] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [gender, setGender] = useState('');
@@ -27,6 +27,7 @@ const UserDetailsScreen = ({ onSubmit }) => {
         email
       });
     }
+    navigation.navigate('MainTabs');
   };
 
   return (
@@ -93,15 +94,16 @@ const UserDetailsScreen = ({ onSubmit }) => {
                 keyboardType="email-address"
                 style={styles.input}
               />
-              
-              <PrimaryButton 
-                title="Continue" 
-                onPress={handleSubmit}
-                style={styles.button}
-              />
             </View>
           </ContentContainer>
         </ScrollView>
+
+        <View style={styles.footer}>
+          <PrimaryButton 
+            title="Proceed to Home" 
+            onPress={handleSubmit}
+          />
+        </View>
       </KeyboardAvoidingView>
     </GradientLayout>
   );
@@ -121,8 +123,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   logoContainer: {
-    alignItems: 'center',
-    marginVertical: 40,
+    marginBottom: 40,
   },
   formContainer: {
     flex: 1,
@@ -145,8 +146,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  button: {
-    marginTop: 16,
+  footer: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#E0E0E0',
   },
 });
 

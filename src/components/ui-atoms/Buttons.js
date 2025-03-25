@@ -70,18 +70,19 @@ export const BackButton = ({ onPress, style, ...props }) => {
 const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: '#132644',
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
+    fontFamily: 'Poppins-Medium',
   },
   primaryButtonText: {
     color: 'white',
-    fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 14,
     marginBottom: 0,
+    fontFamily: 'Poppins-Medium',
   },
   secondaryButton: {
     backgroundColor: 'transparent',
@@ -96,9 +97,9 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     color: '#132644',
-    fontWeight: 'bold',
     fontSize: 16,
     marginBottom: 0,
+    fontFamily: 'Poppins-Medium',
   },
   textButton: {
     paddingVertical: 8,
@@ -110,6 +111,7 @@ const styles = StyleSheet.create({
     color: '#132644',
     fontSize: 16,
     marginBottom: 0,
+    fontFamily: 'Poppins-Medium',
   },
   disabledButton: {
     backgroundColor: '#E0E0E0',

@@ -1,17 +1,14 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text } from '../ui-atoms/Typography';
-import { PrimaryButton, BackButton } from '../ui-atoms/Buttons';
+import { H2Text } from '../ui-atoms/Typography';
+import { PrimaryButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
-const BookingCrosscheckScreen = ({ navigation, route }) => {
+const BookingConfirmationScreen = ({ navigation, route }) => {
   const { sessionType, location, date, time } = route.params;
-
-  const handleBack = () => {
-    navigation.goBack();
-  };
 
   const handleProceedToPay = () => {
     // Handle payment processing
@@ -57,11 +54,8 @@ const BookingCrosscheckScreen = ({ navigation, route }) => {
 
   return (
     <GradientLayout>
+      <ScreenHeader title="Booking Confirmation" />
       <View style={styles.mainContainer}>
-        <View style={styles.header}>
-          <BackButton onPress={handleBack} />
-          <H1Text style={styles.headerTitle}>Booking Confirmation</H1Text>
-        </View>
 
         <ScrollView 
           style={styles.scrollView}
@@ -102,23 +96,10 @@ const BookingCrosscheckScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
-    backgroundColor: '#F5F7F0',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 10,
-  },
-  headerTitle: {
-    marginLeft: 12,
-    marginBottom: 0,
-    fontSize: 20,
-    color: '#1E2A47',
   },
   scrollView: {
     flex: 1,
+    paddingTop: 20,
   },
   section: {
     paddingHorizontal: 20,
@@ -154,4 +135,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default BookingCrosscheckScreen; 
+export default BookingConfirmationScreen; 

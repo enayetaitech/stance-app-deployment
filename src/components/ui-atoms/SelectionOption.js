@@ -64,9 +64,11 @@ const styles = StyleSheet.create({
   title: {
     color: '#4A4A4A',
     marginBottom: 0,
+    fontFamily: 'Poppins-Regular',
   },
   titleSelected: {
     color: '#132644',
-    fontWeight: 'bold',
+    fontWeight: '600',
+    fontFamily: 'Poppins-SemiBold',
   },
 }); 

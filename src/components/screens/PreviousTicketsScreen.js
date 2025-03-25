@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
+import { H2Text, BodyText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 
 const TicketCard = ({ title, description, onPress }) => (
   <TouchableOpacity style={styles.ticketCard} onPress={onPress}>
@@ -36,10 +37,6 @@ const PreviousTicketsScreen = ({ navigation }) => {
     }
   ];
 
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
   const handleTicketPress = (ticket) => {
     console.log('Selected ticket:', ticket);
     // Handle navigation to ticket details
@@ -54,14 +51,8 @@ const PreviousTicketsScreen = ({ navigation }) => {
 
   return (
     <GradientLayout>
+      <ScreenHeader title="Previous tickets" />
       <View style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-            <Ionicons name="arrow-back" size={24} color="#1E2A47" />
-          </TouchableOpacity>
-          <H1Text style={styles.headerTitle}>Previous tickets</H1Text>
-        </View>
-
         <ScrollView 
           style={styles.ticketsContainer}
           showsVerticalScrollIndicator={false}
@@ -107,19 +98,6 @@ const PreviousTicketsScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 20,
-  },
-  backButton: {
-    marginRight: 16,
-  },
-  headerTitle: {
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
   },
   ticketsContainer: {
     flex: 1,
