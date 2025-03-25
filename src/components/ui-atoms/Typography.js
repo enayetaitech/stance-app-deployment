@@ -58,27 +58,30 @@ export const LinkText = ({ children, style, ...props }) => {
 
 const styles = StyleSheet.create({
   h1: {
+    fontFamily: 'Poppins-Bold',
     fontSize: 24,
-    fontWeight: 'bold',
     color: '#132644',
     marginBottom: 8,
   },
   h2: {
+    fontFamily: 'Poppins-Bold',
     fontSize: 20,
-    fontWeight: 'bold',
     color: '#132644',
     marginBottom: 6,
   },
   body: {
+    fontFamily: 'Poppins-Regular',
     fontSize: 16,
     color: '#4A4A4A',
     marginBottom: 4,
   },
   small: {
+    fontFamily: 'Poppins-Regular',
     fontSize: 14,
     color: '#6B6B6B',
   },
   link: {
+    fontFamily: 'Poppins-Medium',
     fontSize: 16,
     color: '#132644',
     textDecorationLine: 'underline',

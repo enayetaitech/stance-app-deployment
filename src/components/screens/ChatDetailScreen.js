@@ -4,7 +4,6 @@ import { ContentContainer } from '../ui-atoms/Card';
 import { H1Text, BodyText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
-import DashedDivider from '../ui-atoms/Divider';
 
 // Sample profile images
 const USER_AVATAR = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
@@ -104,9 +103,6 @@ const ChatDetailScreen = ({ navigation, route }) => {
                   message={msg.text}
                   isUser={msg.isUser}
                 />
-                {index < messages.length - 1 && (
-                  <DashedDivider style={styles.messageDivider} />
-                )}
               </React.Fragment>
             ))}
           </ContentContainer>

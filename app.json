@@ -23,6 +23,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "fonts": {
+      "Poppins-Regular": "./assets/fonts/Poppins-Regular.ttf",
+      "Poppins-Medium": "./assets/fonts/Poppins-Medium.ttf",
+      "Poppins-Bold": "./assets/fonts/Poppins-Bold.ttf"
     }
   }
 }

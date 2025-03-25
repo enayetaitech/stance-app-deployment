@@ -38,14 +38,21 @@ export const TextInputField = ({
 /**
  * OTPInput - Input for one-time password digits
  */
-export const OTPInput = ({ 
+export const OTPInput = React.forwardRef(({ 
   codeLength = 6, 
   value = '', 
   onChangeText,
   ...props 
-}) => {
+}, ref) => {
   // Create a ref for the TextInput
   const inputRef = useRef(null);
+  
+  // Forward the ref while maintaining internal ref functionality
+  React.useImperativeHandle(ref, () => ({
+    focus: () => {
+      inputRef.current?.focus();
+    },
+  }));
   
   // Split the value into an array of characters
   const codeArray = value.split('').concat(Array(codeLength - value.length).fill(''));
@@ -87,7 +94,7 @@ export const OTPInput = ({
       </View>
     </TouchableWithoutFeedback>
   );
-};
+});
 
 /**
  * DateInput - Input field for date selection

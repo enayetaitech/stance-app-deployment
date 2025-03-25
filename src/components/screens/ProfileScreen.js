@@ -5,19 +5,7 @@ import { H1Text, H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import { BackButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
-import DashedDivider from '../ui-atoms/Divider';
-
-const ProfileOption = ({ title, onPress }) => (
-  <TouchableOpacity style={styles.profileOption} onPress={onPress}>
-    <View style={styles.optionContent}>
-      <View style={styles.chatIcon}>
-        <Ionicons name="chatbubble-outline" size={20} color="#1E2A47" />
-      </View>
-      <BodyText style={styles.optionTitle}>{title}</BodyText>
-    </View>
-    <Ionicons name="chevron-forward" size={20} color="#1E2A47" />
-  </TouchableOpacity>
-);
+import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 
 const DetailItem = ({ value, label }) => (
   <View style={styles.detailItem}>
@@ -35,6 +23,29 @@ const ProfileScreen = ({ navigation }) => {
     // Handle logout logic here
     console.log('Logging out...');
   };
+
+  const profileOptions = [
+    {
+      description: 'Clinical records',
+      leftElement: <Ionicons name="document-text-outline" size={20} color="#1E2A47" />,
+      onPress: () => navigation.navigate('ClinicalRecords')
+    },
+    {
+      description: 'My Appointments',
+      leftElement: <Ionicons name="calendar-outline" size={20} color="#1E2A47" />,
+      onPress: () => console.log('My Appointments')
+    },
+    {
+      description: 'Payments',
+      leftElement: <Ionicons name="card-outline" size={20} color="#1E2A47" />,
+      onPress: () => navigation.navigate('Payments')
+    },
+    {
+      description: 'My Regimen list',
+      leftElement: <Ionicons name="list-outline" size={20} color="#1E2A47" />,
+      onPress: () => console.log('My Regimen list')
+    }
+  ];
 
   return (
     <GradientLayout>
@@ -69,29 +80,12 @@ const ProfileScreen = ({ navigation }) => {
           </View>
         </ContentContainer>
 
-        <H2Text style={styles.sectionTitle}>Profile details</H2Text>
         <View style={styles.section}>
-          <ContentContainer style={styles.optionsContainer}>
-            <ProfileOption
-              title="Clinical records"
-              onPress={() => navigation.navigate('ClinicalRecords')}
-            />
-            <DashedDivider />
-            <ProfileOption
-              title="My Appointments"
-              onPress={() => console.log('My Appointments')}
-            />
-            <DashedDivider />
-            <ProfileOption
-              title="Payments"
-              onPress={() => navigation.navigate('Payments')}
-            />
-            <DashedDivider />
-            <ProfileOption
-              title="My Regimen list"
-              onPress={() => console.log('My Regimen list')}
-            />
-          </ContentContainer>
+          <H2Text style={styles.sectionTitle}>Profile details</H2Text>
+          <MultipleInfoCard 
+            items={profileOptions}
+            touchable={true}
+          />
         </View>
 
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
@@ -177,48 +171,13 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   section: {
-    marginHorizontal: 20,
+    paddingHorizontal: 20,
     marginBottom: 24,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 1,
   },
   sectionTitle: {
-    marginHorizontal: 20,
     fontSize: 20,
     color: '#1E2A47',
     marginBottom: 16,
-  },
-  optionsContainer: {
-    padding: 0,
-    overflow: 'hidden',
-  },
-  profileOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  optionContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  chatIcon: {
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  optionTitle: {
-    marginLeft: 12,
-    fontSize: 16,
-    color: '#1E2A47',
-    marginBottom: 0,
   },
   logoutButton: {
     marginHorizontal: 20,

@@ -1,27 +1,18 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, Image, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView, Image } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
+import { H1Text, H2Text } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
-import DashedDivider from '../ui-atoms/Divider';
+import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 
 // Sample profile image from Unsplash
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
-const SupportOption = ({ icon, title, description, onPress }) => (
-  <TouchableOpacity style={styles.optionCard} onPress={onPress}>
-    <View style={styles.optionContent}>
-      <View style={styles.optionIcon}>
-        <Ionicons name={icon} size={24} color="#1E2A47" />
-      </View>
-      <View style={styles.optionText}>
-        <H2Text style={styles.optionTitle}>{title}</H2Text>
-        <BodyText style={styles.optionDescription}>{description}</BodyText>
-      </View>
-    </View>
-    <Ionicons name="chevron-forward" size={24} color="#1E2A47" />
-  </TouchableOpacity>
+const IconContainer = ({ name }) => (
+  <View style={styles.optionIcon}>
+    <Ionicons name={name} size={24} color="#1E2A47" />
+  </View>
 );
 
 const SupportTab = ({ navigation }) => {
@@ -38,6 +29,27 @@ const SupportTab = ({ navigation }) => {
         break;
     }
   };
+
+  const supportOptions = [
+    {
+      title: 'Chat with us',
+      description: 'start a conversation with our support team',
+      leftElement: <IconContainer name="chatbubble-outline" />,
+      onPress: () => handleOptionPress('chat')
+    },
+    {
+      title: 'Video consultation',
+      description: 'Set up a video call with our healthcare consultant',
+      leftElement: <IconContainer name="videocam-outline" />,
+      onPress: () => handleOptionPress('video')
+    },
+    {
+      title: 'Previous tickets',
+      description: 'review your past support requests with us',
+      leftElement: <IconContainer name="document-text-outline" />,
+      onPress: () => handleOptionPress('tickets')
+    }
+  ];
 
   return (
     <GradientLayout>
@@ -57,28 +69,11 @@ const SupportTab = ({ navigation }) => {
             />
           </View>
 
-          <H2Text style={styles.sectionTitle}>Support options</H2Text>
-
-          <View style={styles.optionsContainer}>
-            <SupportOption
-              icon="chatbubble-outline"
-              title="Chat with us"
-              description="start a conversation with our support team"
-              onPress={() => handleOptionPress('chat')}
-            />
-            <DashedDivider />
-            <SupportOption
-              icon="videocam-outline"
-              title="Video consultation"
-              description="Set up a video call with our healthcare consultant"
-              onPress={() => handleOptionPress('video')}
-            />
-            <DashedDivider />
-            <SupportOption
-              icon="document-text-outline"
-              title="Previous tickets"
-              description="review your past support requests with us"
-              onPress={() => handleOptionPress('tickets')}
+          <View style={styles.section}>
+            <H2Text style={styles.sectionTitle}>Support options</H2Text>
+            <MultipleInfoCard 
+              items={supportOptions}
+              touchable={true}
             />
           </View>
         </ContentContainer>
@@ -120,26 +115,13 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     marginLeft: 16,
   },
+  section: {
+    marginBottom: 24,
+  },
   sectionTitle: {
     fontSize: 20,
     color: '#1E2A47',
     marginBottom: 16,
-  },
-  optionsContainer: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  optionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 16,
-  },
-  optionContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
   },
   optionIcon: {
     width: 40,
@@ -148,21 +130,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F7F0',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 16,
-  },
-  optionText: {
-    flex: 1,
-  },
-  optionTitle: {
-    fontSize: 16,
-    color: '#1E2A47',
-    marginBottom: 4,
-  },
-  optionDescription: {
-    fontSize: 14,
-    color: '#6B6B6B',
-    marginBottom: 0,
-  },
+  }
 });
 
 export default SupportTab; 

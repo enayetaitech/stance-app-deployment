@@ -1,33 +1,10 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { H1Text, H2Text } from '../ui-atoms/Typography';
 import { PrimaryButton, BackButton } from '../ui-atoms/Buttons';
-import DashedDivider from '../ui-atoms/Divider';
 import GradientLayout from '../layouts/GradientLayout';
+import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import { Ionicons } from '@expo/vector-icons';
-
-const SavedCardItem = ({ cardType, lastFourDigits, onDelete }) => (
-  <View style={styles.savedCardItem}>
-    <View style={styles.cardInfo}>
-      <SmallText style={styles.cardType}>{cardType}</SmallText>
-      <BodyText style={styles.cardNumber}>{cardType} ****{lastFourDigits}</BodyText>
-    </View>
-    <TouchableOpacity onPress={onDelete}>
-      <Ionicons name="trash-outline" size={20} color="#FF4444" />
-    </TouchableOpacity>
-  </View>
-);
-
-const PaymentHistoryItem = ({ paymentMethod, date, amount }) => (
-  <View style={styles.historyItem}>
-    <View style={styles.historyInfo}>
-      <SmallText style={styles.paymentType}>{paymentMethod}</SmallText>
-      <SmallText style={styles.paymentDate}>{date}</SmallText>
-    </View>
-    <BodyText style={styles.paymentAmount}>{amount}</BodyText>
-  </View>
-);
 
 const PaymentsScreen = ({ navigation }) => {
   const handleBack = () => {
@@ -38,6 +15,45 @@ const PaymentsScreen = ({ navigation }) => {
     // Handle adding new payment method
     console.log('Adding new payment method...');
   };
+
+  const savedPaymentMethods = [
+    {
+      title: 'Visa',
+      description: 'Visa ****1234',
+      rightElement: (
+        <TouchableOpacity onPress={() => console.log('Delete Visa card')}>
+          <Ionicons name="trash-outline" size={20} color="#FF4444" />
+        </TouchableOpacity>
+      )
+    },
+    {
+      title: 'Mastercard',
+      description: 'Mastercard ****7128',
+      rightElement: (
+        <TouchableOpacity onPress={() => console.log('Delete Mastercard')}>
+          <Ionicons name="trash-outline" size={20} color="#FF4444" />
+        </TouchableOpacity>
+      )
+    }
+  ];
+
+  const paymentHistory = [
+    {
+      title: 'Credit Card',
+      description: 'INR 1000',
+      subtitle: '12 Jan 2025'
+    },
+    {
+      title: 'UPI',
+      description: 'INR 950',
+      subtitle: '04 Jan 2025'
+    },
+    {
+      title: 'Debit Card',
+      description: 'INR 1500',
+      subtitle: '26 Dec 2024'
+    }
+  ];
 
   return (
     <GradientLayout>
@@ -54,42 +70,16 @@ const PaymentsScreen = ({ navigation }) => {
         >
           <View style={styles.section}>
             <H2Text style={styles.sectionTitle}>Saved Payment methods</H2Text>
-            <ContentContainer style={styles.cardsContainer}>
-              <SavedCardItem 
-                cardType="Visa"
-                lastFourDigits="1234"
-                onDelete={() => console.log('Delete card')}
-              />
-              <DashedDivider />
-              <SavedCardItem 
-                cardType="Mastercard"
-                lastFourDigits="7128"
-                onDelete={() => console.log('Delete card')}
-              />
-            </ContentContainer>
+            <MultipleInfoCard 
+              items={savedPaymentMethods}
+            />
           </View>
 
           <View style={styles.section}>
             <H2Text style={styles.sectionTitle}>Previous Payments</H2Text>
-            <ContentContainer style={styles.historyContainer}>
-              <PaymentHistoryItem 
-                paymentMethod="Credit Card"
-                date="12 Jan 2025"
-                amount="INR 1000"
-              />
-              <DashedDivider />
-              <PaymentHistoryItem 
-                paymentMethod="UPI"
-                date="04 Jan 2025"
-                amount="INR 950"
-              />
-              <DashedDivider />
-              <PaymentHistoryItem 
-                paymentMethod="Debit Card"
-                date="26 Dec 2024"
-                amount="INR 1500"
-              />
-            </ContentContainer>
+            <MultipleInfoCard 
+              items={paymentHistory}
+            />
           </View>
         </ScrollView>
 
@@ -138,64 +128,6 @@ const styles = StyleSheet.create({
     color: '#1E2A47',
     marginBottom: 16,
   },
-  cardsContainer: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    overflow: 'hidden',
-    padding: 0,
-  },
-  savedCardItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  cardInfo: {
-    flex: 1,
-  },
-  cardType: {
-    fontSize: 14,
-    color: '#6B6B6B',
-    marginBottom: 4,
-  },
-  cardNumber: {
-    fontSize: 16,
-    color: '#1E2A47',
-    marginBottom: 0,
-  },
-  historyContainer: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    overflow: 'hidden',
-    padding: 0,
-  },
-  historyItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  historyInfo: {
-    flex: 1,
-  },
-  paymentType: {
-    fontSize: 14,
-    color: '#6B6B6B',
-    marginBottom: 4,
-  },
-  paymentDate: {
-    fontSize: 14,
-    color: '#1E2A47',
-    marginBottom: 0,
-  },
-  paymentAmount: {
-    fontSize: 16,
-    color: '#1E2A47',
-    fontWeight: '600',
-    marginBottom: 0,
-  },
   footer: {
     backgroundColor: '#FFFFFF',
     paddingVertical: 16,
@@ -206,7 +138,7 @@ const styles = StyleSheet.create({
   addButton: {
     backgroundColor: '#1E2A47',
     borderRadius: 12,
-  },
+  }
 });
 
 export default PaymentsScreen; 

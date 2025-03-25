@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, Image, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView, Image } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
 import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
 import { PrimaryButton, BackButton } from '../ui-atoms/Buttons';
-import DashedDivider from '../ui-atoms/Divider';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
+import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 
 // Sample exercise images from Unsplash
 const EXERCISE_IMAGES = {
@@ -16,22 +16,11 @@ const EXERCISE_IMAGES = {
   'Donkey kicks': 'https://images.unsplash.com/photo-1517398823963-c2dc6fc3e837?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100&q=80'
 };
 
-const ExerciseCard = ({ exercise, showChevron = false }) => (
-  <View style={styles.exerciseCard}>
-    <Image 
-      source={{ uri: EXERCISE_IMAGES[exercise.name] }} 
-      style={styles.exerciseImage}
-    />
-    <View style={styles.exerciseInfo}>
-      <H2Text style={styles.exerciseName}>{exercise.name}</H2Text>
-      <BodyText style={styles.exerciseReps}>Reps: {exercise.reps}</BodyText>
-    </View>
-    {showChevron && (
-      <View style={styles.chevronContainer}>
-        <Ionicons name="chevron-forward" size={24} color="#1E2A47" />
-      </View>
-    )}
-  </View>
+const ExerciseImage = ({ name }) => (
+  <Image 
+    source={{ uri: EXERCISE_IMAGES[name] }} 
+    style={styles.exerciseImage}
+  />
 );
 
 const SectionHeader = ({ icon, title }) => (
@@ -67,6 +56,15 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
     console.log('Proceeding to exercise...');
   };
 
+  const formatExercises = (exercises, isPending = false) => {
+    return exercises.map(exercise => ({
+      title: exercise.name,
+      description: `Reps: ${exercise.reps}`,
+      leftElement: <ExerciseImage name={exercise.name} />,
+      onPress: isPending ? () => console.log(`Selected exercise: ${exercise.name}`) : undefined
+    }));
+  };
+
   return (
     <GradientLayout>
       <ScrollView 
@@ -89,16 +87,9 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
                 icon="checkmark-circle" 
                 title="Completed exercises" 
               />
-              <View style={styles.exerciseList}>
-                {regimenData.completedExercises.map((exercise, index) => (
-                  <React.Fragment key={exercise.name}>
-                    <ExerciseCard exercise={exercise} />
-                    {index < regimenData.completedExercises.length - 1 && (
-                      <DashedDivider />
-                    )}
-                  </React.Fragment>
-                ))}
-              </View>
+              <MultipleInfoCard 
+                items={formatExercises(regimenData.completedExercises)}
+              />
             </View>
           )}
 
@@ -108,19 +99,10 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
                 icon="time" 
                 title="Pending exercises" 
               />
-              <View style={styles.exerciseList}>
-                {regimenData.pendingExercises.map((exercise, index) => (
-                  <React.Fragment key={exercise.name}>
-                    <ExerciseCard 
-                      exercise={exercise} 
-                      showChevron={true}
-                    />
-                    {index < regimenData.pendingExercises.length - 1 && (
-                      <DashedDivider />
-                    )}
-                  </React.Fragment>
-                ))}
-              </View>
+              <MultipleInfoCard 
+                items={formatExercises(regimenData.pendingExercises, true)}
+                touchable={true}
+              />
             </View>
           )}
         </ContentContainer>
@@ -175,40 +157,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
     marginBottom: 0,
   },
-  exerciseList: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-  },
-  exerciseCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-  },
   exerciseImage: {
     width: 60,
     height: 60,
     borderRadius: 8,
     backgroundColor: '#F5F5F5',
-  },
-  exerciseInfo: {
-    flex: 1,
-    marginLeft: 16,
-  },
-  exerciseName: {
-    fontSize: 16,
-    marginBottom: 4,
-    color: '#1E2A47',
-  },
-  exerciseReps: {
-    color: '#6B6B6B',
-    fontSize: 14,
-    marginBottom: 0,
-  },
-  chevronContainer: {
-    marginLeft: 16,
   },
   footer: {
     backgroundColor: '#FFFFFF',

@@ -1,10 +1,8 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
-import { H1Text, H2Text, BodyText, SmallText } from './Typography';
-import { PrimaryButton } from './Buttons';
+import { H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import HealthRings from './HealthRings';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 
 /**
  * ClockIcon - Simple clock icon component
@@ -29,7 +27,6 @@ const GoalItem = ({ title, color }) => {
  * GoalCard - Card component that displays user goals
  */
 export const GoalCard = ({ 
-  userName = 'Julius', 
   mainGoal = 'Returning back to Yoga', 
   dateRange = '4th Dec 2024 - 28th May 2025', 
   subGoals = [],
@@ -38,12 +35,9 @@ export const GoalCard = ({
     { progress: 60, color: '#52BE80' }, // Green (middle)
     { progress: 75, color: '#E67E22' }  // Dark Orange (outer)
   ],
-  onBookAppointment,
   onGoalPress,
   onTabChange
 }) => {
-  const navigation = useNavigation();
-  
   // Default subgoals if none provided
   const defaultSubGoals = [
     { title: 'Increase Gluteal Strength', color: '#F5B041' },
@@ -53,41 +47,8 @@ export const GoalCard = ({
 
   const goalsToShow = subGoals.length > 0 ? subGoals : defaultSubGoals;
 
-  const handleProfilePress = () => {
-    navigation.navigate('Profile');
-  };
-
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View>
-          <H1Text style={styles.greeting}>Good Afternoon,</H1Text>
-          <H1Text style={styles.userName}>{userName}!</H1Text>
-        </View>
-        <View style={styles.headerIcons}>
-          <TouchableOpacity style={styles.iconButton}>
-            <Ionicons name="calendar" size={20} color="#1E2A47" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconButton}>
-            <Ionicons name="notifications-outline" size={20} color="#1E2A47" />
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={styles.profileButton}
-            onPress={handleProfilePress}
-          >
-            <Ionicons name="person" size={22} color="#1E2A47" />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <PrimaryButton 
-        title="Book an appointment" 
-        style={styles.appointmentButton}
-        onPress={onBookAppointment}
-      />
-
-      <H2Text style={styles.goalsTitle}>My Goals</H2Text>
-      
       <View style={styles.tabContainer}>
         <TouchableOpacity 
           style={styles.activeTab}
@@ -139,60 +100,7 @@ export const GoalCard = ({
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
     width: '100%',
-    paddingHorizontal: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  greeting: {
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
-  },
-  userName: {
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
-  },
-  headerIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  iconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'white',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 8,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-  },
-  profileButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#E0E0E0',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 8,
-    overflow: 'hidden',
-  },
-  appointmentButton: {
-    backgroundColor: '#1E2A47',
-    marginBottom: 24,
-    borderRadius: 8,
-  },
-  goalsTitle: {
-    marginBottom: 12,
-    fontSize: 20,
-    color: '#1E2A47',
   },
   tabContainer: {
     flexDirection: 'row',

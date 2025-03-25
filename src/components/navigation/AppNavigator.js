@@ -1,5 +1,4 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, StyleSheet } from 'react-native';
@@ -28,29 +27,26 @@ import OTPScreen from '../screens/OTPScreen';
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
-
 // Main app navigator
 const AppNavigator = () => {
   return (
-    <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="OTP" component={OTPScreen} />
-        <Stack.Screen name="MainTabs" component={MainTabNavigator} />
-        <Stack.Screen name="BookAppointment" component={BookAppointmentScreen} />
-        <Stack.Screen name="BookingCrosscheck" component={BookingCrosscheckScreen} />
-        <Stack.Screen name="BookingConfirmed" component={BookingConfirmedScreen} />
-        <Stack.Screen name="UserFeedback" component={UserFeedbackScreen} />
-        <Stack.Screen name="RegimenDetails" component={RegimenDetailsScreen} />
-        <Stack.Screen name="VideoConsultation" component={VideoConsultationScreen} />
-        <Stack.Screen name="Chat" component={ChatScreen} />
-        <Stack.Screen name="PreviousTickets" component={PreviousTicketsScreen} />
-        <Stack.Screen name="ChatDetail" component={ChatDetailScreen} />
-        <Stack.Screen name="Profile" component={ProfileScreen} />
-        <Stack.Screen name="Payments" component={PaymentsScreen} />
-        <Stack.Screen name="ClinicalRecords" component={ClinicalRecordsScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="OTP" component={OTPScreen} />
+      <Stack.Screen name="MainTabs" component={MainTabNavigator} />
+      <Stack.Screen name="BookAppointment" component={BookAppointmentScreen} />
+      <Stack.Screen name="BookingCrosscheck" component={BookingCrosscheckScreen} />
+      <Stack.Screen name="BookingConfirmed" component={BookingConfirmedScreen} />
+      <Stack.Screen name="UserFeedback" component={UserFeedbackScreen} />
+      <Stack.Screen name="RegimenDetails" component={RegimenDetailsScreen} />
+      <Stack.Screen name="VideoConsultation" component={VideoConsultationScreen} />
+      <Stack.Screen name="Chat" component={ChatScreen} />
+      <Stack.Screen name="PreviousTickets" component={PreviousTicketsScreen} />
+      <Stack.Screen name="ChatDetail" component={ChatDetailScreen} />
+      <Stack.Screen name="Profile" component={ProfileScreen} />
+      <Stack.Screen name="Payments" component={PaymentsScreen} />
+      <Stack.Screen name="ClinicalRecords" component={ClinicalRecordsScreen} />
+    </Stack.Navigator>
   );
 };
 

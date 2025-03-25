@@ -1,27 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { H1Text, H2Text } from '../ui-atoms/Typography';
 import { PrimaryButton, BackButton } from '../ui-atoms/Buttons';
-import DashedDivider from '../ui-atoms/Divider';
 import GradientLayout from '../layouts/GradientLayout';
-
-const DetailRow = ({ label, value }) => (
-  <TouchableOpacity style={styles.detailRow}>
-    <SmallText style={styles.detailLabel}>{label}</SmallText>
-    <View style={styles.detailValueContainer}>
-      <BodyText style={styles.detailValue}>{value}</BodyText>
-      <View style={styles.chevronRight} />
-    </View>
-  </TouchableOpacity>
-);
-
-const PaymentOption = ({ title, style }) => (
-  <TouchableOpacity style={[styles.paymentOption, style]}>
-    <BodyText style={styles.paymentOptionText}>{title}</BodyText>
-    <View style={styles.chevronRight} />
-  </TouchableOpacity>
-);
+import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 
 const BookingCrosscheckScreen = ({ navigation, route }) => {
   const { sessionType, location, date, time } = route.params;
@@ -43,6 +26,35 @@ const BookingCrosscheckScreen = ({ navigation, route }) => {
     });
   };
 
+  const sessionDetails = [
+    { title: 'Session type', description: 'In Person' },
+    { title: 'Location', description: 'Stance, HSR Layout' },
+    { title: 'Date & time', description: '26th Feb, 2025 from 2PM - 3PM' },
+  ];
+
+  const paymentOptions = [
+    { 
+      title: 'Cards', 
+      description: 'Credit/Debit Card',
+      onPress: () => console.log('Selected Cards')
+    },
+    { 
+      title: 'UPI', 
+      description: 'GPay, Paytm, PhonPe',
+      onPress: () => console.log('Selected UPI')
+    },
+    { 
+      title: 'Netbanking', 
+      description: 'Select your bank',
+      onPress: () => console.log('Selected Netbanking')
+    },
+    { 
+      title: 'Wallet', 
+      description: 'Select your wallet',
+      onPress: () => console.log('Selected Wallet')
+    },
+  ];
+
   return (
     <GradientLayout>
       <View style={styles.mainContainer}>
@@ -56,14 +68,10 @@ const BookingCrosscheckScreen = ({ navigation, route }) => {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.section}>
-            <H2Text style={styles.sectionTitle}>Session details</H2Text>
-            <View style={styles.detailsCard}>
-              <DetailRow label="Session type" value="In Person" />
-              <DashedDivider />
-              <DetailRow label="Location" value="Stance, HSR Layout" />
-              <DashedDivider />
-              <DetailRow label="Date & time" value="26th Feb, 2025 from 2PM - 3PM" />
-            </View>
+            <MultipleInfoCard 
+              title="Session details"
+              items={sessionDetails}
+            />
           </View>
 
           <View style={styles.section}>
@@ -72,16 +80,10 @@ const BookingCrosscheckScreen = ({ navigation, route }) => {
               <H2Text style={styles.amount}>INR 99</H2Text>
             </View>
 
-            <View style={styles.detailsCard}>
-              <DetailRow label="Cards" value="Credit/Debit Card" />
-              <DashedDivider />
-              <DetailRow label="UPI" value="GPay, Paytm, PhonPe" />
-              <DashedDivider />
-              <DetailRow label="Netbanking" value="Select your bank" />
-              <DashedDivider />
-              <DetailRow label="Wallet" value="Select your wallet" />
-              <DashedDivider />
-            </View>
+            <MultipleInfoCard 
+              items={paymentOptions}
+              touchable={true}
+            />
           </View>
         </ScrollView>
 
@@ -122,49 +124,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     marginBottom: 24,
   },
-  sectionTitle: {
-    fontSize: 18,
-    color: '#1E2A47',
-    marginBottom: 16,
-  },
-  detailsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  detailRow: {
-    paddingVertical: 12,
-  },
-  detailLabel: {
-    color: '#6B6B6B',
-    fontSize: 14,
-    marginLeft: 16,
-    marginRight: 16,
-    marginBottom: 2,
-  },
-  detailValueContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  detailValue: {
-    color: '#1E2A47',
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 0,
-    marginRight: 16,
-    marginLeft: 16,
-  },
-  chevronRight: {
-    width: 8,
-    height: 8,
-    borderTopWidth: 2,
-    borderRightWidth: 2,
-    borderColor: '#1E2A47',
-    transform: [{ rotate: '45deg' }],
-    marginRight: 16,
-    marginLeft: 16,
-  },
   amountContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -179,24 +138,6 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: 18,
     color: '#1E2A47',
-    fontWeight: '600',
-    marginBottom: 0,
-  },
-  paymentSection: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  paymentOption: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  paymentOptionText: {
-    color: '#1E2A47',
-    fontSize: 16,
     fontWeight: '600',
     marginBottom: 0,
   },
