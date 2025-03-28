@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, Image, TouchableOpacity, Text } from 'react-native';
 import { Card, ContentContainer } from '../ui-atoms/Card';
-import { H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { H2Text, BodyText, SmallText, H3Text } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { SelectionOption } from '../ui-atoms/SelectionOption';
 import GradientLayout from '../layouts/GradientLayout';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import BottomSheet from '../ui-molecules/BottomSheet';
+import LocationSelector from '../ui-molecules/LocationSelector';
+import { getCenters } from '../../utils/network';
 
 // Unsplash image URLs for doctor images
 const DOCTOR_IN_PERSON_IMAGE = 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80';
@@ -13,16 +16,16 @@ const DOCTOR_ONLINE_IMAGE = 'https://images.unsplash.com/photo-1576091160550-217
 
 const SessionTypeOption = ({ title, imageUrl, selected, onPress }) => {
   return (
-    <TouchableOpacity 
+    <TouchableOpacity
       style={[
-        styles.sessionTypeOption, 
+        styles.sessionTypeOption,
         selected && styles.sessionTypeOptionSelected
       ]}
       onPress={onPress}
     >
       <View style={styles.sessionTypeImageContainer}>
-        <Image 
-          source={{ uri: imageUrl }} 
+        <Image
+          source={{ uri: imageUrl }}
           style={styles.sessionTypeImage}
           resizeMode="cover"
         />
@@ -39,8 +42,8 @@ const SessionTypeOption = ({ title, imageUrl, selected, onPress }) => {
 
 const TimeSlot = ({ time, onPress, selected }) => {
   return (
-    <TouchableOpacity 
-      style={[styles.timeSlot, selected && styles.timeSlotSelected]} 
+    <TouchableOpacity
+      style={[styles.timeSlot, selected && styles.timeSlotSelected]}
       onPress={onPress}
     >
       <BodyText style={styles.timeSlotText}>{time}</BodyText>
@@ -48,11 +51,12 @@ const TimeSlot = ({ time, onPress, selected }) => {
   );
 };
 
-const DateOption = ({ date, day, month, slots, selected, onPress }) => {
+const DateOption = ({ date, day, month, slots, selected, onPress, onLayout }) => {
   return (
-    <TouchableOpacity 
-      style={[styles.dateOption, selected && styles.dateOptionSelected]} 
+    <TouchableOpacity
+      style={[styles.dateOption, selected && styles.dateOptionSelected]}
       onPress={onPress}
+      onLayout={onLayout}
     >
       <BodyText style={[styles.dateDay, selected && styles.dateDaySelected]}>
         {day}, {date} {month}
@@ -64,23 +68,63 @@ const DateOption = ({ date, day, month, slots, selected, onPress }) => {
   );
 };
 
-const LocationSelector = ({ location, onPress }) => {
-  return (
-    <TouchableOpacity style={styles.locationSelector} onPress={onPress}>
-      <View>
-        <SmallText style={styles.locationLabel}>Location</SmallText>
-        <BodyText style={styles.locationText}>{location}</BodyText>
-      </View>
-      <View style={styles.chevronRight} />
-    </TouchableOpacity>
-  );
-};
-
 const BookAppointmentScreen = ({ navigation }) => {
   const [sessionType, setSessionType] = useState('in-person');
-  const [selectedDate, setSelectedDate] = useState('Mon, 24 Feb');
   const [selectedTime, setSelectedTime] = useState(null);
-  const [location, setLocation] = useState('Stance, HSR layout');
+  const [location, setLocation] = useState(null);
+  const [isLocationSheetVisible, setLocationSheetVisible] = useState(false);
+  const [centers, setCenters] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const datesScrollRef = useRef(null);
+  const datePositions = useRef({}).current;
+  const dateWidths = useRef({}).current;
+
+  useEffect(() => {
+    fetchCenters();
+  }, []);
+
+  const fetchCenters = async () => {
+    try {
+      setIsLoading(true);
+      const response = await getCenters();
+      setCenters(response.centers);
+      if (response.centers.length > 0) {
+        setLocation(response.centers[0].name);
+      }
+    } catch (error) {
+      console.error('Error fetching centers:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLocationSelect = (locationName) => {
+    setLocation(locationName);
+    setLocationSheetVisible(false);
+  };
+
+  const generateNextTenDays = () => {
+    const dates = [];
+    const today = new Date();
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    for (let i = 0; i < 10; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      dates.push({
+        id: i + 1,
+        day: days[date.getDay()],
+        date: date.getDate().toString(),
+        month: months[date.getMonth()],
+        slots: Math.floor(Math.random() * 4) + 5 // Random slots between 5-8
+      });
+    }
+    return dates;
+  };
+
+  const dates = generateNextTenDays();
+  const [selectedDate, setSelectedDate] = useState(`${dates[0].day}, ${dates[0].date} ${dates[0].month}`);
 
   const handleProceed = () => {
     navigation.navigate('BookingCrosscheck', {
@@ -91,9 +135,22 @@ const BookAppointmentScreen = ({ navigation }) => {
     });
   };
 
-  const handleLocationPress = () => {
-    console.log('Location selection pressed');
-    // Show location selection modal/screen
+  const handleDatePress = (date) => {
+    setSelectedDate(`${date.day}, ${date.date} ${date.month}`);
+    // Scroll to the position of the selected date
+    if (datesScrollRef.current && datePositions[`${date.day}, ${date.date} ${date.month}`] !== undefined) {
+      datesScrollRef.current.scrollTo({
+        x: Math.max(0, datePositions[`${date.day}, ${date.date} ${date.month}`]),
+        animated: true
+      });
+    }
+  };
+
+  const handleDateLayout = (date, event) => {
+    const { x, width } = event.nativeEvent.layout;
+    // Store both position and width of each date option
+    datePositions[`${date.day}, ${date.date} ${date.month}`] = x;
+    dateWidths[`${date.day}, ${date.date} ${date.month}`] = width;
   };
 
   // Sample data for time slots
@@ -108,50 +165,61 @@ const BookAppointmentScreen = ({ navigation }) => {
     { id: 8, time: '05:15PM - 06:00PM' },
   ];
 
-  // Sample data for dates
-  const dates = [
-    { id: 1, day: 'Mon', date: '24', month: 'Feb', slots: 8 },
-    { id: 2, day: 'Tue', date: '25', month: 'Feb', slots: 5 },
-    { id: 3, day: 'Wed', date: '26', month: 'Feb', slots: 8 },
-  ];
+  const LocationSelectorButton = ({ location, onPress }) => {
+    return (
+      <TouchableOpacity style={styles.locationSelector} onPress={onPress}>
+        <View>
+          <SmallText style={styles.locationLabel}>Select preferred location</SmallText>
+          <BodyText style={styles.locationText}>{location}</BodyText>
+        </View>
+        <View style={styles.chevronRight} />
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <GradientLayout>
       <ScreenHeader title="Book Appointment" />
-      <ScrollView 
+      <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollViewContent}
       >
         <ContentContainer style={styles.container}>
-
           <View style={styles.section}>
-            <H2Text style={styles.sectionTitle}>Session Type</H2Text>
-            <View style={styles.sessionTypeContainer}>
-              <SessionTypeOption
-                title="In Person"
-                imageUrl={DOCTOR_IN_PERSON_IMAGE}
-                selected={sessionType === 'in-person'}
-                onPress={() => setSessionType('in-person')}
-              />
-              <SessionTypeOption
-                title="Online"
-                imageUrl={DOCTOR_ONLINE_IMAGE}
-                selected={sessionType === 'online'}
-                onPress={() => setSessionType('online')}
-              />
+            <H3Text style={styles.sectionTitle}>Session Type</H3Text>
+            <View style={styles.sessionTypeWrapper}>
+              <View style={styles.sessionTypeContainer}>
+                <SessionTypeOption
+                  title="In Person"
+                  imageUrl={DOCTOR_IN_PERSON_IMAGE}
+                  selected={sessionType === 'in-person'}
+                  onPress={() => setSessionType('in-person')}
+                />
+                <SessionTypeOption
+                  title="Online"
+                  imageUrl={DOCTOR_ONLINE_IMAGE}
+                  selected={sessionType === 'online'}
+                  onPress={() => setSessionType('online')}
+                />
+              </View>
             </View>
           </View>
 
-          <H2Text style={styles.sectionTitle}>Session details</H2Text>
-          <LocationSelector 
-            location={location} 
-            onPress={handleLocationPress} 
-          />
+          <View style={styles.section}>
+            <H3Text style={styles.sectionTitle}>Session details</H3Text>
+            <LocationSelectorButton
+              location={location || 'Select Location'}
+              onPress={() => setLocationSheetVisible(true)}
+            />
+          </View>
+        </ContentContainer>
 
-          <H2Text style={styles.sectionTitle}>Visit details</H2Text>
-          <ScrollView 
-            horizontal 
+        <View>
+          <H3Text style={styles.datesSectionTitle}>Visit details</H3Text>
+          <ScrollView
+            ref={datesScrollRef}
+            horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.datesContainer}
           >
@@ -163,11 +231,14 @@ const BookAppointmentScreen = ({ navigation }) => {
                 month={date.month}
                 slots={date.slots}
                 selected={selectedDate === `${date.day}, ${date.date} ${date.month}`}
-                onPress={() => setSelectedDate(`${date.day}, ${date.date} ${date.month}`)}
+                onPress={() => handleDatePress(date)}
+                onLayout={(event) => handleDateLayout(date, event)}
               />
             ))}
           </ScrollView>
+        </View>
 
+        <ContentContainer style={styles.container}>
           <View style={styles.timeSlotsContainer}>
             {timeSlots.map((slot, index) => (
               <TimeSlot
@@ -185,21 +256,35 @@ const BookAppointmentScreen = ({ navigation }) => {
             </View>
             <View style={styles.bookingFeeTextContainer}>
               <BodyText style={styles.bookingFeeText}>
-                We charge INR 99 to ensure your booking.
-              </BodyText>
-              <SmallText style={styles.bookingFeeSubtext}>
+                We charge <Text style={styles.bookingFeeTextBold}>INR 99</Text> to ensure your booking.
+                {'\n'}
                 It will be adjusted in your final payment.
-              </SmallText>
+              </BodyText>
             </View>
           </View>
         </ContentContainer>
       </ScrollView>
 
+      <BottomSheet
+        isVisible={isLocationSheetVisible}
+        onClose={() => setLocationSheetVisible(false)}
+        title="Select Location"
+      >
+        <LocationSelector
+          locations={centers.map(center => ({
+            name: center.name,
+            address: `${center.address.street}, ${center.address.city}, ${center.address.state} ${center.address.zip}`
+          }))}
+          selectedLocation={location}
+          onLocationSelect={handleLocationSelect}
+        />
+      </BottomSheet>
+
       <View style={styles.footer}>
         <PrimaryButton
           title="Proceed to Confirm"
           onPress={handleProceed}
-          disabled={!selectedTime}
+          disabled={!selectedTime || !location}
         />
       </View>
     </GradientLayout>
@@ -215,23 +300,38 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 0,
+    paddingBottom: 0,
   },
   section: {
-    marginBottom: 24,
+    marginBottom: 16,
   },
   sectionTitle: {
-    marginBottom: 16,
+    marginTop: 16,
+    marginBottom: 10,
+  },
+  datesSectionTitle: {
+    marginBottom: 10,
+    marginHorizontal: 24,
   },
   sessionTypeContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  sessionTypeWrapper: {
+    backgroundColor: 'white',
+    borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
   sessionTypeOption: {
     width: '48%',
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: 'white',
+    backgroundColor: '#F9F9F9',
     borderWidth: 1,
     borderColor: '#E0E0E0',
   },
@@ -271,7 +371,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#1E2A47',
   },
   sessionTypeText: {
-    fontSize: 16,
+    fontFamily: 'Poppins-Medium',
+    fontSize: 14,
     color: '#1E2A47',
     marginBottom: 0,
   },
@@ -281,7 +382,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'white',
     borderRadius: 12,
-    padding: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: '#E0E0E0',
   },
@@ -305,27 +407,32 @@ const styles = StyleSheet.create({
   datesContainer: {
     flexDirection: 'row',
     marginBottom: 16,
+    backgroundColor: 'white',
+    paddingHorizontal: 24,
+    paddingVertical: 16,
   },
   dateOption: {
     backgroundColor: '#F0F0F0',
     borderRadius: 8,
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     marginRight: 8,
-    minWidth: 160,
   },
   dateOptionSelected: {
-    backgroundColor: '#1E2A47',
+    backgroundColor: '#2F2F32',
   },
   dateDay: {
-    color: '#1E2A47',
+    color: '#1C1A4B66',
     fontWeight: 'bold',
+    fontSize: 14,
     marginBottom: 4,
   },
   dateDaySelected: {
     color: 'white',
   },
   dateSlots: {
-    color: '#6B6B6B',
+    color: '#1C1A4B33',
+    fontSize: 11,
   },
   dateSlotsSelected: {
     color: '#E0E0E0',
@@ -340,7 +447,8 @@ const styles = StyleSheet.create({
     width: '48%',
     backgroundColor: 'white',
     borderRadius: 8,
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     marginBottom: 12,
     alignItems: 'center',
     borderWidth: 1,
@@ -348,28 +456,30 @@ const styles = StyleSheet.create({
   },
   timeSlotSelected: {
     borderColor: '#1E2A47',
-    borderWidth: 2,
+    borderWidth: 1,
     backgroundColor: '#F5F7FA',
   },
   timeSlotText: {
     color: '#1E2A47',
-    marginBottom: 0,
+    fontFamily: 'Poppins-Medium',
+    fontSize: 12,
+    lineHeight: 18,
   },
   bookingFeeContainer: {
     flexDirection: 'row',
     backgroundColor: '#F9F9F9',
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E0E0E0',
-    marginTop: 8,
   },
   bookingFeeIcon: {
-    width: 32,
-    height: 32,
+    width: 24,
+    height: 24,
     borderRadius: 16,
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#07F4A5',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -383,11 +493,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bookingFeeText: {
-    color: '#1E2A47',
+    color: '#1C1A4B',
     marginBottom: 2,
+    fontFamily: 'Poppins-Medium',
+    fontSize: 11,
+    lineHeight: 16,
   },
-  bookingFeeSubtext: {
-    color: '#6B6B6B',
+  bookingFeeTextBold: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 11,
   },
   footer: {
     backgroundColor: '#FFFFFF',

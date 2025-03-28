@@ -1,5 +1,7 @@
 import { ApolloClient, InMemoryCache, gql } from '@apollo/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
+import { navigate } from './navigation';
 
 const BASE_URL = 'https://devapi.stance.health/graphql';
 
@@ -13,6 +15,65 @@ const client = new ApolloClient({
     },
   },
 });
+
+// Refresh Token Mutation
+const REFRESH_TOKEN_MUTATION = `
+  mutation RefreshToken($refreshToken: String!) {
+    refreshToken(token: $refreshToken) {
+      token
+      refreshToken
+    }
+  }
+`;
+
+// Function to handle logout
+const handleLogout = async () => {
+  try {
+    console.log('Logging out user...');
+    await AsyncStorage.multiRemove(['token', 'refreshToken', 'centerId', 'organizationId', 'userData']);
+    // Navigate to login screen
+    navigate('Login');
+  } catch (error) {
+    console.log('Error during logout:', error);
+  }
+};
+
+// Function to refresh token
+const refreshToken = async () => {
+  try {
+    const refreshToken = await AsyncStorage.getItem('refreshToken');
+    console.log('Current refresh token:', refreshToken);
+    
+    if (!refreshToken) {
+      console.log('No refresh token available');
+      return false;
+    }
+
+    console.log('Attempting to refresh token...');
+    const { data } = await client.mutate({
+      mutation: gql`${REFRESH_TOKEN_MUTATION}`,
+      variables: { refreshToken },
+      // Don't include auth headers for refresh token call
+      context: {
+        headers: {}
+      }
+    });
+
+    console.log('Refresh token response:', JSON.stringify(data, null, 2));
+
+    if (data?.refreshToken) {
+      console.log('Token refresh successful');
+      await AsyncStorage.setItem('token', data.refreshToken.token);
+      await AsyncStorage.setItem('refreshToken', data.refreshToken.refreshToken);
+      return true;
+    }
+    console.log('Token refresh failed - no data returned');
+    return false;
+  } catch (error) {
+    console.log('Error refreshing token:', JSON.stringify(error, null, 2));
+    return false;
+  }
+};
 
 // Function to get headers from AsyncStorage
 const getHeaders = async () => {
@@ -30,9 +91,17 @@ const getHeaders = async () => {
     console.log('Request Headers:', headers);
     return headers;
   } catch (error) {
-    console.error('Error getting headers:', error);
+    console.log('Error getting headers:', error);
     return {};
   }
+};
+
+// Function to check if error is an auth error
+const isAuthError = (error) => {
+  return error.graphQLErrors?.some(err => 
+    err.code === 'GRAPHQL_ERROR' && 
+    err.message === 'Not Authorized'
+  );
 };
 
 // Generic GraphQL mutation function
@@ -52,7 +121,22 @@ export const executeMutation = async (mutation, variables = {}) => {
     });
     return data;
   } catch (error) {
-    console.error('GraphQL Mutation Error:', error);
+    console.log('Mutation error details:', JSON.stringify(error, null, 2));
+    
+    if (isAuthError(error)) {
+      console.log('Auth error detected, attempting token refresh...');
+      const refreshSuccess = await refreshToken();
+      if (refreshSuccess) {
+        console.log('Token refresh successful, retrying mutation...');
+        // Retry the mutation with new token
+        return executeMutation(mutation, variables);
+      } else {
+        console.log('Token refresh failed, logging out...');
+        await handleLogout();
+        throw new Error('Session expired. Please login again.');
+      }
+    }
+    console.log('GraphQL Mutation Error:', error);
     throw error;
   }
 };
@@ -71,7 +155,22 @@ export const executeQuery = async (query, variables = {}) => {
     });
     return data;
   } catch (error) {
-    console.error('GraphQL Query Error:', error);
+    console.log('Query error details:', JSON.stringify(error, null, 2));
+    
+    if (isAuthError(error)) {
+      console.log('Auth error detected, attempting token refresh...');
+      const refreshSuccess = await refreshToken();
+      if (refreshSuccess) {
+        console.log('Token refresh successful, retrying query...');
+        // Retry the query with new token
+        return executeQuery(query, variables);
+      } else {
+        console.log('Token refresh failed, logging out...');
+        await handleLogout();
+        throw new Error('Session expired. Please login again.');
+      }
+    }
+    console.log('GraphQL Query Error:', error);
     throw error;
   }
 };
@@ -209,4 +308,37 @@ export const GOAL_SETS_QUERY = `
 
 export const getGoalSets = async (patientId) => {
   return executeQuery(GOAL_SETS_QUERY, { patientId });
+};
+
+// Centers query
+export const CENTERS_QUERY = `
+  query Centers {
+    centers {
+      name
+      phone
+      location
+      _id
+      seqNo
+      address {
+        street
+        city
+        state
+        country
+        zip
+      }
+      organization {
+        _id
+        logo
+        gstNumber
+        panNumber
+        brandName
+        companyName
+        socialLinks
+      }
+    }
+  }
+`;
+
+export const getCenters = async () => {
+  return executeQuery(CENTERS_QUERY);
 }; 

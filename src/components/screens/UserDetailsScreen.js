@@ -52,8 +52,7 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
         }
       }
     } catch (error) {
-      console.error('Error loading user data:', error);
-      Alert.alert('Error', 'Failed to load user data');
+      console.log('Error loading user data:', error);
     } finally {
       setIsLoading(false);
     }
@@ -106,8 +105,7 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
         }
         navigation.navigate('MainTabs');
       } catch (error) {
-        console.error('Error updating user data:', error);
-        Alert.alert('Error', 'Failed to update user information');
+        console.log('Error updating user data:', error);
       } finally {
         setIsLoading(false);
       }

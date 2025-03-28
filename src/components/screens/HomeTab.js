@@ -48,8 +48,7 @@ const HomeTab = ({ navigation }) => {
         await fetchGoalSets(data.user._id);
       }
     } catch (error) {
-      console.error('Error loading user data:', error);
-      Alert.alert('Error', 'Failed to load user data');
+      console.log('Error loading user data:', error);
     }
   };
 
@@ -61,7 +60,7 @@ const HomeTab = ({ navigation }) => {
       console.log('Goal Sets Response:', response);
       setGoalSets(response.goalSets || []);
     } catch (error) {
-      console.error('Error fetching goal sets:', error);
+      console.log('Error fetching goal sets:', error);
       setError(error.message || 'Failed to load goals');
       setGoalSets([]);
     } finally {

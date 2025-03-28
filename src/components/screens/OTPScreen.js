@@ -73,9 +73,8 @@ const OTPScreen = ({ onBack, onSubmit }) => {
       }
       setToken(token);
     } catch (error) {
-      console.error('Error getting initial token:', error);
+      console.log('Error getting initial token:', error);
       setError('Failed to initialize OTP verification. Please try again.');
-      Alert.alert('Error', 'Failed to initialize OTP verification. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -94,9 +93,8 @@ const OTPScreen = ({ onBack, onSubmit }) => {
       setOtpCode('');
       setCountdown(45);
     } catch (error) {
-      console.error('Error resending OTP:', error);
+      console.log('Error resending OTP:', error);
       setError('Failed to resend OTP. Please try again.');
-      Alert.alert('Error', 'Failed to resend OTP. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -128,12 +126,13 @@ const OTPScreen = ({ onBack, onSubmit }) => {
       // Store user data and tokens
       await AsyncStorage.setItem('userData', JSON.stringify(response.verifyOTP));
       await AsyncStorage.setItem('token', response.verifyOTP.token);
+      await AsyncStorage.setItem('refreshToken', response.verifyOTP.refreshToken);
       await AsyncStorage.setItem('centerId', response.verifyOTP.user.profileData.centers[0]._id);
       await AsyncStorage.setItem('organizationId', response.verifyOTP.user.profileData.organization._id);
       
       // Log the stored data
       const storedData = await AsyncStorage.getItem('userData');
-      console.log('Stored User Data:', JSON.parse(storedData));
+      console.log('Stored Refresh Token:', await AsyncStorage.getItem('refreshToken'));
       console.log('Stored Center ID:', await AsyncStorage.getItem('centerId'));
       console.log('Stored Organization ID:', await AsyncStorage.getItem('organizationId'));
       
@@ -142,8 +141,8 @@ const OTPScreen = ({ onBack, onSubmit }) => {
       }
       navigation.navigate('UserDetails');
     } catch (error) {
-      console.error('Error verifying OTP:', error);
-      console.error('Error details:', {
+      console.log('Error verifying OTP:', error);
+      console.log('Error details:', {
         message: error.message,
         networkError: error.networkError,
         graphQLErrors: error.graphQLErrors
