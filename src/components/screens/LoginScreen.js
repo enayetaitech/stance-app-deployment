@@ -1,20 +1,33 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
 import { LogoWithText } from '../ui-atoms/Logo';
 import { H1Text, BodyText } from '../ui-atoms/Typography';
 import { TextInputField } from '../ui-atoms/Inputs';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
+import { sendOTP } from '../../utils/network';
 
 const LoginScreen = ({ onSubmit, navigation }) => {
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSendOTP = () => {
-    if (onSubmit) {
-      onSubmit(phoneNumber);
+  const handleSendOTP = async () => {
+    try {
+      setIsLoading(true);
+      const response = await sendOTP(phoneNumber);
+      if (onSubmit) {
+        onSubmit(phoneNumber);
+      }
+      navigation.navigate('OTP', { 
+        phoneNumber,
+        token: response.sendOTP 
+      });
+    } catch (error) {
+      Alert.alert('Error', 'Failed to send OTP. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
-    navigation.navigate('OTP');
   };
 
   return (
@@ -49,9 +62,10 @@ const LoginScreen = ({ onSubmit, navigation }) => {
               />
               
               <PrimaryButton 
-                title="Send OTP" 
+                title={isLoading ? "Sending..." : "Send OTP"} 
                 onPress={handleSendOTP}
                 style={styles.button}
+                disabled={isLoading}
               />
             </View>
           </ContentContainer>

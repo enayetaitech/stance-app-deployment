@@ -1,0 +1,3 @@
+mutation SendOTP($phone: String!) {
+  sendOTP(phone: $phone)
+} 

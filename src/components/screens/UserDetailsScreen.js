@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, Image, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ContentContainer } from '../ui-atoms/Card';
 import { LogoWithText } from '../ui-atoms/Logo';
 import { H1Text, BodyText } from '../ui-atoms/Typography';
@@ -8,27 +9,120 @@ import { PrimaryButton } from '../ui-atoms/Buttons';
 import { SelectionOption } from '../ui-atoms/SelectionOption';
 import GradientLayout from '../layouts/GradientLayout';
 
-// Placeholder images for gender selection
-const MALE_IMAGE = { uri: 'https://via.placeholder.com/100' };
-const FEMALE_IMAGE = { uri: 'https://via.placeholder.com/100' };
+// High-quality Unsplash images for gender selection
+const MALE_IMAGE = { uri: 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=200&q=80' };
+const FEMALE_IMAGE = { uri: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=200&q=80' };
 
 const UserDetailsScreen = ({ onSubmit, navigation }) => {
   const [fullName, setFullName] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [gender, setGender] = useState('');
   const [email, setEmail] = useState('');
+  const [errors, setErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
 
-  const handleSubmit = () => {
-    if (onSubmit) {
-      onSubmit({
-        fullName,
-        dateOfBirth,
-        gender,
-        email
-      });
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
+  const loadUserData = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (userDataString) {
+        const userData = JSON.parse(userDataString);
+        console.log('Loaded User Data:', userData);
+        
+        // Prefill the form with user data
+        if (userData.user) {
+          const { profileData, email: userEmail } = userData.user;
+          if (profileData) {
+            setFullName(`${profileData.firstName} ${profileData.lastName}`.trim());
+            setGender(profileData.gender.toLowerCase());
+            // Convert timestamp to date string (DD-MM-YYYY)
+            if (profileData.dob) {
+              const date = new Date(profileData.dob * 1000);
+              setDateOfBirth(date.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+              }));
+            }
+          }
+          setEmail(userEmail || '');
+        }
+      }
+    } catch (error) {
+      console.error('Error loading user data:', error);
+      Alert.alert('Error', 'Failed to load user data');
+    } finally {
+      setIsLoading(false);
     }
-    navigation.navigate('MainTabs');
   };
+
+  const validateForm = () => {
+    const newErrors = {};
+    if (!fullName.trim()) newErrors.fullName = 'Name is required';
+    if (!dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
+    if (!gender) newErrors.gender = 'Please select your gender';
+    if (!email.trim()) {
+      newErrors.email = 'Email is required';
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = 'Please enter a valid email';
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    if (validateForm()) {
+      try {
+        setIsLoading(true);
+        // Get the stored user data
+        const userDataString = await AsyncStorage.getItem('userData');
+        const userData = JSON.parse(userDataString);
+        
+        // Update the user data with new information
+        const updatedUserData = {
+          ...userData,
+          user: {
+            ...userData.user,
+            email,
+            profileData: {
+              ...userData.user.profileData,
+              firstName: fullName.split(' ')[0],
+              lastName: fullName.split(' ').slice(1).join(' '),
+              gender: gender.toUpperCase(),
+              dob: Math.floor(new Date(dateOfBirth.split('-').reverse().join('-')).getTime() / 1000)
+            }
+          }
+        };
+        
+        // Store the updated data
+        await AsyncStorage.setItem('userData', JSON.stringify(updatedUserData));
+        console.log('Updated User Data:', updatedUserData);
+        
+        if (onSubmit) {
+          onSubmit(updatedUserData);
+        }
+        navigation.navigate('MainTabs');
+      } catch (error) {
+        console.error('Error updating user data:', error);
+        Alert.alert('Error', 'Failed to update user information');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <GradientLayout>
+        <View style={styles.loadingContainer}>
+          <BodyText>Loading...</BodyText>
+        </View>
+      </GradientLayout>
+    );
+  }
 
   return (
     <GradientLayout>
@@ -57,6 +151,7 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
                 value={fullName}
                 onChangeText={setFullName}
                 placeholder="Enter your full name"
+                error={errors.fullName}
                 style={styles.input}
               />
 
@@ -64,11 +159,12 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
                 label="Date of Birth"
                 value={dateOfBirth}
                 onChangeText={setDateOfBirth}
-                placeholder="Select your date of birth"
+                placeholder="DD-MM-YYYY"
+                error={errors.dateOfBirth}
                 style={styles.input}
               />
 
-              <View style={styles.genderContainer}>
+              <View style={styles.genderSection}>
                 <BodyText style={styles.label}>Gender</BodyText>
                 <View style={styles.genderOptions}>
                   <SelectionOption
@@ -76,22 +172,29 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
                     image={MALE_IMAGE}
                     selected={gender === 'male'}
                     onPress={() => setGender('male')}
+                    style={styles.genderOption}
                   />
                   <SelectionOption
                     title="Female"
                     image={FEMALE_IMAGE}
                     selected={gender === 'female'}
                     onPress={() => setGender('female')}
+                    style={styles.genderOption}
                   />
                 </View>
+                {errors.gender && (
+                  <BodyText style={styles.errorText}>{errors.gender}</BodyText>
+                )}
               </View>
 
               <TextInputField
-                label="Email"
+                label="Email ID"
                 value={email}
                 onChangeText={setEmail}
-                placeholder="Enter your email"
+                placeholder="Enter your email address here"
                 keyboardType="email-address"
+                autoCapitalize="none"
+                error={errors.email}
                 style={styles.input}
               />
             </View>
@@ -100,8 +203,9 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
 
         <View style={styles.footer}>
           <PrimaryButton 
-            title="Proceed to Home" 
+            title={isLoading ? "Updating..." : "Proceed to Home"} 
             onPress={handleSubmit}
+            disabled={isLoading}
           />
         </View>
       </KeyboardAvoidingView>
@@ -115,15 +219,15 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flexGrow: 1,
-    paddingTop: 10,
-    paddingBottom: 20,
+    paddingBottom: 90, // Add padding to account for fixed footer
   },
   container: {
     flex: 1,
     padding: 20,
   },
   logoContainer: {
-    marginBottom: 40,
+    alignItems: 'flex-start', // Left align the logo
+    marginVertical: 40,
   },
   formContainer: {
     flex: 1,
@@ -134,24 +238,52 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   input: {
-    marginBottom: 24,
+    marginBottom: 20,
   },
-  genderContainer: {
-    marginBottom: 24,
+  genderSection: {
+    marginBottom: 20,
   },
   label: {
     marginBottom: 12,
+    color: '#132644',
   },
   genderOptions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  genderOption: {
+    flex: 0.48,
+  },
+  errorText: {
+    color: '#FF3B30',
+    fontSize: 12,
+    marginTop: 4,
   },
   footer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 20,
-    paddingVertical: 8,
+    paddingTop: 16,
+    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
     borderTopWidth: 1,
     borderTopColor: '#E0E0E0',
+    elevation: 8, // Android shadow
+    shadowColor: '#000', // iOS shadow
+    shadowOffset: {
+      width: 0,
+      height: -3,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
