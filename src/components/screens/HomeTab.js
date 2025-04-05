@@ -1,11 +1,13 @@
-import React, { useState, useRef } from 'react';
-import { StyleSheet, ScrollView, View, TouchableOpacity, Image } from 'react-native';
+import React, { useState, useRef, useEffect } from 'react';
+import { StyleSheet, ScrollView, View, TouchableOpacity, Image, Alert } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GoalCard } from '../ui-molecules/GoalCard';
 import GradientLayout from '../layouts/GradientLayout';
 import HealthChart from '../ui-molecules/HealthChart';
 import { H1Text, H2Text, H3Text, BodyText } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { Ionicons } from '@expo/vector-icons';
+import { getGoalSets } from '../../utils/network';
 
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
@@ -26,8 +28,45 @@ const StatusFilter = ({ title, active, onPress, onLayout }) => (
 
 const HomeTab = ({ navigation }) => {
   const [activeFilter, setActiveFilter] = useState('active');
+  const [isLoading, setIsLoading] = useState(true);
+  const [goalSets, setGoalSets] = useState([]);
+  const [userData, setUserData] = useState(null);
+  const [error, setError] = useState(null);
   const filterScrollRef = useRef(null);
   const filterPositions = useRef({}).current;
+
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
+  const loadUserData = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (userDataString) {
+        const data = JSON.parse(userDataString);
+        setUserData(data);
+        await fetchGoalSets(data.user._id);
+      }
+    } catch (error) {
+      console.log('Error loading user data:', error);
+    }
+  };
+
+  const fetchGoalSets = async (patientId) => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const response = await getGoalSets(patientId);
+      console.log('Goal Sets Response:', response);
+      setGoalSets(response.goalSets || []);
+    } catch (error) {
+      console.log('Error fetching goal sets:', error);
+      setError(error.message || 'Failed to load goals');
+      setGoalSets([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleBookAppointment = () => {
     navigation.navigate('BookAppointment');
@@ -55,58 +94,49 @@ const HomeTab = ({ navigation }) => {
     navigation.navigate('Profile');
   };
 
+  // Transform goal sets into the format expected by GoalCard
+  const transformGoalSet = (goalSet) => {
+    const goals = goalSet.goals || [];
+    return {
+      mainGoal: goalSet.name,
+      dateRange: goals.length > 0 ? 
+        `${new Date(goals[0].targetDate).toLocaleDateString()} - ${new Date(goals[goals.length - 1].targetDate).toLocaleDateString()}` : 
+        'No date range',
+      subGoals: goals.map(goal => ({
+        title: goal.name,
+        color: '#F5B041' // You might want to map this based on goal type or status
+      })),
+      progressRings: goals.map(goal => {
+        const achievements = goal.achievements || [];
+        const progress = achievements.length > 0 ? 
+          (achievements[achievements.length - 1].achievement / goal.maxTarget) * 100 : 
+          0;
+        return {
+          progress: Math.min(progress, 100),
+          color: '#F5B041' // You might want to map this based on goal type or status
+        };
+      })
+    };
+  };
+
+  // Filter goal sets based on active status
+  const activeGoalSet = goalSets.find(set => set.isActive);
+  const completedGoalSets = goalSets.filter(set => !set.isActive);
+
   // Sample data for the health chart
   const strengthData = [110, 180, 140, 160, 200];
   const flexibilityData = [200, 140, 200, 170, 140];
   const monthLabels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
 
-  // Active goal
-  const activeGoal = {
-    mainGoal: "Returning back to Yoga",
-    dateRange: "4th Dec 2024 - 28th May 2025",
-    subGoals: [
-      { title: 'Increase Gluteal Strength', color: '#F5B041' },
-      { title: 'Quads build up', color: '#52BE80' },
-      { title: 'Upper flexibility', color: '#E67E22' }
-    ],
-    progressRings: [
-      { progress: 85, color: '#F5B041' },
-      { progress: 60, color: '#52BE80' },
-      { progress: 75, color: '#E67E22' }
-    ]
-  };
-
-  // Completed goals
-  const completedGoals = [
-    {
-      mainGoal: "Lower Back Recovery",
-      dateRange: "15th Sep 2023 - 15th Dec 2023",
-      subGoals: [
-        { title: 'Core Strength', color: '#3498DB' },
-        { title: 'Posture Improvement', color: '#9B59B6' },
-        { title: 'Pain Management', color: '#E74C3C' }
-      ],
-      progressRings: [
-        { progress: 100, color: '#3498DB' },
-        { progress: 100, color: '#9B59B6' },
-        { progress: 100, color: '#E74C3C' }
-      ]
-    },
-    {
-      mainGoal: "Shoulder Rehabilitation",
-      dateRange: "1st Jun 2023 - 1st Sep 2023",
-      subGoals: [
-        { title: 'Range of Motion', color: '#27AE60' },
-        { title: 'Rotator Cuff Strength', color: '#F1C40F' },
-        { title: 'Joint Stability', color: '#E67E22' }
-      ],
-      progressRings: [
-        { progress: 100, color: '#27AE60' },
-        { progress: 100, color: '#F1C40F' },
-        { progress: 100, color: '#E67E22' }
-      ]
-    }
-  ];
+  if (isLoading) {
+    return (
+      <GradientLayout>
+        <View style={styles.loadingContainer}>
+          <BodyText>Loading...</BodyText>
+        </View>
+      </GradientLayout>
+    );
+  }
 
   return (
     <GradientLayout>
@@ -118,7 +148,7 @@ const HomeTab = ({ navigation }) => {
         <View style={styles.container}>
           <View style={styles.header}>
             <View>
-              <H2Text style={styles.greeting}>Good Afternoon,{'\n'}Julius!</H2Text>
+              <H2Text style={styles.greeting}>Good Afternoon,{'\n'}{userData?.user?.profileData?.firstName || 'User'}!</H2Text>
             </View>
             <View style={styles.headerIcons}>
               <TouchableOpacity style={styles.iconButton}>
@@ -132,7 +162,7 @@ const HomeTab = ({ navigation }) => {
                 onPress={handleProfilePress}
               >
                 <Image 
-                  source={{ uri: PROFILE_IMAGE }} 
+                  source={{ uri: userData?.user?.profileData?.profilePicture || PROFILE_IMAGE }} 
                   style={styles.profileImage}
                 />
               </TouchableOpacity>
@@ -147,44 +177,53 @@ const HomeTab = ({ navigation }) => {
 
           <H3Text>My Goals</H3Text>
 
-          <View style={styles.filterWrapper}>
-            <ScrollView 
-              ref={filterScrollRef}
-              horizontal 
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.filterContainer}
-            >
-              <StatusFilter 
-                title="Active" 
-                active={activeFilter === 'active'} 
-                onPress={() => handleFilterPress('active')}
-                onLayout={(event) => handleFilterLayout('active', event)}
-              />
-              <StatusFilter 
-                title="Completed" 
-                active={activeFilter === 'completed'} 
-                onPress={() => handleFilterPress('completed')}
-                onLayout={(event) => handleFilterLayout('completed', event)}
-              />
-            </ScrollView>
-          </View>
-          
-          {activeFilter === 'active' && (
-            <GoalCard 
-              {...activeGoal}
-              onGoalPress={handleGoalPress}
-            />
-          )}
+          {error ? (
+            <View style={styles.errorContainer}>
+              <Ionicons name="alert-circle-outline" size={24} color="#FF6B6B" />
+              <BodyText style={styles.errorText}>{error}</BodyText>
+            </View>
+          ) : (
+            <>
+              <View style={styles.filterWrapper}>
+                <ScrollView 
+                  ref={filterScrollRef}
+                  horizontal 
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.filterContainer}
+                >
+                  <StatusFilter 
+                    title="Active" 
+                    active={activeFilter === 'active'} 
+                    onPress={() => handleFilterPress('active')}
+                    onLayout={(event) => handleFilterLayout('active', event)}
+                  />
+                  <StatusFilter 
+                    title="Completed" 
+                    active={activeFilter === 'completed'} 
+                    onPress={() => handleFilterPress('completed')}
+                    onLayout={(event) => handleFilterLayout('completed', event)}
+                  />
+                </ScrollView>
+              </View>
+              
+              {activeFilter === 'active' && activeGoalSet && (
+                <GoalCard 
+                  {...transformGoalSet(activeGoalSet)}
+                  onGoalPress={handleGoalPress}
+                />
+              )}
 
-          {activeFilter === 'completed' && completedGoals.map((goal, index) => (
-            <React.Fragment key={goal.mainGoal}>
-              <GoalCard 
-                {...goal}
-                onGoalPress={handleGoalPress}
-              />
-              {index < completedGoals.length - 1 && <View style={styles.goalCardSpacing} />}
-            </React.Fragment>
-          ))}
+              {activeFilter === 'completed' && completedGoalSets.map((goalSet, index) => (
+                <React.Fragment key={goalSet._id}>
+                  <GoalCard 
+                    {...transformGoalSet(goalSet)}
+                    onGoalPress={handleGoalPress}
+                  />
+                  {index < completedGoalSets.length - 1 && <View style={styles.goalCardSpacing} />}
+                </React.Fragment>
+              ))}
+            </>
+          )}
           
           <HealthChart 
             data1={strengthData}
@@ -294,7 +333,26 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: 'Poppins-Medium',
     marginBottom: 0,
-  }
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF5F5',
+    padding: 16,
+    borderRadius: 8,
+    marginVertical: 12,
+  },
+  errorText: {
+    color: '#FF6B6B',
+    marginLeft: 8,
+    flex: 1,
+    fontFamily: 'Poppins-Regular',
+  },
 });
 
 export default HomeTab; 

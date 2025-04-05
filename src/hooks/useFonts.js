@@ -15,7 +15,7 @@ export const useFonts = () => {
         });
         setFontsLoaded(true);
       } catch (error) {
-        console.error('Error loading fonts:', error);
+        console.log('Error loading fonts:', error);
         setFontsLoaded(true); // Set to true even on error to not block app rendering
       }
     }

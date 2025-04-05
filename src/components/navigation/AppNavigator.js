@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import { BodyText } from '../ui-atoms/Typography';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setNavigationRef } from '../../utils/navigation';
 
 import BookAppointmentScreen from '../screens/BookAppointmentScreen';
 import BookingConfirmationScreen from '../screens/BookingConfirmationScreen';
@@ -28,8 +30,46 @@ const Tab = createBottomTabNavigator();
 
 // Main app navigator
 const AppNavigator = () => {
+  const [initialRoute, setInitialRoute] = useState(null);
+
+  useEffect(() => {
+    checkAuthStatus();
+  }, []);
+
+  const checkAuthStatus = async () => {
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const userData = await AsyncStorage.getItem('userData');
+      
+      if (token && userData) {
+        const parsedUserData = JSON.parse(userData);
+        if (parsedUserData.user?.profileData?.firstName) {
+          setInitialRoute('MainTabs');
+        } else {
+          setInitialRoute('UserDetails');
+        }
+      } else {
+        setInitialRoute('Login');
+      }
+    } catch (error) {
+      console.error('Error checking auth status:', error);
+      setInitialRoute('Login');
+    }
+  };
+
+  if (!initialRoute) {
+    return (
+      <View style={styles.placeholderContainer}>
+        <ActivityIndicator size="large" color="#132644" />
+      </View>
+    );
+  }
+
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator 
+      screenOptions={{ headerShown: false }}
+      initialRouteName={initialRoute}
+    >
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="OTP" component={OTPScreen} />
       <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
