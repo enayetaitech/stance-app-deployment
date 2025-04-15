@@ -4,7 +4,7 @@ import { ContentContainer } from '../ui-atoms/Card';
 import { H1Text, H2Text, BodyText, H3Text, SmallText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
-
+import { fonts } from '../../theme/fonts';
 // Sample profile image from Unsplash
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
@@ -98,7 +98,7 @@ const RegimenCard = ({ regimen, onPress }) => (
   >
     <View style={styles.regimenHeader}>
       <View style={styles.regimenHeaderText}>
-        <BodyText style={{ fontFamily: 'Poppins-Medium' }}>{regimen.title}</BodyText>
+        <BodyText style={{ fontFamily: fonts.dmSans, fontWeight: '500' }}>{regimen.title}</BodyText>
         <SmallText style={styles.durationText}> 
           <Ionicons name="time" size={12} color="#6B6B6B" /> {regimen.duration}
         </SmallText>
@@ -310,11 +310,13 @@ const styles = StyleSheet.create({
   },
   filterText: {
     color: '#6B6B6B',
-    fontFamily: 'Poppins-Regular',
+    fontFamily: fonts.dmSans,
+    fontWeight: '400',
   },
   filterTextActive: {
     color: '#FFFFFF',
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans,
+    fontWeight: '500',
   },
   section: {
     marginBottom: 24,

@@ -8,7 +8,7 @@ import { H1Text, H2Text, H3Text, BodyText } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { Ionicons } from '@expo/vector-icons';
 import { getGoalSets } from '../../utils/network';
-
+import { fonts } from '../../theme/fonts';
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
 /**
@@ -326,12 +326,14 @@ const styles = StyleSheet.create({
   },
   filterText: {
     color: '#6B6B6B',
-    fontFamily: 'Poppins-Regular',
+    fontFamily: fonts.dmSans,
+    fontWeight: '400',
     marginBottom: 0,
   },
   filterTextActive: {
     color: '#FFFFFF',
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans,
+    fontWeight: '500',
     marginBottom: 0,
   },
   loadingContainer: {
@@ -351,7 +353,8 @@ const styles = StyleSheet.create({
     color: '#FF6B6B',
     marginLeft: 8,
     flex: 1,
-    fontFamily: 'Poppins-Regular',
+    fontFamily: fonts.dmSans,
+    fontWeight: '400',
   },
 });
 

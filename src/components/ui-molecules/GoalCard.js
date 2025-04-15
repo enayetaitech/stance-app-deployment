@@ -3,7 +3,7 @@ import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
 import { H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import HealthRings from './HealthRings';
 import { Ionicons } from '@expo/vector-icons';
-
+import { fonts } from '../../theme/fonts';
 /**
  * ClockIcon - Simple clock icon component
  */
@@ -100,7 +100,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   goalTitle: {
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans,
+    fontWeight: '500',
   },
   dateContainer: {
     flexDirection: 'row',
@@ -125,7 +126,8 @@ const styles = StyleSheet.create({
   },
   goalItemText: {
     color: '#1C1A4BCC',
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans,
+    fontWeight: '500',
   },
   progressContainer: {
     width: 90,

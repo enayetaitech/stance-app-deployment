@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, StyleSheet, SafeAreaView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-
+import { colors } from '../../theme/colors';
+import { twStyles } from '../../theme/utils';
 /**
  * GradientLayout - A global layout component with a vertical gradient
  * @param {Object} props - Component props
@@ -9,34 +10,19 @@ import { LinearGradient } from 'expo-linear-gradient';
  */
 const GradientLayout = ({ children }) => {
   return (
-    <View style={styles.container}>
+    <View>
       <LinearGradient
-        colors={['#ECEDDC', '#DEF1F7']} // Updated gradient colors
-        style={styles.gradient}
+        colors={[colors.backgroundGradient.start, colors.backgroundGradient.end]} // Updated gradient colors
+        style={[twStyles["w-full"], twStyles["h-full"]]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }} // Vertical gradient (top to bottom)
       >
-        <SafeAreaView style={styles.safeArea}>
+        <SafeAreaView style={[twStyles["flex-1"]]}>
           {children}
         </SafeAreaView>
       </LinearGradient>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingTop: 24,
-  },
-  gradient: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-  },
-  safeArea: {
-    flex: 1,
-  },
-});
 
 export default GradientLayout; 

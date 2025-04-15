@@ -9,7 +9,7 @@ import ScreenHeader from '../ui-molecules/ScreenHeader';
 import BottomSheet from '../ui-molecules/BottomSheet';
 import LocationSelector from '../ui-molecules/LocationSelector';
 import { getCenters } from '../../utils/network';
-
+import { fonts } from '../../theme/fonts';
 // Unsplash image URLs for doctor images
 const DOCTOR_IN_PERSON_IMAGE = 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80';
 const DOCTOR_ONLINE_IMAGE = 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80';
@@ -370,12 +370,6 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: '#1E2A47',
   },
-  sessionTypeText: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 14,
-    color: '#1E2A47',
-    marginBottom: 0,
-  },
   locationSelector: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -459,12 +453,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     backgroundColor: '#F5F7FA',
   },
-  timeSlotText: {
-    color: '#1E2A47',
-    fontFamily: 'Poppins-Medium',
-    fontSize: 12,
-    lineHeight: 18,
-  },
   bookingFeeContainer: {
     flexDirection: 'row',
     backgroundColor: '#F9F9F9',
@@ -491,17 +479,6 @@ const styles = StyleSheet.create({
   },
   bookingFeeTextContainer: {
     flex: 1,
-  },
-  bookingFeeText: {
-    color: '#1C1A4B',
-    marginBottom: 2,
-    fontFamily: 'Poppins-Medium',
-    fontSize: 11,
-    lineHeight: 16,
-  },
-  bookingFeeTextBold: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 11,
   },
   footer: {
     backgroundColor: '#FFFFFF',

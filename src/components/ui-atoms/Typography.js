@@ -1,5 +1,18 @@
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
+import { fonts } from '../../theme/fonts';
+import { colors } from '../../theme/colors';
+
+/**
+ * JumboText - Large heading text component
+ */
+export const JumboText = ({ children, style, ...props }) => {
+  return (
+    <Text style={[styles.jumbo, style]} {...props}>
+      {children}
+    </Text>
+  );
+};
 
 /**
  * H1Text - Large heading text component
@@ -68,38 +81,43 @@ export const LinkText = ({ children, style, ...props }) => {
 };
 
 const styles = StyleSheet.create({
-  h1: {
-    fontFamily: 'Poppins-Bold',
+  jumbo: {
+    fontFamily: fonts.unbounded.bold,
     fontSize: 24,
-    color: '#1C1A4B',
-    marginBottom: 8,
+    lineHeight: 32,
+    color: colors.text.primary,
+  },
+  h1: {
+    fontFamily: fonts.unbounded.bold,
+    fontSize: 22,
+    lineHeight: 28,
+    color: colors.text.primary,
   },
   h2: {
-    fontFamily: 'Poppins-SemiBold',
+    fontFamily: fonts.dmSans.medium,
     fontSize: 20,
-    color: '#1C1A4B',
-    marginBottom: 6,
+    color: colors.text.primary,
   },
   h3: {
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans.medium,
     fontSize: 18,
-    color: '#1C1A4B',
-    marginBottom: 4,
+    color: colors.text.primary,
   },
   body: {
-    fontFamily: 'Poppins-Regular',
+    fontFamily: fonts.dmSans.regular,
     fontSize: 14,
-    color: '#1C1A4B',
+    color: colors.text.primary,
   },
   small: {
-    fontFamily: 'Poppins-Regular',
+    fontFamily: fonts.dmSans.regular,
     fontSize: 12,
-    color: '#6B6B6B',
+    lineHeight: 18,
+    color: colors.text.secondary,
   },
   link: {
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans.medium,
     fontSize: 16,
-    color: '#132644',
+    color: colors.text.primary,
     textDecorationLine: 'underline',
   },
 }); 

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { BodyText, SmallText } from '../ui-atoms/Typography';
 import Icon from 'react-native-vector-icons/Ionicons';
-
+import { fonts } from '../../theme/fonts';
 const LocationOption = ({ location, address, selected, onSelect }) => {
   return (
     <TouchableOpacity
@@ -82,14 +82,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: '#1C1A4B',
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans,
+    fontWeight: '500',
     marginBottom: 4,
   },
   locationAddress: {
     fontSize: 12,
     lineHeight: 20,
     color: '#1C1A4B80',
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans,
+    fontWeight: '500',
   },
 });
 

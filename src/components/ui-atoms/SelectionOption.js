@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View, Image, StyleSheet } from 'react-native';
 import { BodyText } from './Typography';
-
+import { fonts } from '../../theme/fonts';
 /**
  * SelectionOption - Component for selectable options with image
  */
@@ -64,11 +64,12 @@ const styles = StyleSheet.create({
   title: {
     color: '#4A4A4A',
     marginBottom: 0,
-    fontFamily: 'Poppins-Regular',
+    fontFamily: fonts.dmSans,
+    fontWeight: '400',
   },
   titleSelected: {
     color: '#132644',
     fontWeight: '600',
-    fontFamily: 'Poppins-SemiBold',
+    fontFamily: fonts.dmSans,
   },
 }); 

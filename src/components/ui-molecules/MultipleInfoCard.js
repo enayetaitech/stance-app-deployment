@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { H2Text, BodyText } from '../ui-atoms/Typography';
 import DashedDivider from '../ui-atoms/Divider';
-
+import { fonts } from '../../theme/fonts';
 const MultipleInfoCard = ({ title, items, touchable = false }) => {
   const ItemContainer = touchable ? TouchableOpacity : View;
 
@@ -97,7 +97,8 @@ const styles = StyleSheet.create({
     marginBottom: 0,
     fontSize: 14,
     lineHeight: 21,
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans,
+    fontWeight: '500',
   },
   chevronRight: {
     width: 8,

@@ -3,6 +3,8 @@ import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { H1Text } from '../ui-atoms/Typography';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { fonts } from '../../theme/fonts';
+import { PrimaryButton } from '../ui-atoms/Buttons';
 
 const ScreenHeader = ({ 
   title, 
@@ -15,7 +17,7 @@ const ScreenHeader = ({
   const handleBack = () => {
     if (onBack) {
       onBack();
-    } else {
+    } else if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
@@ -23,11 +25,11 @@ const ScreenHeader = ({
   return (
     <View style={[styles.header, style]}>
       {(onBack || navigation.canGoBack()) && (
-        <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-          <Ionicons name="arrow-back" size={24} color="#1E2A47" />
-        </TouchableOpacity>
+        <View style={styles.backButton}>
+          <PrimaryButton icon="chevron-back" fullWidth={false} onPress={handleBack}/>
+        </View>
       )}
-      <H1Text style={[styles.headerTitle]}>{title}</H1Text>
+      <H1Text>{title}</H1Text>
       {actionItems && (
         <View style={styles.actionItems}>
           {actionItems}
@@ -47,14 +49,6 @@ const styles = StyleSheet.create({
   },
   backButton: {
     marginRight: 16,
-  },
-  headerTitle: {
-    fontSize: 16,
-    fontFamily: 'Poppins-SemiBold',
-    lineHeight: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
-    flex: 1,
   },
   actionItems: {
     flexDirection: 'row',
