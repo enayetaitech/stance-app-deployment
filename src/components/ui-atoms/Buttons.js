@@ -28,7 +28,7 @@ export const PrimaryButton = ({ title, icon, onPress, style, disabled, fullWidth
           end={{ x: 1, y: 1 }}
           style={styles.primaryButton}
         >
-          {icon && <Ionicons name={icon} size={24} color={colors.text.primary} />}
+          {icon && <Ionicons name={icon} size={24} color={colors.primary} />}
           {title && <BodyText style={styles.primaryButtonText}>{title}</BodyText>}
         </LinearGradient>
       </View>
@@ -109,11 +109,10 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   primaryButtonText: {
-    color: colors.text.primary,
+    color: colors.primary,
     fontSize: 16,
-    fontFamily: fonts.dmSans,
-    fontWeight: '600',
-    lineHeight: 24,
+    fontFamily: fonts.dmSans.semi,
+    lineHeight: 16,
     textAlign: 'center',
     margin: 8,
     marginLeft: 16,
@@ -134,7 +133,7 @@ const styles = StyleSheet.create({
     color: '#132644',
     fontSize: 16,
     marginBottom: 0,
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.medium,
     fontWeight: '500',
   },
   textButton: {
@@ -147,15 +146,15 @@ const styles = StyleSheet.create({
     color: '#132644',
     fontSize: 16,
     marginBottom: 0,
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.medium,
     fontWeight: '500',
   },
   disabledButton: {
-    backgroundColor: colors.button.disabled,
-    borderColor: colors.button.disabled,
+    backgroundColor: colors.disabled,
+    borderColor: colors.disabled,
   },
   disabledText: {
-    color: colors.button.disabledText,
+    color: colors.disabledText,
   },
   backButton: {
     padding: 8,

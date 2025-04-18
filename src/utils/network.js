@@ -87,8 +87,6 @@ const getHeaders = async () => {
       'x-center-id': centerId,
       'x-organization-id': organizationId,
     };
-
-    console.log('Request Headers:', headers);
     return headers;
   } catch (error) {
     console.log('Error getting headers:', error);
@@ -244,66 +242,104 @@ export const verifyOTP = async (phone, otp, token) => {
 export const GOAL_SETS_QUERY = `
   query GoalSets($patientId: ObjectID!) {
     goalSets(patientId: $patientId) {
-      _id
-      name
-      isActive
-      goals {
         _id
         name
-        unit
-        exercise
-        maxTarget
-        targetDate
-        achievements {
-          achievement
-          notes
-        }
-      }
-      patient {
-        _id
-        seqNo
-        phone
-        email
         isActive
-        userType
-        profileData {
-          ... on Patient {
-            firstName
-            lastName
-            bio
-            gender
-            dob
+        goals {
+            _id
+            name
             category
-            profilePicture
-            centers {
-              _id
-              seqNo
-              name
-              phone
-              location
+            unit
+            exercise {
+                _id
+                name
+                media {
+                    image
+                    video
+                    previewGif
+                    startPositionImage
+                    media_hash
+                }
+                groupId
+                exerciseId
+                description
+                joints
+                muscleGroups
+                exerciseTypes
+                exerciseResistanceLevel
+                numberOfReps
+                numberOfSets
+                exerciseConfig
+                majorAxis
+                sensorMovement
+                sensorsRequired
+                sensorsBodyType
+                exerciseStabilityFactor
+                exerciseDiffLevel
+                startPosition
+                exerciseTimePerRep
             }
-            consultant {
-              _id
-              seqNo
-              phone
-              email
-              isActive
-              userType
+            maxTarget
+            targetDate
+            achievements {
+                achievement
+                notes
             }
-            organization {
-              _id
-              logo
-              gstNumber
-              panNumber
-              brandName
-              companyName
-              socialLinks
-            }
-          }
+            status
         }
-      }
+        patient {
+            _id
+            seqNo
+            phone
+            email
+            isActive
+            userType
+            profileData {
+                ... on Patient {
+                    firstName
+                    lastName
+                    bio
+                    gender
+                    dob
+                    category
+                    profilePicture
+                    centers {
+                        _id
+                        seqNo
+                        name
+                        phone
+                        location
+                    }
+                    consultant {
+                        _id
+                        seqNo
+                        phone
+                        email
+                        isActive
+                        userType
+                    }
+                    organization {
+                        _id
+                        logo
+                        gstNumber
+                        panNumber
+                        brandName
+                        companyName
+                        socialLinks
+                    }
+                }
+            }
+        }
+        status
+        targetDate
+        createdAt
+        updatedAt
+        achievements {
+            notes
+            updatedDate
+        }
     }
-  }
+}
 `;
 
 export const getGoalSets = async (patientId) => {

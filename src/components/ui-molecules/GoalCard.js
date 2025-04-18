@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   goalTitle: {
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.medium,
     fontWeight: '500',
   },
   dateContainer: {
@@ -126,8 +126,7 @@ const styles = StyleSheet.create({
   },
   goalItemText: {
     color: '#1C1A4BCC',
-    fontFamily: fonts.dmSans,
-    fontWeight: '500',
+    fontFamily: fonts.dmSans.semi,
   },
   progressContainer: {
     width: 90,

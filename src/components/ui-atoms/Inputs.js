@@ -28,7 +28,7 @@ export const TextInputField = ({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.text.tertiary}
+        placeholderTextColor={colors.tertiary}
         {...props}
       />
       {error && <SmallText style={styles.errorText}>{error}</SmallText>}
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontFamily: fonts.dmSans.bold,
     fontSize: 13,
-    color: colors.text.primary,
+    color: colors.primary,
     marginBottom: 8,
   },
   input: {
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     fontSize: 13,
-    color: colors.text.primary,
+    color: colors.primary,
     fontFamily: fonts.dmSans.regular,
   },
   inputError: {
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   otpDigit: {
     fontSize: 20,
     lineHeight: 24,
-    color: colors.text.primary,
+    color: colors.primary,
     fontFamily: fonts.dmSans.medium,
   },
   hiddenInput: {

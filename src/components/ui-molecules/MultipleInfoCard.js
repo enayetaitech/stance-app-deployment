@@ -97,8 +97,7 @@ const styles = StyleSheet.create({
     marginBottom: 0,
     fontSize: 14,
     lineHeight: 21,
-    fontFamily: fonts.dmSans,
-    fontWeight: '500',
+    fontFamily: fonts.dmSans.semi,
   },
   chevronRight: {
     width: 8,

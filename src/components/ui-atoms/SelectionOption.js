@@ -64,12 +64,12 @@ const styles = StyleSheet.create({
   title: {
     color: '#4A4A4A',
     marginBottom: 0,
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.regular,
     fontWeight: '400',
   },
   titleSelected: {
     color: '#132644',
     fontWeight: '600',
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.semi,
   },
 }); 

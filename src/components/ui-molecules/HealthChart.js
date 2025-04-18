@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, StyleSheet, Dimensions, Text } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
+import { H3Text } from '../ui-atoms/Typography';
+import { Card } from '../ui-atoms/Card';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -16,7 +18,8 @@ const HealthChart = ({
   data1 = [110, 180, 140, 160, 200], 
   data2 = [200, 140, 200, 170, 140], 
   labels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
-  title = 'Progress Metrics'
+  title = 'Knee Extension: Seated (90)',
+  style = {}
 }) => {
   const data = {
     labels: labels,
@@ -64,8 +67,8 @@ const HealthChart = ({
   const chartWidth = screenWidth - 72; // 20px container margin + 16px padding on each side
 
   return (
-    <View style={styles.container}>
-      {title && <Text style={styles.title}>{title}</Text>}
+    <Card style={style}>
+      {title && <H3Text>{title}</H3Text>}
       <LineChart
         data={data}
         width={chartWidth}
@@ -84,28 +87,11 @@ const HealthChart = ({
         yAxisInterval={100}
         yAxisSuffix=""
       />
-    </View>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 16,
-    marginTop: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 1,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1E2A47',
-    marginBottom: 12,
-  },
   chart: {
     marginVertical: 8,
     borderRadius: 8,

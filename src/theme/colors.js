@@ -13,19 +13,14 @@ export const colors = {
     start: 'rgba(247, 247, 247, 1)',
     end: 'rgba(242, 249, 252, 1)',
   },
-  // Text colors
-  text: {
-    primary: 'rgba(19, 38, 68, 1)',
-    secondary: 'rgba(19, 38, 68, 0.6)',
-    tertiary: 'rgba(19, 38, 68, 0.5)',
-    white: '#FFFFFF',
-  },
-  // Button states
-  button: {
-    disabled: '#E0E0E0',
-    disabledText: '#9E9E9E',
-  },
-
+  primary: 'rgba(19, 38, 68, 1)',
+  secondary: 'rgba(19, 38, 68, 0.6)',
+  tertiary: 'rgba(19, 38, 68, 0.5)',
+  info: 'rgba(173, 220, 236, 1)',
   danger: 'rgb(161, 35, 35)',
   success: 'rgb(12, 100, 12)',
+  white: '#FFFFFF',
+  active: 'rgba(215, 236, 243, 1)',
+  disabled: 'rgba(19, 38, 68, 0.05)',
+  disabledText: '#9E9E9E',
 }; 

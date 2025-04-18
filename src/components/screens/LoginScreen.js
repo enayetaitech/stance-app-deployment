@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
-import { H1Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { H1Text, SmallText } from '../ui-atoms/Typography';
 import { TextInputField } from '../ui-atoms/Inputs';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { LogoWithText } from '../ui-atoms/Logo';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { H1Text } from '../ui-atoms/Typography';
+import { H1Text, H2Text } from '../ui-atoms/Typography';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { fonts } from '../../theme/fonts';
@@ -29,7 +29,7 @@ const ScreenHeader = ({
           <PrimaryButton icon="chevron-back" fullWidth={false} onPress={handleBack}/>
         </View>
       )}
-      <H1Text>{title}</H1Text>
+      <H2Text>{title}</H2Text>
       {actionItems && (
         <View style={styles.actionItems}>
           {actionItems}
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 8,
     marginTop: 20,
     paddingHorizontal: 20,
   },

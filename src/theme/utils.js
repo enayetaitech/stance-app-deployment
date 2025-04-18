@@ -4,7 +4,6 @@ import { fonts } from "./fonts";
 
 export const twStyles = StyleSheet.create({
   container: {
-    paddingTop: 24,
     flex: 1,
   },
   row: {
@@ -17,8 +16,22 @@ export const twStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  "space-between": {
+    justifyContent: 'space-between',
+  },
   "flex-1": {
     flex: 1,
+  },
+  "flex-wrap": {
+    flexWrap: 'wrap',
+  },
+
+  // Grid styles
+  "grid-2": {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 20,
+    rowGap: 16,
   },
 
   // Margins
@@ -50,6 +63,9 @@ export const twStyles = StyleSheet.create({
   "mt-16": {
     marginTop: 16,
   },
+  "mt-20": {
+    marginTop: 20,
+  },
   "mt-40": {
     marginTop: 40,
   },
@@ -58,6 +74,9 @@ export const twStyles = StyleSheet.create({
   },
   "mt-100": {
     marginTop: 100,
+  },
+  "mb-10": {
+    marginBottom: 10,
   },
   "mb-12": {
     marginBottom: 12,
