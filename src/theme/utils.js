@@ -15,6 +15,7 @@ export const twStyles = StyleSheet.create({
   center: {
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf: 'center',
   },
   "space-between": {
     justifyContent: 'space-between',
@@ -24,6 +25,9 @@ export const twStyles = StyleSheet.create({
   },
   "flex-wrap": {
     flexWrap: 'wrap',
+  },
+  "text-center": {
+    textAlign: 'center',
   },
 
   // Grid styles
@@ -37,6 +41,9 @@ export const twStyles = StyleSheet.create({
   // Margins
   "ml-4": {
     marginLeft: 4,
+  },
+  "ml-8": {
+    marginLeft: 8,
   },
   "ml-12": {
     marginLeft: 12,
@@ -116,6 +123,9 @@ export const twStyles = StyleSheet.create({
   "px-16": {
     paddingHorizontal: 16,
   },
+  "px-48": {
+    paddingHorizontal: 48,
+  },
   "py-12": {
     paddingVertical: 12,
   },
@@ -123,8 +133,14 @@ export const twStyles = StyleSheet.create({
     paddingVertical: 16,
   },
 
+  "w-10": {
+    width: 10,
+  },
   "w-full": {
     width: '100%',
+  },
+  "h-10": {
+    height: 10,
   },
   "h-full": {
     height: '100%',
@@ -133,6 +149,10 @@ export const twStyles = StyleSheet.create({
   "scrollContent": {
     flexGrow: 1,
     padding: 24,
+  },
+
+  "rounded-full": {
+    borderRadius: 100,
   },
 
   "text-danger": {

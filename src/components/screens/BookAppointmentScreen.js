@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, ScrollView, Image, TouchableOpacity, Text, Dimensions } from 'react-native';
+import { View, ScrollView, Image, TouchableOpacity, Text, Dimensions, Alert } from 'react-native';
 import { Card, ContentContainer } from '../ui-atoms/Card';
 import { H2Text, BodyText, SmallText, H3Text } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
@@ -8,10 +8,11 @@ import GradientLayout from '../layouts/GradientLayout';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
 import BottomSheet from '../ui-molecules/BottomSheet';
 import LocationSelector from '../ui-molecules/LocationSelector';
-import { getCenters } from '../../utils/network';
+import { getCenters, createAppointment } from '../../utils/network';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Unsplash image URLs for doctor images
 const DOCTOR_IN_PERSON_IMAGE = 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80';
@@ -150,6 +151,8 @@ const BookAppointmentScreen = ({ navigation }) => {
   const [isLocationSheetVisible, setLocationSheetVisible] = useState(false);
   const [centers, setCenters] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState(null);
   const datesScrollRef = useRef(null);
   const datePositions = useRef({}).current;
   const dateWidths = useRef({}).current;
@@ -192,7 +195,7 @@ const BookAppointmentScreen = ({ navigation }) => {
         day: days[date.getDay()],
         date: date.getDate().toString(),
         month: months[date.getMonth()],
-        slots: Math.floor(Math.random() * 4) + 5 // Random slots between 5-8
+        slots: Math.floor(Math.random() * 4) + 5
       });
     }
     return dates;
@@ -201,13 +204,80 @@ const BookAppointmentScreen = ({ navigation }) => {
   const dates = generateNextTenDays();
   const [selectedDate, setSelectedDate] = useState(`${dates[0].day}, ${dates[0].date} ${dates[0].month}`);
 
-  const handleProceed = () => {
-    navigation.navigate('BookingCrosscheck', {
-      sessionType,
-      location,
-      date: selectedDate,
-      time: selectedTime
-    });
+  const handleProceed = async () => {
+    if (!selectedTime || !location) {
+      Alert.alert('Error', 'Please select both time and location');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setError(null);
+
+      // Get user data from AsyncStorage
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (!userDataString) {
+        throw new Error('User data not found');
+      }
+      const userData = JSON.parse(userDataString);
+      const patientId = userData.user._id;
+
+      // Find selected center
+      const selectedCenter = centers.find(center => center.name === location);
+      if (!selectedCenter) {
+        throw new Error('Selected center not found');
+      }
+
+      // Parse selected date and time
+      const [day, date, month] = selectedDate.split(' ');
+      const [time, period] = selectedTime.split(' ');
+      const [hours, minutes] = time.split(':');
+      
+      // Convert to 24-hour format
+      let hour = parseInt(hours);
+      if (period === 'PM' && hour !== 12) hour += 12;
+      if (period === 'AM' && hour === 12) hour = 0;
+
+      // Create date object
+      const appointmentDate = new Date();
+      appointmentDate.setDate(parseInt(date));
+      appointmentDate.setMonth(new Date().getMonth()); // Assuming current month
+      appointmentDate.setHours(hour, parseInt(minutes), 0, 0);
+
+      // Create appointment input
+      const appointmentInput = {
+        patient: patientId,
+        medium: sessionType === 'in-person' ? 'IN_PERSON' : 'ONLINE',
+        visitType: 'FIRST_VISIT',
+        center: selectedCenter._id,
+        event: {
+          startTime: appointmentDate.toISOString(),
+          endTime: new Date(appointmentDate.getTime() + 45 * 60000).toISOString() // 45 minutes duration
+        }
+      };
+
+      // Create appointment
+      const response = await createAppointment(appointmentInput);
+      
+      if (response?.createAppointment?._id) {
+        console.log(`Appointment created: ${response.createAppointment._id}`);
+        navigation.navigate('BookingConfirmation', {
+          sessionType,
+          location,
+          date: selectedDate,
+          time: selectedTime,
+          appointmentId: response.createAppointment._id
+        });
+      } else {
+        throw new Error('Failed to create appointment');
+      }
+    } catch (error) {
+      console.error('Error creating appointment:', error);
+      setError(error.message);
+      Alert.alert('Error', error.message || 'Failed to create appointment');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDatePress = (date) => {
@@ -228,14 +298,16 @@ const BookAppointmentScreen = ({ navigation }) => {
 
   // Sample data for time slots
   const timeSlots = [
-    { id: 1, time: '11:00AM - 11:45AM' },
-    { id: 2, time: '12:00PM - 12:45PM' },
-    { id: 3, time: '12:45PM - 1:30PM' },
-    { id: 4, time: '02:00PM - 02:45PM' },
-    { id: 5, time: '03:00PM - 03:45PM' },
-    { id: 6, time: '03:45PM - 04:30PM' },
-    { id: 7, time: '04:30PM - 05:15PM' },
-    { id: 8, time: '05:15PM - 06:00PM' },
+    { id: 1, time: '10:00AM - 11:00AM' },
+    { id: 2, time: '11:00AM - 12:00PM' },
+    { id: 3, time: '12:00PM - 1:00PM' },
+    { id: 4, time: '1:00PM - 2:00PM' },
+    { id: 5, time: '2:00PM - 3:00PM' },
+    { id: 6, time: '3:00PM - 4:00PM' },
+    { id: 7, time: '4:00PM - 5:00PM' },
+    { id: 8, time: '5:00PM - 6:00PM' },
+    { id: 9, time: '6:00PM - 7:00PM' },
+    { id: 10, time: '7:00PM - 8:00PM' },
   ];
 
   const LocationSelectorButton = ({ location, onPress }) => {
@@ -393,9 +465,9 @@ const BookAppointmentScreen = ({ navigation }) => {
         }
       ]}>
         <PrimaryButton
-          title="Proceed to Confirm"
+          title={isSubmitting ? "Creating Appointment..." : "Proceed to Confirm"}
           onPress={handleProceed}
-          disabled={!selectedTime || !location}
+          disabled={!selectedTime || !location || isSubmitting}
         />
       </View>
     </GradientLayout>

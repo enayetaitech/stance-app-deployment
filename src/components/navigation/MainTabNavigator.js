@@ -8,6 +8,7 @@ import HomeTab from '../screens/HomeTab';
 import RegimenTab from '../screens/RegimenTab';
 import TimelineTab from '../screens/TimelineTab';
 import SupportTab from '../screens/SupportTab';
+import { colors } from '../../theme/colors';
 
 const Tab = createBottomTabNavigator();
 
@@ -31,7 +32,7 @@ const MainTabNavigator = () => {
                 <Ionicons
                   name="home-outline"
                   size={20}
-                  color={focused ? '#fff' : '#8e8e93'}
+                  color={focused ? colors.tabBar.active : colors.tabBar.inactive}
                 />
               </View>
             </View>
@@ -48,7 +49,7 @@ const MainTabNavigator = () => {
                 <Ionicons
                   name="analytics-outline"
                   size={20}
-                  color={focused ? '#fff' : '#8e8e93'}
+                  color={focused ? colors.tabBar.active : colors.tabBar.inactive}
                 />
               </View>
             </View>
@@ -65,7 +66,7 @@ const MainTabNavigator = () => {
                 <Ionicons
                   name="time-outline"
                   size={20}
-                  color={focused ? '#fff' : '#8e8e93'}
+                  color={focused ? colors.tabBar.active : colors.tabBar.inactive}
                 />
               </View>
             </View>
@@ -82,7 +83,7 @@ const MainTabNavigator = () => {
                 <Ionicons
                   name="chatbubble-ellipses-outline"
                   size={20}
-                  color={focused ? '#fff' : '#8e8e93'}
+                  color={focused ? colors.tabBar.active : colors.tabBar.inactive}
                 />
               </View>
             </View>
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   tabBar: {
     borderTopWidth: 0,
     elevation: 0,
-    backgroundColor: '#fff',
+    backgroundColor: colors.backgroundGradient.start,
     borderTopLeftRadius: 15,
     borderTopRightRadius: 15,
     shadowColor: '#000',
@@ -108,25 +109,26 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 3,
     paddingBottom: 20,
-    height: 60,
+    height: 72,
   },
   tabBarItem: {
     height: 60,
     paddingTop: 12,
+    paddingBottom: 12,
   },
   tabIconContainer: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconBackground: {
-    width: 32,
+    width: 48,
     height: 32,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   activeIconBackground: {
-    backgroundColor: '#000',
+    backgroundColor: colors.primaryButtonGradient.start,
   },
 });
 

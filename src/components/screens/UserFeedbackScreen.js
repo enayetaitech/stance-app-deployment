@@ -16,7 +16,7 @@ const UserFeedbackScreen = ({ navigation }) => {
     // Handle the submission of feedback
     console.log('Submitting concern:', concern);
     // Navigate to home screen after submission
-    navigation.navigate('MainTabs');
+    navigation.navigate('FeedbackSuccess');
   };
 
   return (

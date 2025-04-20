@@ -19,10 +19,7 @@ const client = new ApolloClient({
 // Refresh Token Mutation
 const REFRESH_TOKEN_MUTATION = `
   mutation RefreshToken($refreshToken: String!) {
-    refreshToken(token: $refreshToken) {
-      token
-      refreshToken
-    }
+    refreshToken(token: $refreshToken)
   }
 `;
 
@@ -63,8 +60,7 @@ const refreshToken = async () => {
 
     if (data?.refreshToken) {
       console.log('Token refresh successful');
-      await AsyncStorage.setItem('token', data.refreshToken.token);
-      await AsyncStorage.setItem('refreshToken', data.refreshToken.refreshToken);
+      await AsyncStorage.setItem('token', data.refreshToken);
       return true;
     }
     console.log('Token refresh failed - no data returned');
@@ -377,4 +373,19 @@ export const CENTERS_QUERY = `
 
 export const getCenters = async () => {
   return executeQuery(CENTERS_QUERY);
+};
+
+// Create Appointment Mutation
+export const CREATE_APPOINTMENT_MUTATION = `
+  mutation CreateAppointment($input: CreateAppointmentInput!) {
+    createAppointment(input: $input) {
+      _id
+      seqNo
+      __typename
+    }
+  }
+`;
+
+export const createAppointment = async (input) => {
+  return executeMutation(CREATE_APPOINTMENT_MUTATION, { input });
 }; 
