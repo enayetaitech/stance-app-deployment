@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import { colors } from '../../theme/colors';
 
 /**
  * Card - Container component with shadow and rounded corners
@@ -25,18 +26,15 @@ export const ContentContainer = ({ children, style, ...props }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'white',
+    backgroundColor: colors.white,
     borderRadius: 16,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    borderWidth: 1,
+    borderColor: colors.borderGradient.start,
+    padding: 16,
     width: '100%',
   },
   contentContainer: {
-    padding: 24,
+    padding: 16,
     width: '100%',
   },
 }); 

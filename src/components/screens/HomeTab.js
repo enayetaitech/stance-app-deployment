@@ -1,13 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { StyleSheet, ScrollView, View, TouchableOpacity, Image, Alert } from 'react-native';
+import { ScrollView, View, TouchableOpacity, Image, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GoalCard } from '../ui-molecules/GoalCard';
 import GradientLayout from '../layouts/GradientLayout';
 import HealthChart from '../ui-molecules/HealthChart';
-import { H1Text, H2Text, H3Text, BodyText } from '../ui-atoms/Typography';
+import { H1Text, H2Text, H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
+import { Card } from '../ui-atoms/Card';
+import { ErrorCard } from '../ui-molecules/ErrorCard';
+import HomeTabHeader from '../ui-molecules/HomeTabHeader';
 import { Ionicons } from '@expo/vector-icons';
 import { getGoalSets } from '../../utils/network';
+import { twStyles } from '../../theme/utils';
+import { colors } from '../../theme/colors';
+import { fonts } from '../../theme/fonts';
 
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
@@ -16,13 +22,28 @@ const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c40
  */
 const StatusFilter = ({ title, active, onPress, onLayout }) => (
   <TouchableOpacity 
-    style={[styles.filterButton, active && styles.filterButtonActive]} 
+    style={[
+      { 
+        marginLeft: 8,
+        borderRadius: 6,
+        borderWidth: 1,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderColor: active ? colors.primary : colors.borderGradient.start,
+        backgroundColor: active ? colors.info : '#FFFFFF',
+      }
+    ]} 
     onPress={onPress}
     onLayout={onLayout}
   >
-    <BodyText style={[styles.filterText, active && styles.filterTextActive]}>
+    <SmallText style={{ 
+      color: active ? colors.primary : colors.tertiary,
+      fontFamily: fonts.dmSans.medium,
+      fontWeight: active ? '500' : '400',
+      marginBottom: 0,
+    }}>
       {title}
-    </BodyText>
+    </SmallText>
   </TouchableOpacity>
 );
 
@@ -57,7 +78,7 @@ const HomeTab = ({ navigation }) => {
       setIsLoading(true);
       setError(null);
       const response = await getGoalSets(patientId);
-      console.log('Goal Sets Response:', response);
+      console.log('Goal Sets Response:', JSON.stringify(response, null, 2));
       setGoalSets(response.goalSets || []);
     } catch (error) {
       console.log('Error fetching goal sets:', error);
@@ -120,7 +141,7 @@ const HomeTab = ({ navigation }) => {
   };
 
   // Filter goal sets based on active status
-  const activeGoalSet = goalSets.find(set => set.isActive);
+  const activeGoalSets = goalSets.filter(set => set.isActive);
   const completedGoalSets = goalSets.filter(set => !set.isActive);
 
   // Sample data for the health chart
@@ -131,7 +152,7 @@ const HomeTab = ({ navigation }) => {
   if (isLoading) {
     return (
       <GradientLayout>
-        <View style={styles.loadingContainer}>
+        <View style={[twStyles.container, twStyles.center]}>
           <BodyText>Loading...</BodyText>
         </View>
       </GradientLayout>
@@ -141,87 +162,95 @@ const HomeTab = ({ navigation }) => {
   return (
     <GradientLayout>
       <ScrollView 
-        style={styles.scrollView} 
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollViewContent}
+        contentContainerStyle={twStyles.scrollContent}
       >
-        <View style={styles.container}>
-          <View style={styles.header}>
-            <View>
-              <H2Text style={styles.greeting}>Good Afternoon,{'\n'}{userData?.user?.profileData?.firstName || 'User'}!</H2Text>
-            </View>
-            <View style={styles.headerIcons}>
-              <TouchableOpacity style={styles.iconButton}>
-                <Ionicons name="calendar-clear-outline" size={20} color="#1E2A47" />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.iconButton}>
-                <Ionicons name="notifications-outline" size={20} color="#1E2A47" />
-              </TouchableOpacity>
-              <TouchableOpacity 
-                style={styles.profileButton}
-                onPress={handleProfilePress}
-              >
-                <Image 
-                  source={{ uri: userData?.user?.profileData?.profilePicture || PROFILE_IMAGE }} 
-                  style={styles.profileImage}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
+        <View style={twStyles.container}>
+          <HomeTabHeader 
+            userData={userData}
+            onProfilePress={handleProfilePress}
+          />
 
           <PrimaryButton 
-            title="+ Book an appointment" 
-            style={styles.appointmentButton}
+            title="+ Book an appointment"
             onPress={handleBookAppointment}
           />
 
-          <H3Text>My Goals</H3Text>
+          <View style={[twStyles.row, twStyles["space-between"], twStyles["mt-40"], twStyles["mb-12"]]}>
+            <H3Text>My Goals: </H3Text>
+            <View style={twStyles.row}>
+              <StatusFilter 
+                title="Active" 
+                active={activeFilter === 'active'} 
+                onPress={() => handleFilterPress('active')}
+                onLayout={(event) => handleFilterLayout('active', event)}
+              />
+              <StatusFilter 
+                title="Completed" 
+                active={activeFilter === 'completed'} 
+                onPress={() => handleFilterPress('completed')}
+                onLayout={(event) => handleFilterLayout('completed', event)}
+              />
+            </View>
+          </View>
 
           {error ? (
-            <View style={styles.errorContainer}>
-              <Ionicons name="alert-circle-outline" size={24} color="#FF6B6B" />
-              <BodyText style={styles.errorText}>{error}</BodyText>
-            </View>
+            <ErrorCard 
+              title="No Goals Available"
+              subtitle={error}
+              style={twStyles["mt-12"]}
+            />
           ) : (
             <>
-              <View style={styles.filterWrapper}>
-                <ScrollView 
-                  ref={filterScrollRef}
-                  horizontal 
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.filterContainer}
-                >
-                  <StatusFilter 
-                    title="Active" 
-                    active={activeFilter === 'active'} 
-                    onPress={() => handleFilterPress('active')}
-                    onLayout={(event) => handleFilterLayout('active', event)}
+              {activeFilter === 'active' && (
+                activeGoalSets.length > 0 ? (
+                  activeGoalSets.map((goalSet, index) => (
+                    <React.Fragment key={goalSet._id}>
+                      <GoalCard 
+                        {...transformGoalSet(goalSet)}
+                        onGoalPress={handleGoalPress}
+                      />
+                      {index < activeGoalSets.length - 1 && <View style={{ height: 16 }} />}
+                    </React.Fragment>
+                  ))
+                ) : (
+                  <ErrorCard 
+                    title="No Active Goals"
+                    subtitle="You don't have any active goals at the moment."
+                    icon={{
+                      name: "list-outline",
+                      size: 48,
+                      color: "#FF6B6B"
+                    }}
+                    style={twStyles["mt-12"]}
                   />
-                  <StatusFilter 
-                    title="Completed" 
-                    active={activeFilter === 'completed'} 
-                    onPress={() => handleFilterPress('completed')}
-                    onLayout={(event) => handleFilterLayout('completed', event)}
-                  />
-                </ScrollView>
-              </View>
-              
-              {activeFilter === 'active' && activeGoalSet && (
-                <GoalCard 
-                  {...transformGoalSet(activeGoalSet)}
-                  onGoalPress={handleGoalPress}
-                />
+                )
               )}
 
-              {activeFilter === 'completed' && completedGoalSets.map((goalSet, index) => (
-                <React.Fragment key={goalSet._id}>
-                  <GoalCard 
-                    {...transformGoalSet(goalSet)}
-                    onGoalPress={handleGoalPress}
+              {activeFilter === 'completed' && (
+                completedGoalSets.length > 0 ? (
+                  completedGoalSets.map((goalSet, index) => (
+                    <React.Fragment key={goalSet._id}>
+                      <GoalCard 
+                        {...transformGoalSet(goalSet)}
+                        onGoalPress={handleGoalPress}
+                      />
+                      {index < completedGoalSets.length - 1 && <View style={{ height: 16 }} />}
+                    </React.Fragment>
+                  ))
+                ) : (
+                  <ErrorCard 
+                    title="No Completed Goals"
+                    subtitle="You haven't completed any goals yet."
+                    icon={{
+                      name: "checkmark-circle-outline",
+                      size: 48,
+                      color: "#FF6B6B"
+                    }}
+                    style={twStyles["mt-12"]}
                   />
-                  {index < completedGoalSets.length - 1 && <View style={styles.goalCardSpacing} />}
-                </React.Fragment>
-              ))}
+                )
+              )}
             </>
           )}
           
@@ -229,130 +258,13 @@ const HomeTab = ({ navigation }) => {
             data1={strengthData}
             data2={flexibilityData}
             labels={monthLabels}
-            title="Progress Over Time"
+            title="Knee Extension: Seated (90)"
+            style={twStyles["mt-20"]}
           />
         </View>
       </ScrollView>
     </GradientLayout>
   );
 };
-
-const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  scrollViewContent: {
-    paddingTop: 10,
-    paddingBottom: 20,
-  },
-  container: {
-    padding: 20,
-    width: '100%',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  greeting: {
-    fontSize: 20,
-    fontWeight: 'regular',
-    color: '#1E2A47',
-    marginBottom: 0,
-  },
-  userName: {
-    fontSize: 24,
-    color: '#1E2A47',
-    marginBottom: 0,
-  },
-  headerIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  iconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'white',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 8,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-  },
-  profileButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#E0E0E0',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 8,
-    overflow: 'hidden',
-  },
-  appointmentButton: {
-    backgroundColor: '#1E2A47',
-    marginBottom: 24,
-    borderRadius: 8,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-  },
-  profileImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
-  goalCardSpacing: {
-    height: 16,
-  },
-  filterWrapper: {
-    marginBottom: 12,
-    paddingVertical: 8,
-  },
-  filterContainer: {
-    paddingHorizontal: 0,
-    gap: 12,
-    flexDirection: 'row',
-  },
-  filterButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 20,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-  },
-  filterButtonActive: {
-    backgroundColor: '#2F2F32',
-  },
-  filterText: {
-    color: '#6B6B6B',
-    fontFamily: 'Poppins-Regular',
-    marginBottom: 0,
-  },
-  filterTextActive: {
-    color: '#FFFFFF',
-    fontFamily: 'Poppins-Medium',
-    marginBottom: 0,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  errorContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFF5F5',
-    padding: 16,
-    borderRadius: 8,
-    marginVertical: 12,
-  },
-  errorText: {
-    color: '#FF6B6B',
-    marginLeft: 8,
-    flex: 1,
-    fontFamily: 'Poppins-Regular',
-  },
-});
 
 export default HomeTab; 

@@ -23,6 +23,8 @@ import ClinicalRecordsScreen from '../screens/ClinicalRecordsScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OTPScreen from '../screens/OTPScreen';
 import UserDetailsScreen from '../screens/UserDetailsScreen';
+import PaymentSuccessScreen from '../screens/PaymentSuccessScreen';
+import FeedbackSuccessScreen from '../screens/FeedbackSuccessScreen';
 
 // Create navigators
 const Stack = createStackNavigator();
@@ -75,9 +77,11 @@ const AppNavigator = () => {
       <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
       <Stack.Screen name="MainTabs" component={MainTabNavigator} />
       <Stack.Screen name="BookAppointment" component={BookAppointmentScreen} />
-      <Stack.Screen name="BookingCrosscheck" component={BookingConfirmationScreen} />
-      <Stack.Screen name="BookingConfirmed" component={BookingDetailsScreen} />
+      <Stack.Screen name="BookingConfirmation" component={BookingConfirmationScreen} />
+      <Stack.Screen name="BookingDetails" component={BookingDetailsScreen} />
+      <Stack.Screen name="PaymentSuccess" component={PaymentSuccessScreen} />
       <Stack.Screen name="UserFeedback" component={UserFeedbackScreen} />
+      <Stack.Screen name="FeedbackSuccess" component={FeedbackSuccessScreen} />
       <Stack.Screen name="RegimenDetails" component={RegimenDetailsScreen} />
       <Stack.Screen name="VideoConsultation" component={VideoConsultationScreen} />
       <Stack.Screen name="Chat" component={ChatScreen} />

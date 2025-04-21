@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { H3Text } from '../ui-atoms/Typography';
 import { LinearGradient } from 'expo-linear-gradient';
+import { fonts } from '../../theme/fonts';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const BOTTOM_SHEET_MAX_HEIGHT = SCREEN_HEIGHT * 0.8;
@@ -150,7 +151,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     color: '#1F2937',
-    fontFamily: 'Poppins-SemiBold',
+    fontFamily: fonts.dmSans,
+    fontWeight: '600',
   },
 });
 

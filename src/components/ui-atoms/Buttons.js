@@ -1,19 +1,37 @@
 import React from 'react';
 import { TouchableOpacity, StyleSheet, View } from 'react-native';
 import { BodyText } from './Typography';
-
+import { colors } from '../../theme/colors';
+import { fonts } from '../../theme/fonts';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 /**
  * PrimaryButton - Main call-to-action button
  */
-export const PrimaryButton = ({ title, onPress, style, disabled, ...props }) => {
+export const PrimaryButton = ({ title, icon, onPress, style, disabled, fullWidth = true, ...props }) => {
   return (
     <TouchableOpacity
-      style={[styles.primaryButton, disabled && styles.disabledButton, style]}
+      style={[
+        styles.primaryButtonContainer, 
+        !fullWidth && styles.notFullWidth,
+        disabled && styles.disabledButton, 
+        style
+      ]}
       onPress={onPress}
       disabled={disabled}
       {...props}
     >
-      <BodyText style={styles.primaryButtonText}>{title}</BodyText>
+      <View style={styles.borderContainer}>
+        <LinearGradient
+          colors={[colors.primaryButtonGradient.start, colors.primaryButtonGradient.end]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.primaryButton}
+        >
+          {icon && <Ionicons name={icon} size={24} color={colors.primary} />}
+          {title && <BodyText style={styles.primaryButtonText}>{title}</BodyText>}
+        </LinearGradient>
+      </View>
     </TouchableOpacity>
   );
 };
@@ -68,21 +86,37 @@ export const BackButton = ({ onPress, style, ...props }) => {
 };
 
 const styles = StyleSheet.create({
-  primaryButton: {
-    backgroundColor: '#132644',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+  primaryButtonContainer: {
     borderRadius: 10,
+    overflow: 'hidden',
+    width: '100%',
+  },
+  notFullWidth: {
+    width: 'auto',
+  },
+  borderContainer: {
+    borderRadius: 10,
+    padding: 1,
+    backgroundColor: colors.borderGradient.start,
+  },
+  primaryButton: {
+    display: 'flex',
+    flexDirection: 'row',
+    paddingVertical: 8,
+    paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    width: '100%',
-    fontFamily: 'Poppins-Medium',
+    borderRadius: 9,
   },
   primaryButtonText: {
-    color: 'white',
-    fontSize: 14,
-    marginBottom: 0,
-    fontFamily: 'Poppins-Medium',
+    color: colors.primary,
+    fontSize: 16,
+    fontFamily: fonts.dmSans.semi,
+    lineHeight: 16,
+    textAlign: 'center',
+    margin: 8,
+    marginLeft: 16,
+    marginRight: 16,
   },
   secondaryButton: {
     backgroundColor: 'transparent',
@@ -99,7 +133,8 @@ const styles = StyleSheet.create({
     color: '#132644',
     fontSize: 16,
     marginBottom: 0,
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans.medium,
+    fontWeight: '500',
   },
   textButton: {
     paddingVertical: 8,
@@ -111,14 +146,15 @@ const styles = StyleSheet.create({
     color: '#132644',
     fontSize: 16,
     marginBottom: 0,
-    fontFamily: 'Poppins-Medium',
+    fontFamily: fonts.dmSans.medium,
+    fontWeight: '500',
   },
   disabledButton: {
-    backgroundColor: '#E0E0E0',
-    borderColor: '#E0E0E0',
+    backgroundColor: colors.disabled,
+    borderColor: colors.disabled,
   },
   disabledText: {
-    color: '#9E9E9E',
+    color: colors.disabledText,
   },
   backButton: {
     padding: 8,

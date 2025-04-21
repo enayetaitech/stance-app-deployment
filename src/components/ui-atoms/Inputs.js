@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
 import { TextInput, View, StyleSheet, TouchableWithoutFeedback } from 'react-native';
-import { SmallText } from './Typography';
-
+import { BodyText, SmallText } from './Typography';
+import { fonts } from '../../theme/fonts';
+import { colors } from '../../theme/colors';
 /**
  * TextInputField - Standard text input field
  */
@@ -17,7 +18,7 @@ export const TextInputField = ({
 }) => {
   return (
     <View style={[styles.inputContainer, style]}>
-      {label && <SmallText style={styles.label}>{label}</SmallText>}
+      {label && <BodyText style={styles.inputLabel}>{label}</BodyText>}
       <TextInput
         style={[
           styles.input, 
@@ -27,7 +28,7 @@ export const TextInputField = ({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#9E9E9E"
+        placeholderTextColor={colors.tertiary}
         {...props}
       />
       {error && <SmallText style={styles.errorText}>{error}</SmallText>}
@@ -152,22 +153,24 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     width: '100%',
   },
-  label: {
+  inputLabel: {
+    fontFamily: fonts.dmSans.bold,
+    fontSize: 13,
+    color: colors.primary,
     marginBottom: 8,
-    color: '#132644',
   },
   input: {
     backgroundColor: 'white',
     borderWidth: 1,
-    borderColor: '#E0E0E0',
-    borderRadius: 8,
+    borderColor: colors.borderGradient.start,
+    borderRadius: 12,
     padding: 16,
-    fontSize: 16,
-    color: '#132644',
-    fontFamily: 'Poppins-Regular',
+    fontSize: 13,
+    color: colors.primary,
+    fontFamily: fonts.dmSans.regular,
   },
   inputError: {
-    borderColor: '#FF3B30',
+    borderColor: colors.danger,
   },
   errorText: {
     color: '#FF3B30',
@@ -182,22 +185,23 @@ const styles = StyleSheet.create({
   },
   otpDigitContainer: {
     width: 48,
-    height: 56,
+    height: 48,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: colors.borderGradient.start,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'white',
   },
   otpDigitFilled: {
-    borderColor: '#132644',
-    backgroundColor: '#F5F5F5',
+    borderColor: 'rgba(19, 38, 68, 1)',
+    backgroundColor: 'rgba(173, 220, 236, 0.16)',
   },
   otpDigit: {
     fontSize: 20,
-    color: '#132644',
-    fontFamily: 'Poppins-Regular',
+    lineHeight: 24,
+    color: colors.primary,
+    fontFamily: fonts.dmSans.medium,
   },
   hiddenInput: {
     position: 'absolute',

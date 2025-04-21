@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
-import { ContentContainer } from '../ui-atoms/Card';
-import { LogoWithText } from '../ui-atoms/Logo';
-import { H1Text, BodyText } from '../ui-atoms/Typography';
+import { View, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import { H1Text, SmallText } from '../ui-atoms/Typography';
 import { TextInputField } from '../ui-atoms/Inputs';
 import { PrimaryButton } from '../ui-atoms/Buttons';
-import GradientLayout from '../layouts/GradientLayout';
+import { LogoWithText } from '../ui-atoms/Logo';
 import { sendOTP } from '../../utils/network';
+import { twStyles } from '../../theme/utils';
+import GradientLayout from '../layouts/GradientLayout';
 
 const LoginScreen = ({ onSubmit, navigation }) => {
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -15,7 +15,7 @@ const LoginScreen = ({ onSubmit, navigation }) => {
   const handleSendOTP = async () => {
     try {
       setIsLoading(true);
-      const response = await sendOTP(phoneNumber);
+      const response = await sendOTP(`${phoneNumber}`);
       if (onSubmit) {
         onSubmit(phoneNumber);
       }
@@ -34,78 +34,45 @@ const LoginScreen = ({ onSubmit, navigation }) => {
     <GradientLayout>
       <KeyboardAvoidingView 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardAvoidingView}
+        style={[twStyles["container"], { flex: 1 }]}
       >
         <ScrollView 
-          contentContainerStyle={styles.scrollView}
+          contentContainerStyle={[twStyles["scrollContent"], { flexGrow: 1 }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <ContentContainer style={styles.container}>
-            <View style={styles.logoContainer}>
-              <LogoWithText />
-            </View>
+          <View>
+            <LogoWithText />
+          </View>
+          
+          <View style={[twStyles["w-full"], twStyles["mt-75"]]}>
+            <H1Text>Verify your phone number with code</H1Text>
+            <SmallText style={[twStyles["mt-10"]]}>
+              We'll send you a code. It helps us keep your account safe and secure.
+            </SmallText>
             
-            <View style={styles.formContainer}>
-              <H1Text>Verify your phone number with code</H1Text>
-              <BodyText style={styles.description}>
-                We'll send you a code. It helps keep your account secure.
-              </BodyText>
-              
-              <TextInputField
-                label="Phone number"
-                value={phoneNumber}
-                onChangeText={setPhoneNumber}
-                placeholder="Enter your phone number"
-                keyboardType="phone-pad"
-                style={styles.input}
-              />
-              
-              <PrimaryButton 
-                title={isLoading ? "Sending..." : "Send OTP"} 
-                onPress={handleSendOTP}
-                style={styles.button}
-                disabled={isLoading}
-              />
-            </View>
-          </ContentContainer>
+            <TextInputField
+              label="Phone number"
+              value={phoneNumber}
+              onChangeText={setPhoneNumber}
+              placeholder="Enter your phone number"
+              keyboardType="phone-pad"
+              maxLength={10}
+              style={[twStyles["mt-40"]]}
+            />
+          </View>
         </ScrollView>
+
+        <View style={[twStyles["w-full"], { padding: 20 }]}>
+          <PrimaryButton 
+            title={isLoading ? "Sending OTP..." : "Send OTP"}
+            onPress={handleSendOTP}
+            disabled={isLoading || !phoneNumber}
+          />
+        </View>
       </KeyboardAvoidingView>
     </GradientLayout>
   );
 };
-
-const styles = StyleSheet.create({
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  scrollView: {
-    flexGrow: 1,
-    paddingTop: 10,
-    paddingBottom: 20,
-  },
-  container: {
-    flex: 1,
-    padding: 20,
-  },
-  logoContainer: {
-    alignItems: 'center',
-    marginVertical: 40,
-  },
-  formContainer: {
-    flex: 1,
-  },
-  description: {
-    marginTop: 8,
-    marginBottom: 24,
-    opacity: 0.8,
-  },
-  input: {
-    marginBottom: 24,
-  },
-  button: {
-    marginTop: 16,
-  },
-});
 
 export default LoginScreen; 

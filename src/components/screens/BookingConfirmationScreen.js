@@ -1,20 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H2Text } from '../ui-atoms/Typography';
+import { H2Text, H3Text } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import { fonts } from '../../theme/fonts';
+import { colors } from '../../theme/colors';
+import { twStyles } from '../../theme/utils';
 
 const BookingConfirmationScreen = ({ navigation, route }) => {
   const { sessionType, location, date, time } = route.params;
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('online');
 
   const handleProceedToPay = () => {
     // Handle payment processing
     console.log('Processing payment...');
     // After successful payment, navigate to confirmation screen
-    navigation.replace('BookingConfirmed', {
+    navigation.replace('PaymentSuccess', {
       sessionType,
       location,
       date,
@@ -31,34 +35,67 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
 
   const paymentOptions = [
     { 
-      title: 'Cards', 
-      description: 'Credit/Debit Card',
-      onPress: () => console.log('Selected Cards')
+      title: 'Pay Online',
+      description: 'UPI, Card, Netbanking',
+      onPress: () => setSelectedPaymentMethod('online'),
+      leftElement: (
+        <View style={[
+          twStyles.center,
+          {
+            width: 16,
+            height: 16,
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: colors.primary,
+            marginRight: 8,
+          }
+        ]}>
+          {selectedPaymentMethod === 'online' && (
+            <View style={{
+              width: 12,
+              height: 12,
+              borderRadius: 6,
+              backgroundColor: colors.info,
+            }} />
+          )}
+        </View>
+      )
     },
     { 
-      title: 'UPI', 
-      description: 'GPay, Paytm, PhonPe',
-      onPress: () => console.log('Selected UPI')
-    },
-    { 
-      title: 'Netbanking', 
-      description: 'Select your bank',
-      onPress: () => console.log('Selected Netbanking')
-    },
-    { 
-      title: 'Wallet', 
-      description: 'Select your wallet',
-      onPress: () => console.log('Selected Wallet')
-    },
+      title: 'Avl. Package balance',
+      description: 'INR 150',
+      onPress: () => setSelectedPaymentMethod('package'),
+      leftElement: (
+        <View style={[
+          twStyles.center,
+          {
+            width: 16,
+            height: 16,
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: colors.primary,
+            marginRight: 8,
+          }
+        ]}>
+          {selectedPaymentMethod === 'package' && (
+            <View style={{
+              width: 12,
+              height: 12,
+              borderRadius: 6,
+              backgroundColor: colors.info,
+            }} />
+          )}
+        </View>
+      )
+    }
   ];
 
   return (
     <GradientLayout>
       <ScreenHeader title="Booking Confirmation" />
-      <View style={styles.mainContainer}>
 
         <ScrollView 
-          style={styles.scrollView}
+          style={[twStyles["scrollContent"]]}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.section}>
@@ -68,10 +105,10 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
             />
           </View>
 
-          <View style={styles.section}>
+          <View style={[styles.section, twStyles["mb-40"]]}>
             <View style={styles.amountContainer}>
-              <H2Text style={styles.amountTitle}>Total Payable amount:</H2Text>
-              <H2Text style={styles.amount}>INR 99</H2Text>
+              <H3Text>Total Payable amount:</H3Text>
+              <H3Text style={styles.amount}>INR 99</H3Text>
             </View>
 
             <MultipleInfoCard 
@@ -88,23 +125,11 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
             style={styles.proceedButton}
           />
         </View>
-      </View>
     </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  mainContainer: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-    paddingTop: 20,
-  },
-  section: {
-    paddingHorizontal: 20,
-    marginBottom: 24,
-  },
   amountContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -117,8 +142,9 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   amount: {
-    fontSize: 18,
-    color: '#1E2A47',
+    fontSize: 20,
+    fontFamily: fonts.dmSans.semi,
+    color: colors.primary,
     fontWeight: '600',
     marginBottom: 0,
   },

@@ -1,13 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import { View, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ContentContainer } from '../ui-atoms/Card';
-import { BackButton, PrimaryButton, TextButton } from '../ui-atoms/Buttons';
-import { H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { PrimaryButton, TextButton } from '../ui-atoms/Buttons';
+import { H2Text, BodyText, SmallText, H1Text } from '../ui-atoms/Typography';
 import { OTPInput } from '../ui-atoms/Inputs';
 import GradientLayout from '../layouts/GradientLayout';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
 import { verifyOTP, sendOTP } from '../../utils/network';
 import { useRoute, useNavigation } from '@react-navigation/native';
+import { twStyles } from '../../theme/utils';
+import { fonts } from '../../theme/fonts';
+import { Ionicons } from '@expo/vector-icons';
 
 // Helper function to clean phone number
 const cleanPhoneNumber = (phone) => {
@@ -155,38 +159,28 @@ const OTPScreen = ({ onBack, onSubmit }) => {
       setIsLoading(false);
     }
   };
-
-  const handleBack = () => {
-    if (onBack) {
-      onBack();
-    } else {
-      navigation.goBack();
-    }
-  };
   
   return (
     <GradientLayout>
+      <ScreenHeader 
+        title="OTP Verification"
+        onBack={() => navigation.navigate('Login')}
+      />
       <KeyboardAvoidingView 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardAvoidingView}
+        style={[twStyles["container"], { flex: 1 }]}
       >
         <ScrollView 
-          contentContainerStyle={styles.scrollView}
+          contentContainerStyle={[twStyles["scrollContent"], { flexGrow: 1 }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <ContentContainer style={styles.container}>
-            <View style={styles.header}>
-              <BackButton onPress={handleBack} />
-              <H2Text style={styles.headerTitle}>OTP Verification</H2Text>
-            </View>
-            
-            <View style={styles.content}>
-              <H2Text>We have just sent you an SMS</H2Text>
-              <BodyText style={styles.description}>
+            <View style={[twStyles["flex-1"]]}>
+              <H1Text style={[twStyles["mr-60"]]}>We have just sent you an SMS</H1Text>
+              <SmallText style={[twStyles["mt-10"], twStyles["mb-40"], { opacity: 0.8 }]}>
                 Enter the security code we just sent you on
-                <BodyText style={styles.phoneNumber}> {phoneNumber}</BodyText>
-              </BodyText>
+                <BodyText> {'\n' + (phoneNumber || '+91-9876543210')}</BodyText>
+              </SmallText>
               
               <OTPInput
                 ref={otpInputRef}
@@ -194,11 +188,11 @@ const OTPScreen = ({ onBack, onSubmit }) => {
                 onChangeText={setOtpCode}
               />
               
-              <View style={styles.resendContainer}>
-                <SmallText style={styles.resendText}>
+              <View style={[twStyles["items-center"], twStyles["mb-16"], twStyles["mt-16"]]}>
+                <SmallText style={[{ opacity: 0.8, fontFamily: fonts.dmSans.medium }]}>
                   Didn't receive the code?{' '}
                   {countdown > 0 ? (
-                    <SmallText style={styles.countdown}>Resend in {countdown}s</SmallText>
+                    <SmallText style={[{ opacity: 0.6 }]}>Resend in {countdown}s</SmallText>
                   ) : (
                     <TextButton 
                       title="Resend" 
@@ -210,76 +204,26 @@ const OTPScreen = ({ onBack, onSubmit }) => {
               </View>
 
               {error && (
-                <BodyText style={styles.errorText}>{error}</BodyText>
+                <View style={[twStyles["row"], twStyles["mt-16"]]}>
+                  <Ionicons name="alert-circle" size={24} color="red" />
+                  <BodyText style={[twStyles["text-danger"], twStyles["ml-4"]]}>
+                    {error}
+                  </BodyText>
+                </View>
               )}
-              
-              <PrimaryButton 
-                title={isLoading ? "Verifying..." : "Verify"} 
-                onPress={handleSubmit}
-                style={styles.button}
-                disabled={otpCode.length !== 6 || isLoading || !token}
-              />
             </View>
-          </ContentContainer>
         </ScrollView>
+
+        <View style={[twStyles["w-full"], { padding: 20 }]}>
+          <PrimaryButton 
+            title={isLoading ? "Checking OTP..." : "Proceed to fill details"} 
+            onPress={handleSubmit}
+            disabled={otpCode.length !== 6 || isLoading || !token}
+          />
+        </View>
       </KeyboardAvoidingView>
     </GradientLayout>
   );
 };
-
-const styles = StyleSheet.create({
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  scrollView: {
-    flexGrow: 1,
-    paddingTop: 10,
-    paddingBottom: 20,
-  },
-  container: {
-    flex: 1,
-    padding: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 32,
-  },
-  headerTitle: {
-    marginLeft: 16,
-  },
-  content: {
-    flex: 1,
-  },
-  description: {
-    marginTop: 8,
-    marginBottom: 32,
-    opacity: 0.8,
-  },
-  phoneNumber: {
-    fontWeight: '600',
-  },
-  otpInput: {
-    marginBottom: 24,
-  },
-  resendContainer: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  resendText: {
-    opacity: 0.8,
-  },
-  countdown: {
-    opacity: 0.6,
-  },
-  button: {
-    marginTop: 16,
-  },
-  errorText: {
-    color: '#FF3B30',
-    textAlign: 'center',
-    marginBottom: 16,
-  },
-});
 
 export default OTPScreen; 

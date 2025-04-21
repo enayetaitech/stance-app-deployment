@@ -13,7 +13,11 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.stance.health",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -25,10 +29,19 @@
       "favicon": "./assets/favicon.png"
     },
     "fonts": {
-      "Poppins-Regular": "./assets/fonts/Poppins-Regular.ttf",
-      "Poppins-Medium": "./assets/fonts/Poppins-Medium.ttf",
-      "Poppins-Bold": "./assets/fonts/Poppins-Bold.ttf",
-      "Poppins-SemiBold": "./assets/fonts/Poppins-SemiBold.ttf"
+      "DMSans-Regular": "./assets/fonts/dmsans/DMSans-Regular.ttf",
+      "DMSans-Medium": "./assets/fonts/dmsans/DMSans-Medium.ttf",
+      "DMSans-Semi": "./assets/fonts/dmsans/DMSans-Semi.ttf",
+      "DMSans-Bold": "./assets/fonts/dmsans/DMSans-Bold.ttf",
+      "Unbounded-Regular": "./assets/fonts/unbounded/Unbounded-Regular.ttf",
+      "Unbounded-Medium": "./assets/fonts/unbounded/Unbounded-Medium.ttf",
+      "Unbounded-Semi": "./assets/fonts/unbounded/Unbounded-Semi.ttf",
+      "Unbounded-Bold": "./assets/fonts/unbounded/Unbounded-Bold.ttf"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "aedebc73-c453-4b0e-bd64-d379539af07f"
+      }
     }
   }
 }

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, Image, TouchableOpacity } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text } from '../ui-atoms/Typography';
+import { H1Text, H2Text, H3Text } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Sample profile image from Unsplash
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
@@ -16,6 +17,24 @@ const IconContainer = ({ name }) => (
 );
 
 const SupportTab = ({ navigation }) => {
+  const [userData, setUserData] = useState(null);
+
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
+  const loadUserData = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (userDataString) {
+        const data = JSON.parse(userDataString);
+        setUserData(data);
+      }
+    } catch (error) {
+      console.log('Error loading user data:', error);
+    }
+  };
+
   const handleOptionPress = (option) => {
     switch (option) {
       case 'chat':
@@ -60,7 +79,7 @@ const SupportTab = ({ navigation }) => {
         <ContentContainer style={styles.container}>
           <View style={styles.header}>
             <View>
-              <H2Text style={styles.greeting}>How can we help you,{'\n'}Julius!</H2Text>
+              <H2Text style={styles.greeting}>How can we help you,{'\n'}{userData?.user?.profileData?.firstName || 'there'}!</H2Text>
             </View>
             <View style={styles.headerIcons}>
               <TouchableOpacity 
@@ -76,7 +95,7 @@ const SupportTab = ({ navigation }) => {
           </View>
 
           <View style={styles.section}>
-            <H2Text style={styles.sectionTitle}>Support options</H2Text>
+            <H3Text style={styles.sectionTitle}>Support options</H3Text>
             <MultipleInfoCard 
               items={supportOptions}
               touchable={true}
