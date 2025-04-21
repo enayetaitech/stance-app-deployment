@@ -31,9 +31,9 @@ export const GoalCard = ({
       <Card>
         <View style={[twStyles.row, twStyles["justify-between"], twStyles["items-center"]]}>
           <View style={twStyles["flex-1"]}>
-            <BodyText>{mainGoal}</BodyText>
+            <BodyText style={{ fontFamily: fonts.dmSans.semi }}>{mainGoal}</BodyText>
             <View style={[twStyles.row, twStyles["items-center"], twStyles["mt-4"], twStyles["mb-12"]]}>
-              <Ionicons name="time-outline" size={14} color={colors.primary} />
+              <Ionicons name="time-outline" size={14} color={colors.tertiary} />
               <SmallText style={[twStyles["ml-4"], { color: colors.tertiary }]}>{dateRange}</SmallText>
             </View>
             

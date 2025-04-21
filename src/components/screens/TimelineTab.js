@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, Image, TouchableOpacity } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
+import { H1Text, H2Text, BodyText, H3Text, SmallText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
+import { colors } from '../../theme/colors';
+import { twStyles } from '../../theme/utils';
 
 // Sample profile image from Unsplash
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
@@ -115,27 +118,25 @@ const AppointmentCard = ({ appointment }) => {
   const getStatusStyles = (status) => {
     const color = getStatusColor(status);
     return {
-      backgroundColor: status === 'upcoming' ? '#E8F5E9' : '#FFFFFF',
-      borderColor: color
+      backgroundColor: status === 'upcoming' ? colors.active : status === "cancelled" ? colors.dangerBG : colors.white,
+      borderColor: colors.borderGradient.start
     };
   };
 
   return (
     <View style={[styles.appointmentCard, getStatusStyles(appointment.status)]}>
       <View style={styles.appointmentHeader}>
-        <H2Text style={styles.appointmentType}>{appointment.type}</H2Text>
-        {appointment.status !== 'complete' && (
+        <H3Text style={{ fontSize: 12 }}>{appointment.type}</H3Text>
+        {appointment.status !== 'cancelled' && (
           <TouchableOpacity>
-            <Ionicons name="chevron-forward" size={24} color="#1E2A47" />
+            <Ionicons name="chevron-forward" size={12} color={colors.primary} />
           </TouchableOpacity>
         )}
       </View>
-      <View style={styles.appointmentDetails}>
-        <BodyText style={styles.doctorName}>{appointment.doctor}</BodyText>
-        <View style={styles.appointmentInfo}>
-          <BodyText style={styles.infoText}>•{appointment.duration}</BodyText>
-          <BodyText style={styles.infoText}>•{appointment.location}</BodyText>
-        </View>
+      <View style={[twStyles["row"], twStyles["space-between"]]}>
+          <SmallText style={{ fontSize: 11 }}>{appointment.doctor}</SmallText>
+          <SmallText style={{ fontSize: 11 }}>• {appointment.duration}</SmallText>
+          <SmallText style={{ fontSize: 11 }}>• {appointment.location}</SmallText>
       </View>
     </View>
   );
@@ -143,6 +144,23 @@ const AppointmentCard = ({ appointment }) => {
 
 const TimelineTab = ({ navigation }) => {
   const [activeFilter, setActiveFilter] = useState('all');
+  const [userData, setUserData] = useState(null);
+
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
+  const loadUserData = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (userDataString) {
+        const data = JSON.parse(userDataString);
+        setUserData(data);
+      }
+    } catch (error) {
+      console.log('Error loading user data:', error);
+    }
+  };
 
   const getFilteredAppointments = () => {
     if (activeFilter === 'all') return APPOINTMENTS;
@@ -172,7 +190,7 @@ const TimelineTab = ({ navigation }) => {
       >
         <ContentContainer style={styles.container}>
           <TabScreenHeader
-            title="Julius Devanand"
+            title={`${userData?.user?.profileData?.firstName || ''} ${userData?.user?.profileData?.lastName || ''}`}
             subtitle="Right ACL reconstruction"
             rightActions={rightActions}
             onProfilePress={() => navigation.navigate('Profile')}
@@ -203,11 +221,10 @@ const TimelineTab = ({ navigation }) => {
             {getFilteredAppointments().map((appointment, index) => (
               <View key={appointment.id} style={styles.timelineItem}>
                 <View style={styles.dateColumn}>
-                  <BodyText style={styles.date}>{appointment.date}</BodyText>
+                  <SmallText style={styles.date}>{appointment.date}</SmallText>
                   {index < getFilteredAppointments().length - 1 && (
                     <View style={[
-                      styles.timelineLine,
-                      { backgroundColor: getStatusColor(appointment.status) }
+                      styles.timelineLine
                     ]} />
                   )}
                 </View>
@@ -246,45 +263,45 @@ const styles = StyleSheet.create({
   dateColumn: {
     width: 60,
     alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginTop: 4,
   },
   date: {
-    color: '#6B6B6B',
-    fontSize: 14,
-    marginBottom: 8,
+    color: colors.disabledText,
+    fontSize: 11,
   },
   timelineLine: {
-    width: 2,
     flex: 1,
-    backgroundColor: '#E0E0E0',
-    marginTop: 8,
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    borderColor: colors.disabled,
+    backgroundColor: colors.disabled,
+    marginTop: 4,
   },
   appointmentColumn: {
     flex: 1,
     paddingLeft: 16,
   },
   appointmentCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: 12,
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: colors.disabled,
   },
   appointmentHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
-  },
-  appointmentType: {
-    fontSize: 16,
-    color: '#1E2A47',
-    marginBottom: 0,
+    marginBottom: 4,
   },
   appointmentDetails: {
     gap: 4,
   },
   doctorName: {
-    color: '#6B6B6B',
+    color: colors.primary,
     fontSize: 14,
     marginBottom: 0,
   },
@@ -312,12 +329,12 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   filterText: {
-    color: '#6B6B6B',
+    color: colors.primary,
     fontSize: 14,
     marginBottom: 0,
   },
   filterTextActive: {
-    color: '#FFFFFF',
+    color: colors.white,
   },
 });
 

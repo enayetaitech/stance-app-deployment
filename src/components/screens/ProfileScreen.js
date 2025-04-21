@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ContentContainer } from '../ui-atoms/Card';
 import { H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
@@ -15,6 +16,24 @@ const DetailItem = ({ value, label }) => (
 );
 
 const ProfileScreen = ({ navigation }) => {
+  const [userData, setUserData] = useState(null);
+
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
+  const loadUserData = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (userDataString) {
+        const data = JSON.parse(userDataString);
+        setUserData(data);
+      }
+    } catch (error) {
+      console.log('Error loading user data:', error);
+    }
+  };
+
   const handleLogout = () => {
     // Handle logout logic here
     console.log('Logging out...');
@@ -51,22 +70,22 @@ const ProfileScreen = ({ navigation }) => {
         <ContentContainer style={styles.profileCard}>
           <View style={styles.profileInfo}>
             <Image
-              source={{ uri: 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80' }}
+              source={{ uri: userData?.user?.profileData?.profileImage || 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80' }}
               style={styles.profileImage}
             />
             <View style={styles.detailsContainer}>
-              <H2Text style={styles.userName}>Julius Devanand</H2Text>
+              <H2Text style={styles.userName}>{`${userData?.user?.profileData?.firstName || ''} ${userData?.user?.profileData?.lastName || ''}`}</H2Text>
               <View style={styles.statsGrid}>
                 <View style={styles.statsColumn}>
-                  <DetailItem value="42y" label="age" />
-                  <DetailItem value="M" label="gender" />
+                  <DetailItem value={`${userData?.user?.profileData?.age || '--'}y`} label="age" />
+                  <DetailItem value={userData?.user?.profileData?.gender || '--'} label="gender" />
                 </View>
                 <View style={styles.statsColumn}>
-                  <DetailItem value="63kg" label="weight" />
-                  <DetailItem value="B+" label="blood group" />
+                  <DetailItem value={`${userData?.user?.profileData?.weight || '--'}kg`} label="weight" />
+                  <DetailItem value={userData?.user?.profileData?.bloodGroup || '--'} label="blood group" />
                 </View>
                 <View style={styles.statsColumn}>
-                  <DetailItem value="156cm" label="height" />
+                  <DetailItem value={`${userData?.user?.profileData?.height || '--'}cm`} label="height" />
                 </View>
               </View>
             </View>

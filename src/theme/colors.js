@@ -20,6 +20,7 @@ export const colors = {
   tertiary: 'rgba(19, 38, 68, 0.5)',
   info: 'rgba(173, 220, 236, 1)',
   danger: 'rgb(161, 35, 35)',
+  dangerBG: 'rgba(247, 230, 222, 1)',
   success: 'rgba(0, 123, 93, 1)',
   white: '#FFFFFF',
   active: 'rgba(215, 236, 243, 1)',

@@ -61,6 +61,9 @@ export const twStyles = StyleSheet.create({
     marginRight: 60,
   },
 
+  "mt-4": {
+    marginTop: 4,
+  },
   "mt-10": {
     marginTop: 10,
   },

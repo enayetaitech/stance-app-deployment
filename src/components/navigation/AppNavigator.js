@@ -46,7 +46,7 @@ const AppNavigator = () => {
       if (token && userData) {
         const parsedUserData = JSON.parse(userData);
         if (parsedUserData.user?.profileData?.firstName) {
-          setInitialRoute('PaymentSuccess');
+          setInitialRoute('MainTabs');
         } else {
           setInitialRoute('UserDetails');
         }
