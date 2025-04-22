@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "stance",
-    "slug": "stance",
+    "name": "stance-app",
+    "slug": "stance-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -23,7 +23,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.stance.health"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -40,8 +41,9 @@
     },
     "extra": {
       "eas": {
-        "projectId": "aedebc73-c453-4b0e-bd64-d379539af07f"
+        "projectId": "85d4c799-21fc-454a-a22c-67c19def57bc"
       }
-    }
+    },
+    "owner": "healthflex"
   }
 }
