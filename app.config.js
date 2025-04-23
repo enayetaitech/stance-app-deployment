@@ -1,5 +1,6 @@
-{
-  "expo": {
+module.exports = ({ config }) => {
+  return {
+    ...config,
     "name": "stance",
     "slug": "stance",
     "version": "0.0.1",
