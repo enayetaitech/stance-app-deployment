@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "stance-app",
-    "slug": "stance-app",
-    "version": "1.0.0",
+    "name": "stance",
+    "slug": "stance",
+    "version": "0.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -41,7 +41,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "85d4c799-21fc-454a-a22c-67c19def57bc"
+        "projectId": "b5266fbe-4b43-4032-a6b4-60a146e0ccf0"
       }
     },
     "owner": "healthflex"
