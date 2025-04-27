@@ -12,6 +12,9 @@ import { getAllAppointments } from '../../utils/network';
 import { AppointmentStatus } from '../../generated/graphql';
 import BottomSheet from '../ui-molecules/BottomSheet';
 import AppointmentDetailsSheet from '../ui-molecules/AppointmentDetailsSheet';
+import { TextInputField } from '../ui-atoms/Inputs';
+import { DashedDivider } from '../ui-atoms/Divider';
+import TimelineSearchSheet from '../ui-molecules/TimelineSearchSheet';
 
 const FILTER_TYPES = {
   ALL: 'all',
@@ -100,6 +103,13 @@ const TimelineTab = ({ navigation }) => {
   const [loading, setLoading] = useState(true);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [isDetailsSheetVisible, setDetailsSheetVisible] = useState(false);
+  const [isSearchSheetVisible, setSearchSheetVisible] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
+  const searchHistory = [
+    "Glute bridges",
+    "Sumesh Ashokan",
+    "Clamshells"
+  ];
 
   useEffect(() => {
     loadUserData();
@@ -178,7 +188,7 @@ const TimelineTab = ({ navigation }) => {
   const rightActions = [
     {
       icon: 'search',
-      onPress: () => console.log('Search pressed')
+      onPress: () => setSearchSheetVisible(true)
     },
     {
       icon: 'menu',
@@ -243,6 +253,14 @@ const TimelineTab = ({ navigation }) => {
           />
         )}
       </BottomSheet>
+
+      <TimelineSearchSheet
+        isVisible={isSearchSheetVisible}
+        onClose={() => setSearchSheetVisible(false)}
+        searchValue={searchValue}
+        setSearchValue={setSearchValue}
+        searchHistory={searchHistory}
+      />
     </GradientLayout>
   );
 };

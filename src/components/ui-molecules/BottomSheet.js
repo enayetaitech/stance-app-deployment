@@ -3,7 +3,6 @@ import {
   View,
   StyleSheet,
   Modal,
-  TouchableOpacity,
   Animated,
   PanResponder,
   Dimensions,
@@ -15,93 +14,67 @@ import { fonts } from '../../theme/fonts';
 import { colors } from '../../theme/colors';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
-const BOTTOM_SHEET_MAX_HEIGHT = SCREEN_HEIGHT * 0.8;
+const BOTTOM_SHEET_MAX_HEIGHT = Math.floor(SCREEN_HEIGHT * 0.8);
 const BOTTOM_SHEET_MIN_HEIGHT = 100;
-const MAX_UPWARD_TRANSLATE_Y = -BOTTOM_SHEET_MAX_HEIGHT + BOTTOM_SHEET_MIN_HEIGHT;
-const MAX_DOWNWARD_TRANSLATE_Y = 0;
 const DRAG_THRESHOLD = 50;
 
-const BottomSheet = ({ isVisible, onClose, title, children }) => {
-  const animatedValue = useRef(new Animated.Value(0)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const lastGestureState = useRef({ dy: 0 });
+const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = false }) => {
+  const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: () => {
-        animatedValue.setOffset(lastGestureState.current.dy);
-      },
       onPanResponderMove: (_, gestureState) => {
-        const newValue = gestureState.dy;
-        animatedValue.setValue(newValue);
+        const newY = Math.max(0, gestureState.dy);
+        translateY.setValue(newY);
       },
       onPanResponderRelease: (_, gestureState) => {
-        animatedValue.flattenOffset();
-        lastGestureState.current.dy = gestureState.dy;
-
         if (gestureState.dy > DRAG_THRESHOLD) {
-          Animated.parallel([
-            Animated.timing(fadeAnim, {
-              toValue: 0,
-              duration: 200,
-              useNativeDriver: true,
-            }),
-            Animated.timing(animatedValue, {
-              toValue: MAX_DOWNWARD_TRANSLATE_Y,
-              duration: 200,
-              useNativeDriver: true,
-            }),
-          ]).start(() => onClose());
+          closeSheet();
         } else {
-          Animated.spring(animatedValue, {
-            toValue: 0,
-            useNativeDriver: true,
-          }).start();
-          lastGestureState.current.dy = 0;
+          openSheet();
         }
       },
     })
   ).current;
 
-  useEffect(() => {
-    if (isVisible) {
-      Animated.parallel([
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.spring(animatedValue, {
-          toValue: 0,
-          useNativeDriver: true,
-        }),
-      ]).start();
-      lastGestureState.current.dy = 0;
-    }
-  }, [isVisible]);
-
-  const translateY = animatedValue.interpolate({
-    inputRange: [MAX_UPWARD_TRANSLATE_Y, MAX_DOWNWARD_TRANSLATE_Y],
-    outputRange: [MAX_UPWARD_TRANSLATE_Y, MAX_DOWNWARD_TRANSLATE_Y],
-    extrapolate: 'clamp',
-  });
-
-  const handleClose = () => {
+  const openSheet = () => {
     Animated.parallel([
-      Animated.timing(fadeAnim, {
+      Animated.spring(translateY, {
         toValue: 0,
+        useNativeDriver: true,
+        bounciness: 0,
+      }),
+      Animated.timing(opacity, {
+        toValue: 1,
         duration: 200,
         useNativeDriver: true,
       }),
-      Animated.timing(animatedValue, {
-        toValue: MAX_DOWNWARD_TRANSLATE_Y,
+    ]).start();
+  };
+
+  const closeSheet = () => {
+    Animated.parallel([
+      Animated.timing(translateY, {
+        toValue: SCREEN_HEIGHT,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacity, {
+        toValue: 0,
         duration: 200,
         useNativeDriver: true,
       }),
     ]).start(() => onClose());
   };
+
+  useEffect(() => {
+    if (isVisible) {
+      openSheet();
+    }
+  }, [isVisible, isFullExpanded]);
 
   if (!isVisible) return null;
 
@@ -110,7 +83,7 @@ const BottomSheet = ({ isVisible, onClose, title, children }) => {
       visible={isVisible}
       transparent
       animationType="none"
-      onRequestClose={handleClose}
+      onRequestClose={closeSheet}
       statusBarTranslucent
     >
       <View style={styles.modalContainer}>
@@ -118,13 +91,13 @@ const BottomSheet = ({ isVisible, onClose, title, children }) => {
           style={[
             styles.overlay,
             {
-              opacity: fadeAnim,
+              opacity: opacity,
             }
           ]}
         >
           <Pressable
             style={styles.backgroundDismiss}
-            onPress={handleClose}
+            onPress={closeSheet}
           />
         </Animated.View>
         <Animated.View
@@ -132,12 +105,16 @@ const BottomSheet = ({ isVisible, onClose, title, children }) => {
             styles.bottomSheetContainer,
             {
               transform: [{ translateY }],
+              maxHeight: BOTTOM_SHEET_MAX_HEIGHT,
             },
           ]}
         >
           <LinearGradient
             colors={[colors.backgroundGradient.start, colors.backgroundGradient.end]}
-            style={styles.gradient}
+            style={[
+              styles.gradient,
+              isFullExpanded && { height: BOTTOM_SHEET_MAX_HEIGHT }
+            ]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
           >
@@ -176,14 +153,11 @@ const styles = StyleSheet.create({
   bottomSheetContainer: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    maxHeight: BOTTOM_SHEET_MAX_HEIGHT,
-    minHeight: BOTTOM_SHEET_MIN_HEIGHT,
     overflow: 'hidden',
   },
   gradient: {
     width: '100%',
     paddingBottom: 16,
-    minHeight: BOTTOM_SHEET_MIN_HEIGHT,
   },
   header: {
     alignItems: 'center',
