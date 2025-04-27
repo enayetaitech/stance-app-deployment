@@ -4,7 +4,7 @@ import { twStyles } from '../../theme/utils';
 import DashedDivider from '../ui-atoms/Divider';
 import { AppointmentHeader, AppointmentDetails, AppointmentExercises, RPEScale } from './TimelineComponents';
 
-const AppointmentDetailsSheet = ({ event, onClose }) => {
+const AppointmentDetailsSheet = ({ event, onClose, searchTerm = '' }) => {
   const { appointment } = event;
   const STATUS_COLORS = {
     BOOKED: '#DEF1F7',
@@ -17,7 +17,7 @@ const AppointmentDetailsSheet = ({ event, onClose }) => {
 
   return (
     <View style={[twStyles["p-20"]]}>
-      <AppointmentHeader appointment={appointment} event={event} />
+      <AppointmentHeader appointment={appointment} event={event} searchTerm={searchTerm} />
 
       <DashedDivider style={[twStyles["mb-8"], twStyles["mt-12"]]} />
 
@@ -25,11 +25,11 @@ const AppointmentDetailsSheet = ({ event, onClose }) => {
 
       <DashedDivider />
 
-      <AppointmentDetails appointment={appointment} />
+      <AppointmentDetails appointment={appointment} searchTerm={searchTerm} />
 
       <DashedDivider style={[twStyles["mb-12"]]} />
 
-      <AppointmentExercises />
+      <AppointmentExercises searchTerm={searchTerm} />
     </View>
   );
 };

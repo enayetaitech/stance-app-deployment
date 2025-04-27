@@ -192,7 +192,7 @@ export const getAllReports = async (patientId) => {
   return executeQuery(ALL_REPORTS_QUERY, { patientId, query: '' });
 };
 
-export const getAllAppointments = async (patientId) => {
+export const getAllAppointments = async (patientId, search = '') => {
   const currentDate = new Date();
   const randomDays = Math.floor(Math.random() * 30);
   const startDate = new Date(currentDate.getFullYear() - 20, currentDate.getMonth(), currentDate.getDate() + randomDays);
@@ -205,7 +205,7 @@ export const getAllAppointments = async (patientId) => {
       eventType: 'APPOINTMENT', 
       attendees: [patientId]
     }, 
-    search: 'a' // TODO: Remove this. It's a hack to get all appointments without cache.
+    search: search
   };
   return executeQuery(GET_ALL_APPOINTMENTS, final_payload);
 };

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { twStyles } from '../../theme/utils';
+import { colors } from '../../theme/colors';
 
 /**
  * DashedDivider - A responsive dashed line divider component
@@ -13,7 +14,7 @@ import { twStyles } from '../../theme/utils';
  */
 export const DashedDivider = ({ 
   style,
-  color = '#E0E0E0',
+  color = colors.dashedDivider,
   dashWidth = 4,
   dashGap = 3,
   thickness = 1,

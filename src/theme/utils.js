@@ -138,6 +138,9 @@ export const twStyles = StyleSheet.create({
   "px-16": {
     paddingHorizontal: 16,
   },
+  "px-20": {
+    paddingHorizontal: 20,
+  },
   "px-48": {
     paddingHorizontal: 48,
   },

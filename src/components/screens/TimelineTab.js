@@ -12,9 +12,8 @@ import { getAllAppointments } from '../../utils/network';
 import { AppointmentStatus } from '../../generated/graphql';
 import BottomSheet from '../ui-molecules/BottomSheet';
 import AppointmentDetailsSheet from '../ui-molecules/AppointmentDetailsSheet';
-import { TextInputField } from '../ui-atoms/Inputs';
-import { DashedDivider } from '../ui-atoms/Divider';
 import TimelineSearchSheet from '../ui-molecules/TimelineSearchSheet';
+import { TimelineItem } from '../ui-molecules/TimelineComponents';
 
 const FILTER_TYPES = {
   ALL: 'all',
@@ -67,35 +66,6 @@ const StatusFilter = ({ title, active, onPress, color }) => (
   </TouchableOpacity>
 );
 
-const AppointmentCard = ({ event, onPress }) => {
-  const appointment = event.appointment;
-  return (
-    <TouchableOpacity 
-      style={[styles.appointmentCard, getStatusStyles(appointment.status)]}
-      onPress={() => onPress(event)}
-    >
-      <View style={styles.appointmentHeader}>
-        <H3Text style={{ fontSize: 12 }}>{appointment?.treatment?.name || `Visit ${appointment?.status.toLowerCase()}`}</H3Text>
-        {appointment.status !== AppointmentStatus.Cancelled && (
-          <TouchableOpacity>
-            <Ionicons name="chevron-forward" size={12} color={colors.primary} />
-          </TouchableOpacity>
-        )}
-      </View>
-      <View style={[twStyles["row"], twStyles["space-between"]]}>
-          {appointment?.consultant 
-            ? <SmallText style={{ fontSize: 11 }}>
-              {appointment?.consultant?.profileData?.firstName} {appointment?.consultant?.profileData?.lastName}
-              </SmallText>
-            : <SmallText style={{ fontSize: 11 }}>• No doctor assigned</SmallText>
-          }
-          <SmallText style={{ fontSize: 11 }}>• {appointment?.treatment?.duration || '60'} mins</SmallText>
-          <SmallText style={{ fontSize: 11 }}>• {appointment?.medium === 'ONLINE' ? 'online' : 'in clinic'}</SmallText>
-      </View>
-    </TouchableOpacity>
-  );
-};
-
 const TimelineTab = ({ navigation }) => {
   const [activeFilter, setActiveFilter] = useState(FILTER_TYPES.ALL);
   const [userData, setUserData] = useState(null);
@@ -105,6 +75,7 @@ const TimelineTab = ({ navigation }) => {
   const [isDetailsSheetVisible, setDetailsSheetVisible] = useState(false);
   const [isSearchSheetVisible, setSearchSheetVisible] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
   const searchHistory = [
     "Glute bridges",
     "Sumesh Ashokan",
@@ -139,7 +110,9 @@ const TimelineTab = ({ navigation }) => {
       console.log('___________________________');
       console.log('Loading appointments for user:', userData.user._id);
       console.log('___________________________');
-      const response = await getAllAppointments(userData.user._id);
+
+      // TODO: Remove this. It's a hack to get all appointments without cache.
+      const response = await getAllAppointments(userData.user._id, 'a');
       console.log('response', JSON.stringify(response));
       
       if (response?.events) {
@@ -152,7 +125,15 @@ const TimelineTab = ({ navigation }) => {
     }
   };
 
+  const handleSearchResults = (results) => {
+    setSearchResults(results);
+  };
+
   const getFilteredAppointments = () => {
+    if (searchValue && searchResults.length > 0) {
+      return searchResults;
+    }
+    
     if (activeFilter === FILTER_TYPES.ALL) return events;
     
     const filterConfig = FILTER_CONFIG[activeFilter];
@@ -185,6 +166,12 @@ const TimelineTab = ({ navigation }) => {
     setSelectedAppointment(null);
   };
 
+  const handleClearSearch = () => {
+    setSearchValue("");
+    setSearchResults([]);
+    handleSearchResults([]);
+  };
+
   const rightActions = [
     {
       icon: 'search',
@@ -207,9 +194,20 @@ const TimelineTab = ({ navigation }) => {
         />
 
         <ScrollView 
-          style={[twStyles.scrollView, twStyles["p-20"]]}
+          style={[twStyles.scrollView, twStyles["px-20"]]}
           showsVerticalScrollIndicator={false}
         >
+          {searchValue && searchResults.length > 0 && (
+            <View style={[styles.searchPill, twStyles["mb-16"]]}>
+              <BodyText style={styles.searchPillText}>
+                Showing results with - '{searchValue}'
+              </BodyText>
+              <TouchableOpacity onPress={handleClearSearch}>
+                <Ionicons name="close" size={16} color={colors.primary} />
+              </TouchableOpacity>
+            </View>
+          )}
+
           <View style={[twStyles.row, twStyles["mb-20"], twStyles["gap-6"]]}>
             {Object.entries(FILTER_CONFIG).map(([filter, config]) => (
               <StatusFilter 
@@ -224,19 +222,13 @@ const TimelineTab = ({ navigation }) => {
 
           <View>
             {getFilteredAppointments().map((event, index) => (
-              <View key={event._id} style={styles.timelineItem}>
-                <View style={styles.dateColumn}>
-                  <SmallText style={styles.date}>
-                    {new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                  </SmallText>
-                  {index < getFilteredAppointments().length - 1 && (
-                    <View style={[styles.timelineLine]} />
-                  )}
-                </View>
-                <View style={styles.appointmentColumn}>
-                  <AppointmentCard event={event} onPress={handleAppointmentPress} />
-                </View>
-              </View>
+              <TimelineItem
+                key={event._id}
+                event={event}
+                onPress={handleAppointmentPress}
+                isLastItem={index === getFilteredAppointments().length - 1}
+                searchTerm={searchValue}
+              />
             ))}
           </View>
         </ScrollView>
@@ -250,6 +242,7 @@ const TimelineTab = ({ navigation }) => {
           <AppointmentDetailsSheet 
             event={selectedAppointment}
             onClose={handleCloseDetailsSheet}
+            searchTerm={searchValue}
           />
         )}
       </BottomSheet>
@@ -260,52 +253,13 @@ const TimelineTab = ({ navigation }) => {
         searchValue={searchValue}
         setSearchValue={setSearchValue}
         searchHistory={searchHistory}
+        onSearchResults={handleSearchResults}
       />
     </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  timelineItem: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
-  dateColumn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    marginTop: 4,
-  },
-  date: {
-    color: colors.disabledText,
-    fontSize: 11,
-  },
-  timelineLine: {
-    flex: 1,
-    borderStyle: 'dashed',
-    borderWidth: 1,
-    borderColor: colors.disabled,
-    backgroundColor: colors.disabled,
-    marginTop: 4,
-  },
-  appointmentColumn: {
-    flex: 1,
-    paddingLeft: 16,
-  },
-  appointmentCard: {
-    backgroundColor: colors.white,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: colors.disabled,
-  },
-  appointmentHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
   filterButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -331,6 +285,20 @@ const styles = StyleSheet.create({
   },
   filterTextActive: {
     color: colors.primary,
+  },
+  searchPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primaryButtonGradient.start,
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    alignSelf: 'flex-start',
+  },
+  searchPillText: {
+    color: colors.primary,
+    fontSize: 14,
+    marginRight: 8,
   },
 });
 

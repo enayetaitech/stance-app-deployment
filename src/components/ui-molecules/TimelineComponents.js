@@ -1,14 +1,76 @@
 import React from 'react';
-import { View, Image } from 'react-native';
+import { View, Image, TouchableOpacity } from 'react-native';
 import { H3Text, BodyText, SmallText, H1Text } from '../ui-atoms/Typography';
-import { FontAwesome6 } from '@expo/vector-icons';
+import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme/colors';
 import { twStyles } from '../../theme/utils';
 import { DOCTOR_IMAGE, SAMPLE_EXERCISES } from '../../utils/constants';
 import { fonts } from '../../theme/fonts';
 import Svg, { Rect, Circle, Text } from 'react-native-svg';
+import { AppointmentStatus } from '../../generated/graphql';
 
-export const AppointmentHeader = ({ appointment, event }) => {
+const STATUS_COLORS = {
+  [AppointmentStatus.Booked]: '#DEF1F7',
+  [AppointmentStatus.TokenPaid]: '#DEF1F7',
+  [AppointmentStatus.InvoiceGenerated]: '#DEF1F7',
+  [AppointmentStatus.Cancelled]: '#F7E6DE',
+  [AppointmentStatus.Paid]: '#FFFFFF',
+  [AppointmentStatus.Visited]: '#FFFFFF',
+};
+
+const highlightText = (text, searchTerm) => {
+  if (!searchTerm || !text) return text;
+  
+  const parts = text.split(new RegExp(`(${searchTerm})`, 'gi'));
+  return parts.map((part, i) => 
+    part.toLowerCase() === searchTerm.toLowerCase() ? (
+      <SmallText key={i} style={{ backgroundColor: '#FFFF00', fontSize: 12 }}>{part}</SmallText>
+    ) : part
+  );
+};
+
+const getStatusStyles = (status) => ({
+  backgroundColor: STATUS_COLORS[status] || '#FFFFFF',
+  borderColor: colors.borderGradient.start
+});
+
+export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm = '' }) => {
+  const appointment = event.appointment;
+  return (
+    <TouchableOpacity 
+      style={[styles.appointmentCard, getStatusStyles(appointment.status)]}
+      onPress={() => onPress(event)}
+    >
+      {showDate && (
+        <SmallText style={styles.date}>
+          {new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+        </SmallText>
+      )}
+      <View style={styles.appointmentHeader}>
+        <H3Text style={{ fontSize: 12 }}>
+          {highlightText(appointment?.treatment?.name || `Visit ${appointment?.status.toLowerCase()}`, searchTerm)}
+        </H3Text>
+        {appointment.status !== AppointmentStatus.Cancelled && (
+          <TouchableOpacity>
+            <Ionicons name="chevron-forward" size={12} color={colors.primary} />
+          </TouchableOpacity>
+        )}
+      </View>
+      <View style={[twStyles["row"], twStyles["space-between"]]}>
+          {appointment?.consultant 
+            ? <SmallText style={{ fontSize: 11 }}>
+              {highlightText(`${appointment?.consultant?.profileData?.firstName} ${appointment?.consultant?.profileData?.lastName}`, searchTerm)}
+              </SmallText>
+            : <SmallText style={{ fontSize: 11 }}>• No doctor assigned</SmallText>
+          }
+          <SmallText style={{ fontSize: 11 }}>• {appointment?.treatment?.duration || '60'} mins</SmallText>
+          <SmallText style={{ fontSize: 11 }}>• {appointment?.medium === 'ONLINE' ? 'online' : 'in clinic'}</SmallText>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+export const AppointmentHeader = ({ appointment, event, searchTerm = '' }) => {
   return (
     <View style={[twStyles.row, twStyles["space-between"], twStyles["mb-24"]]}>
       <View style={[twStyles.row]}>
@@ -20,7 +82,7 @@ export const AppointmentHeader = ({ appointment, event }) => {
         </View>
         <View style={[twStyles["ml-12"]]}>
           <H3Text style={[twStyles["text-18"], { color: colors.primary }]}>
-            {appointment?.treatment?.name || `Visit ${appointment?.status.toLowerCase()}`}
+            {highlightText(appointment?.treatment?.name || `Visit ${appointment?.status.toLowerCase()}`, searchTerm)}
           </H3Text>
           <View style={[twStyles.row, twStyles["items-center"], twStyles["mt-4"]]}>
             <FontAwesome6 name="calendar-days" size={10} color={colors.tertiary} />
@@ -33,7 +95,7 @@ export const AppointmentHeader = ({ appointment, event }) => {
             </SmallText>
             <FontAwesome6 name="user-doctor" size={10} color={colors.tertiary} />
             <SmallText style={[{ color: colors.tertiary, marginLeft: 4, marginRight: 12 }]}>
-              {appointment?.consultant?.profileData?.firstName + ' ' + appointment?.consultant?.profileData?.lastName || 'No doctor assigned'}
+              {highlightText(appointment?.consultant?.profileData?.firstName + ' ' + appointment?.consultant?.profileData?.lastName || 'No doctor assigned', searchTerm)}
             </SmallText>
           </View>
         </View>
@@ -42,7 +104,7 @@ export const AppointmentHeader = ({ appointment, event }) => {
   );
 };
 
-export const AppointmentDetails = ({ appointment }) => {
+export const AppointmentDetails = ({ appointment, searchTerm = '' }) => {
   return (
     <>
       <View style={[twStyles.row, twStyles["flex-wrap"], twStyles["space-between"], twStyles["mb-8"]]}>
@@ -51,10 +113,9 @@ export const AppointmentDetails = ({ appointment }) => {
             Consultant
           </SmallText>
           <BodyText style={{ color: colors.primary }}>
-            {appointment?.consultant 
+            {highlightText(appointment?.consultant 
               ? `${appointment?.consultant?.profileData?.firstName} ${appointment?.consultant?.profileData?.lastName}`
-              : 'No doctor assigned'
-            }
+              : 'No doctor assigned', searchTerm)}
           </BodyText>
         </View>
         <View style={[twStyles["basis-1/2"], twStyles["mb-10"]]}>
@@ -62,7 +123,7 @@ export const AppointmentDetails = ({ appointment }) => {
             Duration
           </SmallText>
           <BodyText style={{ color: colors.primary }}>
-            {appointment?.treatment?.duration || '60'} mins
+            {highlightText(`${appointment?.treatment?.duration || '60'} mins`, searchTerm)}
           </BodyText>
         </View>
         <View style={[twStyles["basis-1/2"], twStyles["mb-10"]]}>
@@ -70,7 +131,7 @@ export const AppointmentDetails = ({ appointment }) => {
             Type
           </SmallText>
           <BodyText style={{ color: colors.primary }}>
-            {appointment?.medium === 'ONLINE' ? 'Online' : 'In Clinic'}
+            {highlightText(appointment?.medium === 'ONLINE' ? 'Online' : 'In Clinic', searchTerm)}
           </BodyText>
         </View>
         <View style={[twStyles["basis-1/2"], twStyles["mb-10"]]}>
@@ -78,7 +139,7 @@ export const AppointmentDetails = ({ appointment }) => {
             Status
           </SmallText>
           <BodyText style={{ color: colors.primary }}>
-            {appointment?.status}
+            {highlightText(appointment?.status, searchTerm)}
           </BodyText>
         </View>
       </View>
@@ -86,7 +147,7 @@ export const AppointmentDetails = ({ appointment }) => {
   );
 };
 
-export const AppointmentExercises = () => {
+export const AppointmentExercises = ({ searchTerm = '' }) => {
   return (
     <>
       <SmallText style={[twStyles["text-12"], { color: colors.disabledText, marginBottom: 4 }]}>
@@ -97,12 +158,12 @@ export const AppointmentExercises = () => {
         <View key={index} style={[twStyles.row, twStyles["flex-wrap"], twStyles["space-between"], twStyles["mb-12"]]}>
           <View style={[twStyles["basis-1/2"]]}>
             <SmallText style={[{ fontFamily: fonts.dmSans.semi, color: colors.primary }]}>
-              {exercise.name}
+              {highlightText(exercise.name, searchTerm)}
             </SmallText>
           </View>
           <View style={[twStyles["basis-1/2"]]}>
             <SmallText style={[twStyles["text-right"], { fontFamily: fonts.dmSans.semi, color: colors.primary }]}>
-              {exercise.weight}
+              {highlightText(exercise.weight, searchTerm)}
             </SmallText>
           </View>
         </View>
@@ -143,4 +204,65 @@ export const RPEScale = ({ value = 4 }) => {
       </View>
     </View>
   );
+};
+
+export const TimelineItem = ({ event, onPress, isLastItem, searchTerm = '' }) => {
+  return (
+    <View style={styles.timelineItem}>
+      <View style={styles.dateColumn}>
+        <SmallText style={styles.date}>
+          {new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+        </SmallText>
+        {!isLastItem && (
+          <View style={[styles.timelineLine]} />
+        )}
+      </View>
+      <View style={styles.appointmentColumn}>
+        <AppointmentCard event={event} onPress={onPress} searchTerm={searchTerm} />
+      </View>
+    </View>
+  );
+};
+
+const styles = {
+  appointmentCard: {
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: colors.disabled,
+  },
+  appointmentHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  timelineItem: {
+    flexDirection: 'row',
+    marginBottom: 16,
+  },
+  dateColumn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginTop: 4,
+  },
+  date: {
+    color: colors.disabledText,
+    fontSize: 11,
+  },
+  timelineLine: {
+    flex: 1,
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    borderColor: colors.disabled,
+    backgroundColor: colors.disabled,
+    marginTop: 4,
+  },
+  appointmentColumn: {
+    flex: 1,
+    paddingLeft: 16,
+  },
 }; 
