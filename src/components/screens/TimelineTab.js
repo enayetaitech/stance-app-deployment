@@ -8,99 +8,23 @@ import { Ionicons } from '@expo/vector-icons';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import { colors } from '../../theme/colors';
 import { twStyles } from '../../theme/utils';
+import { getAllAppointments } from '../../utils/network';
 
-// Sample profile image from Unsplash
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
-// Helper function for status colors
-const getStatusColor = (status) => {
-  switch (status) {
-    case 'upcoming':
-      return '#4CAF50';
-    case 'complete':
-      return '#2196F3';
-    case 'cancelled':
-      return '#FF5252';
-    default:
-      return '#6B6B6B';
-  }
-};
 
-// Sample appointment data
-const APPOINTMENTS = [
-  {
-    id: 1,
-    date: '15 Mar',
-    type: 'Orthopedic Consultation',
-    doctor: 'Dr. Sumesh Ashokan',
-    duration: '60mins',
-    location: 'in clinic',
-    status: 'upcoming'
-  },
-  {
-    id: 2,
-    date: '17 Feb',
-    type: 'Strength & Conditioning',
-    doctor: 'Dr. Arjun K. Raj',
-    duration: '60mins',
-    location: 'in clinic',
-    status: 'complete'
-  },
-  {
-    id: 3,
-    date: '29 Jan',
-    type: 'Strength & Conditioning',
-    doctor: 'Dr. Arjun K. Raj',
-    duration: '60mins',
-    location: 'in clinic',
-    status: 'complete'
-  },
-  {
-    id: 4,
-    date: '15 Jan',
-    type: 'Physiotherapy',
-    doctor: 'Dr. Arjun K. Raj',
-    duration: '30mins',
-    location: 'by self',
-    status: 'complete'
-  },
-  {
-    id: 5,
-    date: '14 Jan',
-    type: 'Physiotherapy',
-    doctor: 'Dr. Emily Rajatowski',
-    duration: '60mins',
-    location: 'in clinic',
-    status: 'cancelled'
-  },
-  {
-    id: 6,
-    date: '10 Jan',
-    type: 'Physiotherapy',
-    doctor: 'Dr. Arjun K. Raj',
-    duration: '30mins',
-    location: 'by self',
-    status: 'complete'
-  },
-  {
-    id: 7,
-    date: '4 Jan',
-    type: 'Orthopedic Consultation',
-    doctor: 'Dr. Sumesh Ashokan',
-    duration: '60mins',
-    location: 'virtual',
-    status: 'complete'
-  },
-  {
-    id: 8,
-    date: '2 Jan',
-    type: 'Orthopedic Consultation',
-    doctor: 'Dr. Sumesh Ashokan',
-    duration: '45mins',
-    location: 'in clinic',
-    status: 'cancelled'
+const getStatusStyles = (status) => {
+  let backgroundColor = '#DEF1F7';
+  if (status === 'PAID' || status === 'VISITED') {
+    backgroundColor = '#FFFFFF';
+  } else if (status === 'CANCELLED') {
+    backgroundColor = '#F7E6DE';
   }
-];
+  return {
+    backgroundColor,
+    borderColor: colors.borderGradient.start
+  };
+};
 
 const StatusFilter = ({ title, active, onPress, color }) => (
   <TouchableOpacity 
@@ -114,29 +38,27 @@ const StatusFilter = ({ title, active, onPress, color }) => (
   </TouchableOpacity>
 );
 
-const AppointmentCard = ({ appointment }) => {
-  const getStatusStyles = (status) => {
-    const color = getStatusColor(status);
-    return {
-      backgroundColor: status === 'upcoming' ? colors.active : status === "cancelled" ? colors.dangerBG : colors.white,
-      borderColor: colors.borderGradient.start
-    };
-  };
-
+const AppointmentCard = ({ event }) => {
+  const appointment = event.appointment;
   return (
     <View style={[styles.appointmentCard, getStatusStyles(appointment.status)]}>
       <View style={styles.appointmentHeader}>
-        <H3Text style={{ fontSize: 12 }}>{appointment.type}</H3Text>
-        {appointment.status !== 'cancelled' && (
+        <H3Text style={{ fontSize: 12 }}>{appointment?.treatment?.name || 'Visit ' + appointment?.status.toLowerCase()}</H3Text>
+        {appointment.status !== 'CANCELLED' && (
           <TouchableOpacity>
             <Ionicons name="chevron-forward" size={12} color={colors.primary} />
           </TouchableOpacity>
         )}
       </View>
       <View style={[twStyles["row"], twStyles["space-between"]]}>
-          <SmallText style={{ fontSize: 11 }}>{appointment.doctor}</SmallText>
-          <SmallText style={{ fontSize: 11 }}>• {appointment.duration}</SmallText>
-          <SmallText style={{ fontSize: 11 }}>• {appointment.location}</SmallText>
+          {appointment?.consultant 
+            ? <SmallText style={{ fontSize: 11 }}>
+              {appointment?.consultant?.profileData?.firstName} {appointment?.consultant?.profileData?.lastName}
+              </SmallText>
+            : <SmallText style={{ fontSize: 11 }}>• No doctor assigned</SmallText>
+          }
+          <SmallText style={{ fontSize: 11 }}>• {appointment?.treatment?.duration || '60'} mins</SmallText>
+          <SmallText style={{ fontSize: 11 }}>• {appointment?.medium === 'ONLINE' ? 'online' : 'in clinic'}</SmallText>
       </View>
     </View>
   );
@@ -145,10 +67,18 @@ const AppointmentCard = ({ appointment }) => {
 const TimelineTab = ({ navigation }) => {
   const [activeFilter, setActiveFilter] = useState('all');
   const [userData, setUserData] = useState(null);
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadUserData();
   }, []);
+
+  useEffect(() => {
+    if (userData?.user?._id) {
+      loadAppointments();
+    }
+  }, [userData]);
 
   const loadUserData = async () => {
     try {
@@ -162,9 +92,28 @@ const TimelineTab = ({ navigation }) => {
     }
   };
 
+  const loadAppointments = async () => {
+    try {
+      setLoading(true);
+      console.log('___________________________');
+      console.log('Loading appointments for user:', userData.user._id);
+      console.log('___________________________');
+      const response = await getAllAppointments(userData.user._id);
+      console.log('response', JSON.stringify(response));
+      
+      if (response?.events) {
+        setEvents(response.events);
+      }
+    } catch (error) {
+      console.log('Error loading appointments:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const getFilteredAppointments = () => {
-    if (activeFilter === 'all') return APPOINTMENTS;
-    return APPOINTMENTS.filter(apt => apt.status === activeFilter);
+    if (activeFilter === 'all') return events;
+    return events.filter(event => event.appointment.status === activeFilter);
   };
 
   const handleFilterPress = (filter) => {
@@ -184,74 +133,71 @@ const TimelineTab = ({ navigation }) => {
 
   return (
     <GradientLayout>
-      <ScrollView 
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-      >
-        <ContentContainer style={styles.container}>
-          <TabScreenHeader
-            title={`${userData?.user?.profileData?.firstName || ''} ${userData?.user?.profileData?.lastName || ''}`}
-            subtitle="Right ACL reconstruction"
-            rightActions={rightActions}
-            onProfilePress={() => navigation.navigate('Profile')}
-            profileImage={PROFILE_IMAGE}
-          />
+      <View style={twStyles.container}>
+        <TabScreenHeader
+          title="Your"
+          subtitle="Appointments"
+          rightActions={rightActions}
+          onProfilePress={() => navigation.navigate('Profile')}
+          profileImage={PROFILE_IMAGE}
+        />
+
+        <ScrollView 
+          style={styles.scrollView}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.filterContainer}>
             <StatusFilter 
               title="Upcoming" 
-              active={activeFilter === 'upcoming'}
-              onPress={() => handleFilterPress('upcoming')}
-              color="#4CAF50"
+              active={activeFilter === 'UPCOMING'}
+              onPress={() => handleFilterPress('UPCOMING')}
+              color="#DEF1F7"
             />
             <StatusFilter 
               title="Complete" 
-              active={activeFilter === 'complete'}
-              onPress={() => handleFilterPress('complete')}
-              color="#2196F3"
+              active={activeFilter === 'COMPLETE'}
+              onPress={() => handleFilterPress('COMPLETE')}
+              color="#FFFFFF"
             />
             <StatusFilter 
               title="Cancelled" 
-              active={activeFilter === 'cancelled'}
-              onPress={() => handleFilterPress('cancelled')}
-              color="#FF5252"
+              active={activeFilter === 'CANCELLED'}
+              onPress={() => handleFilterPress('CANCELLED')}
+              color="#F7E6DE"
             />
           </View>
 
           <View style={styles.timeline}>
-            {getFilteredAppointments().map((appointment, index) => (
-              <View key={appointment.id} style={styles.timelineItem}>
+            {getFilteredAppointments().map((event, index) => (
+              <View key={event._id} style={styles.timelineItem}>
                 <View style={styles.dateColumn}>
-                  <SmallText style={styles.date}>{appointment.date}</SmallText>
+                  <SmallText style={styles.date}>
+                    {new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </SmallText>
                   {index < getFilteredAppointments().length - 1 && (
-                    <View style={[
-                      styles.timelineLine
-                    ]} />
+                    <View style={[styles.timelineLine]} />
                   )}
                 </View>
                 <View style={styles.appointmentColumn}>
-                  <AppointmentCard appointment={appointment} />
+                  <AppointmentCard 
+                    event={event} 
+                  />
                 </View>
               </View>
             ))}
           </View>
-        </ContentContainer>
-      </ScrollView>
+        </ScrollView>
+      </View>
     </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-    padding: 20,
-  },
   filterContainer: {
     flexDirection: 'row',
     marginBottom: 24,
     gap: 12,
+    paddingHorizontal: 20,
   },
   timeline: {
     flex: 1,
@@ -261,7 +207,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   dateColumn: {
-    width: 60,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -323,10 +268,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
   },
   filterDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 8,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    marginRight: 4,
+    borderWidth: 1,
+    borderColor: colors.primary,
   },
   filterText: {
     color: colors.primary,

@@ -5,6 +5,8 @@ import { H1Text, H2Text, BodyText, H3Text, SmallText } from '../ui-atoms/Typogra
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts } from '../../theme/fonts';
+import TabScreenHeader from '../ui-molecules/TabScreenHeader';
+import { twStyles } from '../../theme/utils';
 // Sample profile image from Unsplash
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
@@ -176,91 +178,68 @@ const RegimenTab = ({ navigation }) => {
 
   return (
     <GradientLayout>
-      <ScrollView 
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-      >
-        <ContentContainer style={styles.container}>
-          <View style={styles.header}>
-            <View>
-              <H2Text style={styles.greeting}>Your Regimen List</H2Text>
-            </View>
-            <View style={styles.headerIcons}>
-              <TouchableOpacity 
-                style={styles.profileButton}
-                onPress={() => navigation.navigate('Profile')}
-              >
-                <Image 
-                  source={{ uri: PROFILE_IMAGE }} 
-                  style={styles.profileImage}
-                />
-              </TouchableOpacity>
-            </View>
+      <View style={twStyles.container}>
+        <TabScreenHeader
+          title="Your"
+          subtitle="Regimen List"
+          onProfilePress={() => navigation.navigate('Profile')}
+          profileImage={PROFILE_IMAGE}
+        />
+
+        <ScrollView 
+          style={styles.scrollView}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.filterWrapper}>
+            <ScrollView 
+              ref={filterScrollRef}
+              horizontal 
+              showsHorizontalScrollIndicator={false}
+              style={styles.filterScroll}
+              contentContainerStyle={styles.filterContainer}
+            >
+              <StatusFilter 
+                title="All" 
+                active={activeFilter === 'all'} 
+                onPress={() => handleFilterPress('all')}
+                onLayout={(event) => handleFilterLayout('all', event)}
+              />
+              <StatusFilter 
+                title="Not Started" 
+                active={activeFilter === 'notStarted'} 
+                onPress={() => handleFilterPress('notStarted')}
+                onLayout={(event) => handleFilterLayout('notStarted', event)}
+              />
+              <StatusFilter 
+                title="Completed" 
+                active={activeFilter === 'completed'} 
+                onPress={() => handleFilterPress('completed')}
+                onLayout={(event) => handleFilterLayout('completed', event)}
+              />
+              <StatusFilter 
+                title="In-Progress" 
+                active={activeFilter === 'inProgress'} 
+                onPress={() => handleFilterPress('inProgress')}
+                onLayout={(event) => handleFilterLayout('inProgress', event)}
+              />
+            </ScrollView>
           </View>
-        </ContentContainer>
 
-        <View style={styles.filterWrapper}>
-          <ScrollView 
-            ref={filterScrollRef}
-            horizontal 
-            showsHorizontalScrollIndicator={false}
-            style={styles.filterScroll}
-            contentContainerStyle={styles.filterContainer}
-          >
-            <StatusFilter 
-              title="All" 
-              active={activeFilter === 'all'} 
-              onPress={() => handleFilterPress('all')}
-              onLayout={(event) => handleFilterLayout('all', event)}
-            />
-            <StatusFilter 
-              title="Not Started" 
-              active={activeFilter === 'notStarted'} 
-              onPress={() => handleFilterPress('notStarted')}
-              onLayout={(event) => handleFilterLayout('notStarted', event)}
-            />
-            <StatusFilter 
-              title="Completed" 
-              active={activeFilter === 'completed'} 
-              onPress={() => handleFilterPress('completed')}
-              onLayout={(event) => handleFilterLayout('completed', event)}
-            />
-            <StatusFilter 
-              title="In-Progress" 
-              active={activeFilter === 'inProgress'} 
-              onPress={() => handleFilterPress('inProgress')}
-              onLayout={(event) => handleFilterLayout('inProgress', event)}
-            />
-          </ScrollView>
-        </View>
-
-        <ContentContainer style={styles.contentContainer}>
-          {renderRegimenSection('In-Progress', getFilteredRegimens().inProgress)}
-          {renderRegimenSection('Completed', getFilteredRegimens().completed)}
-          {renderRegimenSection('Not Started', getFilteredRegimens().notStarted)}
-        </ContentContainer>
-      </ScrollView>
+          <ContentContainer style={styles.contentContainer}>
+            {renderRegimenSection('In-Progress', getFilteredRegimens().inProgress)}
+            {renderRegimenSection('Completed', getFilteredRegimens().completed)}
+            {renderRegimenSection('Not Started', getFilteredRegimens().notStarted)}
+          </ContentContainer>
+        </ScrollView>
+      </View>
     </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  container: {
-    padding: 20,
-    paddingBottom: 0,
-  },
   contentContainer: {
     padding: 20,
     paddingTop: 0,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
   },
   greeting: {
     fontSize: 20,

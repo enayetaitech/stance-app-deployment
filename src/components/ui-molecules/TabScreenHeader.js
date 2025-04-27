@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { H2Text, BodyText } from '../ui-atoms/Typography';
+import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
 import { Ionicons } from '@expo/vector-icons';
+import { fonts } from '../../theme/fonts';
+import { twStyles } from '../../theme/utils';
 
 const TabScreenHeader = ({ 
   title, 
@@ -9,29 +11,36 @@ const TabScreenHeader = ({
   rightActions = [], 
   onProfilePress,
   profileImage,
-  containerStyle
+  containerStyle,
+  titleStyle,
+  subtitleStyle,
+  titleComponent,
+  useH1 = false
 }) => {
+  const TitleComponent = useH1 ? H1Text : H2Text;
+  
   return (
     <View style={[styles.header, containerStyle]}>
       <View>
-        <H2Text style={styles.greeting}>
-          {title}
-          {subtitle && (
-            <>
-              {'\n'}
-              <BodyText style={styles.subtitle}>{subtitle}</BodyText>
-            </>
-          )}
-        </H2Text>
+        {titleComponent ? (
+          titleComponent
+        ) : (
+          <TitleComponent style={[styles.greeting, titleStyle]}>
+            {title}
+            {'\n'}
+            {subtitle}
+          </TitleComponent>
+        )}
       </View>
       <View style={styles.headerIcons}>
         {rightActions.map((action, index) => (
           <TouchableOpacity 
             key={index}
-            style={styles.iconButton}
+            style={[styles.iconButton, action.style]}
             onPress={action.onPress}
           >
-            <Ionicons name={action.icon} size={20} color="#1E2A47" />
+            {action.icon && <Ionicons name={action.icon} size={20} color="#1E2A47" />}
+            {action.customComponent}
           </TouchableOpacity>
         ))}
         <TouchableOpacity 
@@ -53,11 +62,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
+    paddingTop: 20,
+    paddingHorizontal: 20,
+    marginBottom: 20,
   },
   greeting: {
     fontSize: 20,
-    fontWeight: 'regular',
+    fontFamily: fonts.unbounded.medium,
     color: '#1E2A47',
     marginBottom: 0,
   },

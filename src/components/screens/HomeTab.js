@@ -8,7 +8,7 @@ import { H1Text, H2Text, H3Text, BodyText, SmallText } from '../ui-atoms/Typogra
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { Card } from '../ui-atoms/Card';
 import { ErrorCard } from '../ui-molecules/ErrorCard';
-import HomeTabHeader from '../ui-molecules/HomeTabHeader';
+import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import { Ionicons } from '@expo/vector-icons';
 import { getGoalSets } from '../../utils/network';
 import { twStyles } from '../../theme/utils';
@@ -78,7 +78,6 @@ const HomeTab = ({ navigation }) => {
       setIsLoading(true);
       setError(null);
       const response = await getGoalSets(patientId);
-      console.log('Goal Sets Response:', JSON.stringify(response, null, 2));
       setGoalSets(response.goalSets || []);
     } catch (error) {
       console.log('Error fetching goal sets:', error);
@@ -161,16 +160,25 @@ const HomeTab = ({ navigation }) => {
 
   return (
     <GradientLayout>
-      <ScrollView 
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={twStyles.scrollContent}
-      >
-        <View style={twStyles.container}>
-          <HomeTabHeader 
-            userData={userData}
-            onProfilePress={handleProfilePress}
-          />
+      <View style={twStyles.container}>
+        <TabScreenHeader
+          title={`Good Afternoon,`}
+          subtitle={`${userData?.user?.profileData?.firstName || 'User'}!`}
+          rightActions={[
+            {
+              icon: 'calendar-clear-outline',
+              onPress: () => {}
+            }
+          ]}
+          onProfilePress={handleProfilePress}
+          profileImage={userData?.user?.profileData?.profilePicture || PROFILE_IMAGE}
+          useH1={true}
+        />
 
+        <ScrollView 
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={twStyles.scrollContent}
+        >
           <PrimaryButton 
             title="+ Book an appointment"
             onPress={handleBookAppointment}
@@ -261,8 +269,8 @@ const HomeTab = ({ navigation }) => {
             title="Knee Extension: Seated (90)"
             style={twStyles["mt-20"]}
           />
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </View>
     </GradientLayout>
   );
 };
