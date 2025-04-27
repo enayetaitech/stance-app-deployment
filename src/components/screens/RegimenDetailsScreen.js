@@ -7,16 +7,7 @@ import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
-
-// Sample exercise images from Unsplash
-const EXERCISE_IMAGES = {
-  'High Knees': 'https://images.unsplash.com/photo-1599058917765-a780eda07a3e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100&q=80',
-  'Glute bridges': 'https://images.unsplash.com/photo-1603287681836-b174ce5074c2?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100&q=80',
-  'Step Ups': 'https://images.unsplash.com/photo-1434608519344-49d77a699e1d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100&q=80',
-  'Hip thrusts': 'https://images.unsplash.com/photo-1517637382994-f02da38c6728?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100&q=80',
-  'Donkey kicks': 'https://images.unsplash.com/photo-1517398823963-c2dc6fc3e837?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100&q=80'
-};
-
+import { EXERCISE_IMAGES } from '../../utils/constants';
 const ExerciseImage = ({ name }) => (
   <Image 
     source={{ uri: EXERCISE_IMAGES[name] }} 

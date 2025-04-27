@@ -5,16 +5,14 @@ import { BodyText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import { PROFILE_IMAGE, STAFF_IMAGE } from '../../utils/constants';
 
-// Sample profile images
-const USER_AVATAR = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
-const SUPPORT_AVATAR = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
 const MessageBubble = ({ message, isUser }) => (
   <View style={styles.messageRow}>
     {!isUser && (
       <Image 
-        source={{ uri: SUPPORT_AVATAR }}
+        source={{ uri: PROFILE_IMAGE }}
         style={styles.avatar}
       />
     )}
@@ -29,7 +27,7 @@ const MessageBubble = ({ message, isUser }) => (
     </View>
     {isUser && (
       <Image 
-        source={{ uri: USER_AVATAR }}
+        source={{ uri: STAFF_IMAGE }}
         style={styles.avatar}
       />
     )}

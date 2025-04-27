@@ -7,6 +7,7 @@ import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import { PROFILE_IMAGE } from '../../utils/constants';
 
 const DetailItem = ({ value, label }) => (
   <View style={styles.detailItem}>
@@ -70,7 +71,7 @@ const ProfileScreen = ({ navigation }) => {
         <ContentContainer style={styles.profileCard}>
           <View style={styles.profileInfo}>
             <Image
-              source={{ uri: userData?.user?.profileData?.profileImage || 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80' }}
+              source={{ uri: PROFILE_IMAGE }}
               style={styles.profileImage}
             />
             <View style={styles.detailsContainer}>

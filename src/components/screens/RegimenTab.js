@@ -7,70 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { fonts } from '../../theme/fonts';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import { twStyles } from '../../theme/utils';
-// Sample profile image from Unsplash
-const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
-
-// Sample data
-const REGIMEN_DATA = {
-  inProgress: [
-    {
-      id: 1,
-      title: 'Regimen 1',
-      duration: '28m',
-      progress: '3 of 5',
-      exercises: [
-        { name: 'High Knees', completed: false },
-        { name: 'Glute bridges', completed: false },
-        { name: 'Step Ups', completed: true },
-        { name: 'Donkey Kicks', completed: true },
-        { name: 'Clamshells', completed: true }
-      ]
-    }
-  ],
-  completed: [
-    {
-      id: 2,
-      title: 'Regimen 2',
-      duration: '65m',
-      progress: '6 of 6',
-      exercises: [
-        { name: 'High Knees', completed: true },
-        { name: 'Glute bridges', completed: true },
-        { name: 'Step Ups', completed: true },
-        { name: 'Donkey Kicks', completed: true },
-        { name: 'Clamshells', completed: true }
-      ]
-    }
-  ],
-  notStarted: [
-    {
-      id: 3,
-      title: 'Regimen 3',
-      duration: '45m',
-      progress: '0 of 4',
-      exercises: [
-        { name: 'High Knees', completed: false },
-        { name: 'Glute bridges', completed: false },
-        { name: 'Step Ups', completed: false },
-        { name: 'Donkey Kicks', completed: false },
-        { name: 'Clamshells', completed: false }
-      ]
-    },
-    {
-      id: 4,
-      title: 'Regimen 4',
-      duration: '28m',
-      progress: '0 of 5',
-      exercises: [
-        { name: 'High Knees', completed: false },
-        { name: 'Glute bridges', completed: false },
-        { name: 'Step Ups', completed: false },
-        { name: 'Donkey Kicks', completed: false },
-        { name: 'Clamshells', completed: false }
-      ]
-    }
-  ]
-};
+import { SAMPLE_REGIMEN_DATA } from '../../utils/constants';
 
 const StatusFilter = ({ title, active, onPress, onLayout }) => (
   <TouchableOpacity 
@@ -166,13 +103,13 @@ const RegimenTab = ({ navigation }) => {
   const getFilteredRegimens = () => {
     switch (activeFilter) {
       case 'notStarted':
-        return { notStarted: REGIMEN_DATA.notStarted };
+        return { notStarted: SAMPLE_REGIMEN_DATA.notStarted };
       case 'completed':
-        return { completed: REGIMEN_DATA.completed };
+        return { completed: SAMPLE_REGIMEN_DATA.completed };
       case 'inProgress':
-        return { inProgress: REGIMEN_DATA.inProgress };
+        return { inProgress: SAMPLE_REGIMEN_DATA.inProgress };
       default:
-        return REGIMEN_DATA;
+        return SAMPLE_REGIMEN_DATA;
     }
   };
 
@@ -183,7 +120,6 @@ const RegimenTab = ({ navigation }) => {
           title="Your"
           subtitle="Regimen List"
           onProfilePress={() => navigation.navigate('Profile')}
-          profileImage={PROFILE_IMAGE}
         />
 
         <ScrollView 
@@ -259,11 +195,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
-  },
-  profileImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
   },
   filterWrapper: {
     marginBottom: 24,

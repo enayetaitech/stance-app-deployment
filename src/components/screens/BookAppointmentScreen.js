@@ -13,10 +13,7 @@ import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-// Unsplash image URLs for doctor images
-const DOCTOR_IN_PERSON_IMAGE = 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80';
-const DOCTOR_ONLINE_IMAGE = 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80';
+import { DOCTOR_IMAGE, ONLINE_APPOINTMENT_IMAGE } from '../../utils/constants';
 
 const SessionTypeOption = ({ title, imageUrl, selected, onPress }) => {
   return (
@@ -346,13 +343,13 @@ const BookAppointmentScreen = ({ navigation }) => {
               <View style={[twStyles.row, twStyles["space-between"], { gap: 20 }]}>
                 <SessionTypeOption
                   title="In Person"
-                  imageUrl={DOCTOR_IN_PERSON_IMAGE}
+                  imageUrl={DOCTOR_IMAGE}
                   selected={sessionType === 'in-person'}
                   onPress={() => setSessionType('in-person')}
                 />
                 <SessionTypeOption
                   title="Online"
-                  imageUrl={DOCTOR_ONLINE_IMAGE}
+                  imageUrl={ONLINE_APPOINTMENT_IMAGE}
                   selected={sessionType === 'online'}
                   onPress={() => setSessionType('online')}
                 />

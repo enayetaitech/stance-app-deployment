@@ -4,13 +4,13 @@ import { H1Text, H2Text, BodyText } from '../ui-atoms/Typography';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts } from '../../theme/fonts';
 import { twStyles } from '../../theme/utils';
+import { PROFILE_IMAGE } from '../../utils/constants';
 
 const TabScreenHeader = ({ 
   title, 
   subtitle, 
   rightActions = [], 
   onProfilePress,
-  profileImage,
   containerStyle,
   titleStyle,
   subtitleStyle,
@@ -48,7 +48,7 @@ const TabScreenHeader = ({
           onPress={onProfilePress}
         >
           <Image 
-            source={{ uri: profileImage }} 
+            source={{ uri: PROFILE_IMAGE }} 
             style={styles.profileImage}
           />
         </TouchableOpacity>

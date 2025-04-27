@@ -12,6 +12,12 @@ export const twStyles = StyleSheet.create({
     alignItems: 'center',
     textAlignVertical: 'center',
   },
+  "basis-1/2": {
+    flexBasis: '50%',
+  },
+  "basis-1/3": {
+    flexBasis: '33.33%',
+  },
   center: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -85,6 +91,9 @@ export const twStyles = StyleSheet.create({
   "mt-100": {
     marginTop: 100,
   },
+  "mb-8": {
+    marginBottom: 8,
+  },
   "mb-10": {
     marginBottom: 10,
   },
@@ -116,6 +125,9 @@ export const twStyles = StyleSheet.create({
   },
   "p-16": {
     padding: 16,
+  },
+  "p-20": {
+    padding: 20,
   },
   "p-24": {
     padding: 24,
@@ -163,6 +175,14 @@ export const twStyles = StyleSheet.create({
   },
   "text-success": {
     color: colors.success,
+  },
+
+  "text-right": {
+    textAlign: 'right',
+  },
+
+  "gap-6": {
+    gap: 6,
   },
 
 });

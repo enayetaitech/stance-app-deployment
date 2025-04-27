@@ -7,10 +7,12 @@ import {
   Animated,
   PanResponder,
   Dimensions,
+  Pressable,
 } from 'react-native';
 import { H3Text } from '../ui-atoms/Typography';
 import { LinearGradient } from 'expo-linear-gradient';
 import { fonts } from '../../theme/fonts';
+import { colors } from '../../theme/colors';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const BOTTOM_SHEET_MAX_HEIGHT = SCREEN_HEIGHT * 0.8;
@@ -21,6 +23,7 @@ const DRAG_THRESHOLD = 50;
 
 const BottomSheet = ({ isVisible, onClose, title, children }) => {
   const animatedValue = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
   const lastGestureState = useRef({ dy: 0 });
 
   const panResponder = useRef(
@@ -39,7 +42,18 @@ const BottomSheet = ({ isVisible, onClose, title, children }) => {
         lastGestureState.current.dy = gestureState.dy;
 
         if (gestureState.dy > DRAG_THRESHOLD) {
-          onClose();
+          Animated.parallel([
+            Animated.timing(fadeAnim, {
+              toValue: 0,
+              duration: 200,
+              useNativeDriver: true,
+            }),
+            Animated.timing(animatedValue, {
+              toValue: MAX_DOWNWARD_TRANSLATE_Y,
+              duration: 200,
+              useNativeDriver: true,
+            }),
+          ]).start(() => onClose());
         } else {
           Animated.spring(animatedValue, {
             toValue: 0,
@@ -53,10 +67,17 @@ const BottomSheet = ({ isVisible, onClose, title, children }) => {
 
   useEffect(() => {
     if (isVisible) {
-      Animated.spring(animatedValue, {
-        toValue: 0,
-        useNativeDriver: true,
-      }).start();
+      Animated.parallel([
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.spring(animatedValue, {
+          toValue: 0,
+          useNativeDriver: true,
+        }),
+      ]).start();
       lastGestureState.current.dy = 0;
     }
   }, [isVisible]);
@@ -67,21 +88,45 @@ const BottomSheet = ({ isVisible, onClose, title, children }) => {
     extrapolate: 'clamp',
   });
 
+  const handleClose = () => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(animatedValue, {
+        toValue: MAX_DOWNWARD_TRANSLATE_Y,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start(() => onClose());
+  };
+
   if (!isVisible) return null;
 
   return (
     <Modal
       visible={isVisible}
       transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      animationType="none"
+      onRequestClose={handleClose}
+      statusBarTranslucent
     >
-      <View style={styles.overlay}>
-        <TouchableOpacity
-          style={styles.backgroundDismiss}
-          onPress={onClose}
-          activeOpacity={1}
-        />
+      <View style={styles.modalContainer}>
+        <Animated.View 
+          style={[
+            styles.overlay,
+            {
+              opacity: fadeAnim,
+            }
+          ]}
+        >
+          <Pressable
+            style={styles.backgroundDismiss}
+            onPress={handleClose}
+          />
+        </Animated.View>
         <Animated.View
           style={[
             styles.bottomSheetContainer,
@@ -91,18 +136,22 @@ const BottomSheet = ({ isVisible, onClose, title, children }) => {
           ]}
         >
           <LinearGradient
-            colors={['#ECEDDC', '#DEF1F7']}
+            colors={[colors.backgroundGradient.start, colors.backgroundGradient.end]}
             style={styles.gradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
           >
             <View {...panResponder.panHandlers}>
-              <View style={styles.header}>
-                <View style={styles.handle} />
-              </View>
-              <View style={styles.titleContainer}>
-                {title && <H3Text style={styles.title}>{title}</H3Text>}
-              </View>
+              {title && (
+                <>
+                  <View style={styles.header}>
+                    <View style={styles.handle} />
+                  </View>
+                  <View style={styles.titleContainer}>
+                    {title && <H3Text style={styles.title}>{title}</H3Text>}
+                  </View>
+                </>
+              )}
             </View>
             {children}
           </LinearGradient>
@@ -113,13 +162,16 @@ const BottomSheet = ({ isVisible, onClose, title, children }) => {
 };
 
 const styles = StyleSheet.create({
-  overlay: {
+  modalContainer: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
     justifyContent: 'flex-end',
   },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+  },
   backgroundDismiss: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
   },
   bottomSheetContainer: {
     borderTopLeftRadius: 24,

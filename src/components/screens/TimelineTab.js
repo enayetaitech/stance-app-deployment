@@ -9,26 +9,52 @@ import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import { colors } from '../../theme/colors';
 import { twStyles } from '../../theme/utils';
 import { getAllAppointments } from '../../utils/network';
+import { AppointmentStatus } from '../../generated/graphql';
+import BottomSheet from '../ui-molecules/BottomSheet';
+import AppointmentDetailsSheet from '../ui-molecules/AppointmentDetailsSheet';
 
-const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
-
-
-const getStatusStyles = (status) => {
-  let backgroundColor = '#DEF1F7';
-  if (status === 'PAID' || status === 'VISITED') {
-    backgroundColor = '#FFFFFF';
-  } else if (status === 'CANCELLED') {
-    backgroundColor = '#F7E6DE';
-  }
-  return {
-    backgroundColor,
-    borderColor: colors.borderGradient.start
-  };
+const FILTER_TYPES = {
+  ALL: 'all',
+  CANCELLED: 'CANCELLED',
+  COMPLETE: 'COMPLETE',
+  UPCOMING: 'UPCOMING'
 };
+
+const STATUS_COLORS = {
+  [AppointmentStatus.Booked]: '#DEF1F7',
+  [AppointmentStatus.TokenPaid]: '#DEF1F7',
+  [AppointmentStatus.InvoiceGenerated]: '#DEF1F7',
+  [AppointmentStatus.Cancelled]: '#F7E6DE',
+  [AppointmentStatus.Paid]: '#FFFFFF',
+  [AppointmentStatus.Visited]: '#FFFFFF',
+};
+
+const FILTER_CONFIG = {
+  [FILTER_TYPES.UPCOMING]: {
+    title: 'Upcoming',
+    color: STATUS_COLORS[AppointmentStatus.Booked],
+    statuses: [AppointmentStatus.Booked, AppointmentStatus.TokenPaid, AppointmentStatus.InvoiceGenerated]
+  },
+  [FILTER_TYPES.CANCELLED]: {
+    title: 'Cancelled',
+    color: STATUS_COLORS[AppointmentStatus.Cancelled],
+    statuses: [AppointmentStatus.Cancelled]
+  },
+  [FILTER_TYPES.COMPLETE]: {
+    title: 'Complete',
+    color: STATUS_COLORS[AppointmentStatus.Paid],
+    statuses: [AppointmentStatus.Paid, AppointmentStatus.Visited]
+  }
+};
+
+const getStatusStyles = (status) => ({
+  backgroundColor: STATUS_COLORS[status] || '#FFFFFF',
+  borderColor: colors.borderGradient.start
+});
 
 const StatusFilter = ({ title, active, onPress, color }) => (
   <TouchableOpacity 
-    style={[styles.filterButton, active && { backgroundColor: color }]} 
+    style={[styles.filterButton, active && { backgroundColor: color, borderColor: colors.borderGradient.primary }]} 
     onPress={onPress}
   >
     <View style={[styles.filterDot, { backgroundColor: color }]} />
@@ -38,13 +64,16 @@ const StatusFilter = ({ title, active, onPress, color }) => (
   </TouchableOpacity>
 );
 
-const AppointmentCard = ({ event }) => {
+const AppointmentCard = ({ event, onPress }) => {
   const appointment = event.appointment;
   return (
-    <View style={[styles.appointmentCard, getStatusStyles(appointment.status)]}>
+    <TouchableOpacity 
+      style={[styles.appointmentCard, getStatusStyles(appointment.status)]}
+      onPress={() => onPress(event)}
+    >
       <View style={styles.appointmentHeader}>
-        <H3Text style={{ fontSize: 12 }}>{appointment?.treatment?.name || 'Visit ' + appointment?.status.toLowerCase()}</H3Text>
-        {appointment.status !== 'CANCELLED' && (
+        <H3Text style={{ fontSize: 12 }}>{appointment?.treatment?.name || `Visit ${appointment?.status.toLowerCase()}`}</H3Text>
+        {appointment.status !== AppointmentStatus.Cancelled && (
           <TouchableOpacity>
             <Ionicons name="chevron-forward" size={12} color={colors.primary} />
           </TouchableOpacity>
@@ -60,15 +89,17 @@ const AppointmentCard = ({ event }) => {
           <SmallText style={{ fontSize: 11 }}>• {appointment?.treatment?.duration || '60'} mins</SmallText>
           <SmallText style={{ fontSize: 11 }}>• {appointment?.medium === 'ONLINE' ? 'online' : 'in clinic'}</SmallText>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
 const TimelineTab = ({ navigation }) => {
-  const [activeFilter, setActiveFilter] = useState('all');
+  const [activeFilter, setActiveFilter] = useState(FILTER_TYPES.ALL);
   const [userData, setUserData] = useState(null);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [isDetailsSheetVisible, setDetailsSheetVisible] = useState(false);
 
   useEffect(() => {
     loadUserData();
@@ -112,12 +143,36 @@ const TimelineTab = ({ navigation }) => {
   };
 
   const getFilteredAppointments = () => {
-    if (activeFilter === 'all') return events;
-    return events.filter(event => event.appointment.status === activeFilter);
+    if (activeFilter === FILTER_TYPES.ALL) return events;
+    
+    const filterConfig = FILTER_CONFIG[activeFilter];
+    if (!filterConfig) return events;
+
+    if (activeFilter === FILTER_TYPES.UPCOMING) {
+      return events.filter(event => 
+        event.appointment.status !== AppointmentStatus.Cancelled && 
+        event.appointment.status !== AppointmentStatus.Paid && 
+        event.appointment.status !== AppointmentStatus.Visited
+      );
+    }
+
+    return events.filter(event => 
+      filterConfig.statuses.includes(event.appointment.status)
+    );
   };
 
   const handleFilterPress = (filter) => {
-    setActiveFilter(currentFilter => currentFilter === filter ? 'all' : filter);
+    setActiveFilter(currentFilter => currentFilter === filter ? FILTER_TYPES.ALL : filter);
+  };
+
+  const handleAppointmentPress = (event) => {
+    setSelectedAppointment(event);
+    setDetailsSheetVisible(true);
+  };
+
+  const handleCloseDetailsSheet = () => {
+    setDetailsSheetVisible(false);
+    setSelectedAppointment(null);
   };
 
   const rightActions = [
@@ -139,35 +194,25 @@ const TimelineTab = ({ navigation }) => {
           subtitle="Appointments"
           rightActions={rightActions}
           onProfilePress={() => navigation.navigate('Profile')}
-          profileImage={PROFILE_IMAGE}
         />
 
         <ScrollView 
-          style={styles.scrollView}
+          style={[twStyles.scrollView, twStyles["p-20"]]}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.filterContainer}>
-            <StatusFilter 
-              title="Upcoming" 
-              active={activeFilter === 'UPCOMING'}
-              onPress={() => handleFilterPress('UPCOMING')}
-              color="#DEF1F7"
-            />
-            <StatusFilter 
-              title="Complete" 
-              active={activeFilter === 'COMPLETE'}
-              onPress={() => handleFilterPress('COMPLETE')}
-              color="#FFFFFF"
-            />
-            <StatusFilter 
-              title="Cancelled" 
-              active={activeFilter === 'CANCELLED'}
-              onPress={() => handleFilterPress('CANCELLED')}
-              color="#F7E6DE"
-            />
+          <View style={[twStyles.row, twStyles["mb-20"], twStyles["gap-6"]]}>
+            {Object.entries(FILTER_CONFIG).map(([filter, config]) => (
+              <StatusFilter 
+                key={filter}
+                title={config.title}
+                active={activeFilter === filter}
+                onPress={() => handleFilterPress(filter)}
+                color={config.color}
+              />
+            ))}
           </View>
 
-          <View style={styles.timeline}>
+          <View>
             {getFilteredAppointments().map((event, index) => (
               <View key={event._id} style={styles.timelineItem}>
                 <View style={styles.dateColumn}>
@@ -179,29 +224,30 @@ const TimelineTab = ({ navigation }) => {
                   )}
                 </View>
                 <View style={styles.appointmentColumn}>
-                  <AppointmentCard 
-                    event={event} 
-                  />
+                  <AppointmentCard event={event} onPress={handleAppointmentPress} />
                 </View>
               </View>
             ))}
           </View>
         </ScrollView>
       </View>
+
+      <BottomSheet
+        isVisible={isDetailsSheetVisible}
+        onClose={handleCloseDetailsSheet}
+      >
+        {selectedAppointment && (
+          <AppointmentDetailsSheet 
+            event={selectedAppointment}
+            onClose={handleCloseDetailsSheet}
+          />
+        )}
+      </BottomSheet>
     </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  filterContainer: {
-    flexDirection: 'row',
-    marginBottom: 24,
-    gap: 12,
-    paddingHorizontal: 20,
-  },
-  timeline: {
-    flex: 1,
-  },
   timelineItem: {
     flexDirection: 'row',
     marginBottom: 16,
@@ -242,23 +288,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 4,
   },
-  appointmentDetails: {
-    gap: 4,
-  },
-  doctorName: {
-    color: colors.primary,
-    fontSize: 14,
-    marginBottom: 0,
-  },
-  appointmentInfo: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  infoText: {
-    color: '#6B6B6B',
-    fontSize: 14,
-    marginBottom: 0,
-  },
   filterButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -266,6 +295,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 20,
     backgroundColor: '#F5F5F5',
+    borderWidth: 1,
+    borderColor: colors.borderGradient.start,
   },
   filterDot: {
     width: 16,
@@ -281,7 +312,7 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   filterTextActive: {
-    color: colors.white,
+    color: colors.primary,
   },
 });
 

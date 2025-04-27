@@ -14,8 +14,7 @@ import { getGoalSets } from '../../utils/network';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
-
-const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
+import { PROFILE_IMAGE } from '../../utils/constants';
 
 /**
  * StatusFilter - Filter button component
@@ -171,7 +170,6 @@ const HomeTab = ({ navigation }) => {
             }
           ]}
           onProfilePress={handleProfilePress}
-          profileImage={userData?.user?.profileData?.profilePicture || PROFILE_IMAGE}
           useH1={true}
         />
 
