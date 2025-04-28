@@ -4,8 +4,9 @@ import { H3Text, SmallText, BodyText } from '../ui-atoms/Typography';
 import { Card, ContentContainer } from '../ui-atoms/Card';
 import DashedDivider from '../ui-atoms/Divider';
 import { twStyles } from '../../theme/utils';
+import { colors } from '../../theme/colors';
 
-const MultipleInfoCard = ({ title, items, touchable = false }) => {
+const MultipleInfoCard = ({ title, items, inverted = false, touchable = false }) => {
   const ItemContainer = touchable ? TouchableOpacity : View;
 
   return (
@@ -18,19 +19,19 @@ const MultipleInfoCard = ({ title, items, touchable = false }) => {
               onPress={item.onPress}
               disabled={!item.onPress}
             >
-              <ContentContainer>
+              <ContentContainer style={{ padding: 16 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   {item.leftElement && (
-                    <View style={{ marginRight: 16 }}>
+                    <View style={{ marginRight: 8 }}>
                       {item.leftElement}
                     </View>
                   )}
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, flexDirection: inverted ? 'column-reverse' : 'column' }}>
                     {item.title && (
-                      <SmallText>{item.title}</SmallText>
+                      <H3Text style={{ fontSize: 14 }}>{item.title}</H3Text>
                     )}
                     {item.description && (
-                      <BodyText style={{ marginTop: 2 }}>{item.description}</BodyText>
+                      <SmallText style={{ marginTop: 2 }}>{item.description}</SmallText>
                     )}
                   </View>
                   {touchable && !item.leftElement && (
@@ -39,7 +40,7 @@ const MultipleInfoCard = ({ title, items, touchable = false }) => {
                       height: 8, 
                       borderTopWidth: 2, 
                       borderRightWidth: 2, 
-                      borderColor: '#1E2A47',
+                      borderColor: colors.primary,
                       transform: [{ rotate: '45deg' }],
                       marginLeft: 8 
                     }} />

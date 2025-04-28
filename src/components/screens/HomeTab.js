@@ -8,14 +8,13 @@ import { H1Text, H2Text, H3Text, BodyText, SmallText } from '../ui-atoms/Typogra
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { Card } from '../ui-atoms/Card';
 import { ErrorCard } from '../ui-molecules/ErrorCard';
-import HomeTabHeader from '../ui-molecules/HomeTabHeader';
+import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import { Ionicons } from '@expo/vector-icons';
 import { getGoalSets } from '../../utils/network';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
-
-const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
+import { PROFILE_IMAGE } from '../../utils/constants';
 
 /**
  * StatusFilter - Filter button component
@@ -78,7 +77,6 @@ const HomeTab = ({ navigation }) => {
       setIsLoading(true);
       setError(null);
       const response = await getGoalSets(patientId);
-      console.log('Goal Sets Response:', JSON.stringify(response, null, 2));
       setGoalSets(response.goalSets || []);
     } catch (error) {
       console.log('Error fetching goal sets:', error);
@@ -91,10 +89,11 @@ const HomeTab = ({ navigation }) => {
 
   const handleBookAppointment = () => {
     navigation.navigate('BookAppointment');
+    // navigation.navigate('BookingConfirmation', { appointmentId: '680ed5811a5535be1b725488' });
   };
 
-  const handleGoalPress = (goalTitle) => {
-    console.log('Goal pressed:', goalTitle);
+  const handleGoalPress = (goal) => {
+    navigation.navigate('GoalDetails', { goal: goal });
   };
 
   const handleFilterPress = (filter) => {
@@ -123,18 +122,17 @@ const HomeTab = ({ navigation }) => {
       dateRange: goals.length > 0 ? 
         `${new Date(goals[0].targetDate).toLocaleDateString()} - ${new Date(goals[goals.length - 1].targetDate).toLocaleDateString()}` : 
         'No date range',
-      subGoals: goals.map(goal => ({
+      subGoals: goals.map((goal, index) => ({
         title: goal.name,
-        color: '#F5B041' // You might want to map this based on goal type or status
+        color: colors.chartColors[index % colors.chartColors.length]
       })),
-      progressRings: goals.map(goal => {
+      progressRings: goals.map((goal, index) => {
         const achievements = goal.achievements || [];
-        const progress = achievements.length > 0 ? 
-          (achievements[achievements.length - 1].achievement / goal.maxTarget) * 100 : 
-          0;
+        const progress = achievements.length > 0 ? achievements[achievements.length - 1].achievement : 0;
+        console.log('GoalCard progress:', progress, 'for goal', goal.name);
         return {
           progress: Math.min(progress, 100),
-          color: '#F5B041' // You might want to map this based on goal type or status
+          color: colors.chartColors[index % colors.chartColors.length]
         };
       })
     };
@@ -161,16 +159,24 @@ const HomeTab = ({ navigation }) => {
 
   return (
     <GradientLayout>
-      <ScrollView 
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={twStyles.scrollContent}
-      >
-        <View style={twStyles.container}>
-          <HomeTabHeader 
-            userData={userData}
-            onProfilePress={handleProfilePress}
-          />
+      <View style={twStyles.container}>
+        <TabScreenHeader
+          title={`Good Afternoon,`}
+          subtitle={`${userData?.user?.profileData?.firstName || 'User'}!`}
+          rightActions={[
+            {
+              icon: 'calendar-clear-outline',
+              onPress: () => {}
+            }
+          ]}
+          onProfilePress={handleProfilePress}
+          useH1={true}
+        />
 
+        <ScrollView 
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={twStyles.scrollContent}
+        >
           <PrimaryButton 
             title="+ Book an appointment"
             onPress={handleBookAppointment}
@@ -208,7 +214,7 @@ const HomeTab = ({ navigation }) => {
                     <React.Fragment key={goalSet._id}>
                       <GoalCard 
                         {...transformGoalSet(goalSet)}
-                        onGoalPress={handleGoalPress}
+                        onGoalPress={() => handleGoalPress(goalSet)}
                       />
                       {index < activeGoalSets.length - 1 && <View style={{ height: 16 }} />}
                     </React.Fragment>
@@ -261,8 +267,8 @@ const HomeTab = ({ navigation }) => {
             title="Knee Extension: Seated (90)"
             style={twStyles["mt-20"]}
           />
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </View>
     </GradientLayout>
   );
 };

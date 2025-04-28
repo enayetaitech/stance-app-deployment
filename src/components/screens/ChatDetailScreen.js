@@ -1,36 +1,42 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Image } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { BodyText } from '../ui-atoms/Typography';
+import { BodyText, SmallText } from '../ui-atoms/Typography';
+import { TextButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import { PROFILE_IMAGE, SAMPLE_SINGLE_CONVERSATION, STAFF_IMAGE } from '../../utils/constants';
+import { twStyles } from '../../theme/utils';
+import { colors } from '../../theme/colors';
 
-// Sample profile images
-const USER_AVATAR = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
-const SUPPORT_AVATAR = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
-
-const MessageBubble = ({ message, isUser }) => (
-  <View style={styles.messageRow}>
+const MessageBubble = ({ message, isUser, timestamp }) => (
+  <View style={[twStyles.row, { gap: 12, marginBottom: 16 }]}>
     {!isUser && (
       <Image 
-        source={{ uri: SUPPORT_AVATAR }}
-        style={styles.avatar}
+        source={{ uri: PROFILE_IMAGE }}
+        style={{ width: 32, height: 32, borderRadius: 16 }}
       />
     )}
     <View style={[
-      styles.messageBubble,
-      isUser ? styles.userMessage : styles.supportMessage
+      twStyles["py-8"],
+      twStyles["px-12"],
+      {
+        flex: 1,
+        borderRadius: 12,
+        maxWidth: '80%',
+        backgroundColor: isUser ? colors.accent : colors.white,
+        marginLeft: isUser ? 'auto' : 12,
+        marginRight: isUser ? 12 : 'auto',
+      }
     ]}>
-      <BodyText style={[
-        styles.messageText,
-        isUser ? styles.userMessageText : styles.supportMessageText
-      ]}>{message}</BodyText>
+      <BodyText style={{ color: colors.primary }}>{message}</BodyText>
+      <SmallText style={[twStyles["mt-4"], twStyles["text-right"], { fontSize: 10 }]}>{timestamp}</SmallText>
     </View>
     {isUser && (
       <Image 
-        source={{ uri: USER_AVATAR }}
-        style={styles.avatar}
+        source={{ uri: STAFF_IMAGE }}
+        style={{ width: 32, height: 32, borderRadius: 16 }}
       />
     )}
   </View>
@@ -39,35 +45,7 @@ const MessageBubble = ({ message, isUser }) => (
 const ChatDetailScreen = ({ navigation, route }) => {
   const [message, setMessage] = useState('');
   const { title } = route.params;
-  
-  // Sample chat messages
-  const messages = [
-    {
-      id: 1,
-      text: "Hi there, I have been experiencing a neck pain of sorts for the last couple of days.",
-      isUser: true
-    },
-    {
-      id: 2,
-      text: "I am really sorry to hear about that. Have you tried any home remedies?",
-      isUser: false
-    },
-    {
-      id: 3,
-      text: "No, nothing. Can you schedule an appointment for tomorrow?",
-      isUser: true
-    },
-    {
-      id: 4,
-      text: "Surely. What session would you want to schedule?",
-      isUser: false
-    },
-    {
-      id: 5,
-      text: "Physiotherapy, preferably with Dr. Arjun",
-      isUser: true
-    }
-  ];
+  const messages = SAMPLE_SINGLE_CONVERSATION;
 
   const handleSendMessage = () => {
     if (message.trim()) {
@@ -82,43 +60,59 @@ const ChatDetailScreen = ({ navigation, route }) => {
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScreenHeader title={title} />
+        <ScreenHeader 
+          title={title}
+        />
 
         <ScrollView 
           style={styles.messagesContainer}
           showsVerticalScrollIndicator={false}
         >
-          <ContentContainer style={styles.messagesContent}>
-            {messages.map((msg, index) => (
-              <React.Fragment key={msg.id}>
+          <ContentContainer style={[twStyles.container, twStyles["p-16"]]}>
+            <View style={[twStyles["mb-12"], twStyles["mt-12"]]}>
+              {messages.map((msg) => (
                 <MessageBubble
+                  key={msg.id}
                   message={msg.text}
                   isUser={msg.isUser}
+                  timestamp={msg.timestamp}
                 />
-              </React.Fragment>
-            ))}
+              ))}
+            </View>
           </ContentContainer>
         </ScrollView>
 
-        <View style={styles.inputContainer}>
-          <View style={styles.inputWrapper}>
+        <View style={[styles.inputContainer, twStyles["p-16"]]}>
+          <View style={[twStyles.row, {
+            backgroundColor: colors.white,
+            borderRadius: 24,
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+          }]}>
             <TextInput
-              style={styles.input}
+              style={[twStyles.container, {
+                fontSize: 16,
+                maxHeight: 100,
+                paddingTop: 8,
+                paddingBottom: 8,
+              }]}
               placeholder="Send a message"
               value={message}
               onChangeText={setMessage}
               multiline
             />
-            <TouchableOpacity 
-              style={styles.sendButton} 
+            <TextButton
+              title=""
               onPress={handleSendMessage}
+              style={{ marginLeft: 12 }}
+              textStyle={{ color: message.trim() ? colors.primary : colors.secondary }}
             >
               <Ionicons 
                 name="paper-plane-outline"
                 size={20} 
-                color={message.trim() ? "#1E2A47" : "#6B6B6B"} 
+                color={message.trim() ? colors.primary : colors.secondary} 
               />
-            </TouchableOpacity>
+            </TextButton>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -133,74 +127,10 @@ const styles = StyleSheet.create({
   messagesContainer: {
     flex: 1,
   },
-  messagesContent: {
-    padding: 20,
-    paddingBottom: 32,
-  },
-  messageRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  messageBubble: {
-    flex: 1,
-    padding: 16,
-    borderRadius: 12,
-    maxWidth: '80%',
-  },
-  userMessage: {
-    backgroundColor: '#1E2A47',
-    marginLeft: 'auto',
-    marginRight: 12,
-  },
-  supportMessage: {
-    backgroundColor: '#FFFFFF',
-    marginRight: 'auto',
-    marginLeft: 12,
-  },
-  messageText: {
-    fontSize: 16,
-    lineHeight: 24,
-    marginBottom: 0,
-  },
-  userMessageText: {
-    color: '#FFFFFF',
-  },
-  supportMessageText: {
-    color: '#1E2A47',
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-  },
-  messageDivider: {
-    marginVertical: 16,
-  },
   inputContainer: {
-    backgroundColor: '#FFFFFF',
-    padding: 16,
+    backgroundColor: colors.white,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    maxHeight: 100,
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  sendButton: {
-    marginLeft: 12,
-    padding: 8,
+    borderTopColor: colors.border,
   },
 });
 

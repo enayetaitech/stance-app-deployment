@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
-
+import { colors } from '../../theme/colors';
 /**
  * ProgressRing - Component to display a single progress ring
  */
@@ -9,20 +9,25 @@ const ProgressRing = ({
   radius = 40, 
   strokeWidth = 8, 
   progress = 75, 
-  color = '#F5B041',
+  color = colors.chartColors[0],
   backgroundColor = 'rgba(0, 0, 0, 0.03)',
   index = 0,
   totalRings = 3
 }) => {
-  const circumference = 2 * Math.PI * radius;
-  const progressOffset = circumference - (progress / 100) * circumference;
-  
+  // Clamp progress to [0, 100]
+  const safeProgress = Math.max(0, Math.min(100, progress));
   // Calculate the radius for each ring to create concentric circles
   const ringSpacing = 4; // Space between rings
   const maxRadius = radius - strokeWidth - 2;
   const ringIndex = index; // Use index directly (outer rings first in the array)
   const actualRadius = maxRadius - ringIndex * (strokeWidth + ringSpacing);
-  
+  // Use actualRadius for circumference
+  const circumference = 2 * Math.PI * actualRadius;
+  const progressOffset = circumference - (safeProgress / 100) * circumference;
+
+  // Debugging output
+  console.log(`ProgressRing: progress=${progress}, safeProgress=${safeProgress}, actualRadius=${actualRadius}, circumference=${circumference}, progressOffset=${progressOffset}`);
+
   return (
     <G rotation="-90" origin={`${radius},${radius}`}>
       {/* Background Circle */}
@@ -44,7 +49,7 @@ const ProgressRing = ({
         fill="transparent"
         strokeDasharray={circumference}
         strokeDashoffset={progressOffset}
-        strokeLinecap="round"
+        strokeLinecap="butt"
       />
     </G>
   );
@@ -56,11 +61,7 @@ const ProgressRing = ({
 const HealthRings = ({ 
   size = 120, 
   strokeWidth = 8,
-  rings = [
-    { progress: 75, color: '#F5B041' }, // Orange (outer)
-    { progress: 60, color: '#52BE80' }, // Green (middle)
-    { progress: 85, color: '#E67E22' }  // Dark Orange (inner)
-  ]
+  rings = []
 }) => {
   // Add padding to prevent clipping
   const svgSize = size + strokeWidth * 4;

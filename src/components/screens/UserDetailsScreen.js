@@ -8,10 +8,7 @@ import { TextInputField, DateInput } from '../ui-atoms/Inputs';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { SelectionOption } from '../ui-atoms/SelectionOption';
 import GradientLayout from '../layouts/GradientLayout';
-
-// High-quality Unsplash images for gender selection
-const MALE_IMAGE = { uri: 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=200&q=80' };
-const FEMALE_IMAGE = { uri: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=200&q=80' };
+import { MALE_IMAGE, FEMALE_IMAGE } from '../../utils/constants';
 
 const UserDetailsScreen = ({ onSubmit, navigation }) => {
   const [fullName, setFullName] = useState('');

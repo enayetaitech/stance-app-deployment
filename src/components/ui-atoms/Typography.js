@@ -92,6 +92,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     lineHeight: 28,
     color: colors.primary,
+    letterSpacing: -0.5,
   },
   h2: {
     fontFamily: fonts.unbounded.semi,
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
   body: {
     fontFamily: fonts.dmSans.medium,
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 18,
     color: colors.primary,
   },
   small: {

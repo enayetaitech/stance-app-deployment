@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Image } from 'react-native';
 import { H1Text } from '../ui-atoms/Typography';
 import { Ionicons } from '@expo/vector-icons';
 import { twStyles } from '../../theme/utils';
+import { colors } from '../../theme/colors';
 
 const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
@@ -25,7 +26,7 @@ const HomeTabHeader = ({ userData, onProfilePress }) => {
             borderColor: '#E0E0E0',
           }
         ]}>
-          <Ionicons name="calendar-clear-outline" size={20} color="#1E2A47" />
+          <Ionicons name="calendar-clear-outline" size={20} color={colors.primary} />
         </TouchableOpacity>
         <TouchableOpacity 
           style={[

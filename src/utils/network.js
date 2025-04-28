@@ -2,26 +2,58 @@ import { ApolloClient, InMemoryCache, gql } from '@apollo/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 import { navigate } from './navigation';
+import {
+  REFRESH_TOKEN_MUTATION,
+  SEND_OTP_MUTATION,
+  VERIFY_OTP_MUTATION,
+  GOAL_SETS_QUERY,
+  ALL_REPORTS_QUERY,
+  CENTERS_QUERY,
+  CREATE_APPOINTMENT_MUTATION,
+  GET_ALL_APPOINTMENTS,
+  GET_APPOINTMENT_BY_ID,
+  GET_USER_PROFILE
+} from './queries';
 
 const BASE_URL = 'https://devapi.stance.health/graphql';
 
 // Create Apollo Client instance
 const client = new ApolloClient({
   uri: BASE_URL,
-  cache: new InMemoryCache(),
-  defaultOptions: {
-    watchQuery: {
-      fetchPolicy: 'network-only',
-    },
-  },
+  cache: new InMemoryCache({
+    resultCaching: false,
+    typePolicies: {
+      User: {
+        fields: {
+          profileData: {
+            merge(existing, incoming) {
+              // If there's no existing data, return the incoming data
+              if (!existing) return incoming;
+              
+              // If the incoming data is null/undefined, keep the existing data
+              if (!incoming) return existing;
+              
+              // For Patient type, merge the fields
+              if (incoming.__typename === 'Patient') {
+                return {
+                  ...existing,
+                  ...incoming,
+                  // Preserve any fields that might be in existing but not in incoming
+                  centers: incoming.centers || existing.centers,
+                  consultant: incoming.consultant || existing.consultant,
+                  organization: incoming.organization || existing.organization
+                };
+              }
+              
+              // For other types, just return the incoming data
+              return incoming;
+            }
+          }
+        }
+      }
+    }
+  }),
 });
-
-// Refresh Token Mutation
-const REFRESH_TOKEN_MUTATION = `
-  mutation RefreshToken($refreshToken: String!) {
-    refreshToken(token: $refreshToken)
-  }
-`;
 
 // Function to handle logout
 const handleLogout = async () => {
@@ -40,7 +72,7 @@ const refreshToken = async () => {
   try {
     const refreshToken = await AsyncStorage.getItem('refreshToken');
     console.log('Current refresh token:', refreshToken);
-    
+
     if (!refreshToken) {
       console.log('No refresh token available');
       return false;
@@ -92,8 +124,8 @@ const getHeaders = async () => {
 
 // Function to check if error is an auth error
 const isAuthError = (error) => {
-  return error.graphQLErrors?.some(err => 
-    err.code === 'GRAPHQL_ERROR' && 
+  return error.graphQLErrors?.some(err =>
+    err.code === 'GRAPHQL_ERROR' &&
     err.message === 'Not Authorized'
   );
 };
@@ -103,9 +135,9 @@ export const executeMutation = async (mutation, variables = {}) => {
   try {
     // Skip headers for OTP mutations
     const isOTPMutation = mutation.includes('sendOTP') || mutation.includes('verifyOTP');
-    
+
     const headers = isOTPMutation ? {} : await getHeaders();
-    
+
     const { data } = await client.mutate({
       mutation: gql`${mutation}`,
       variables,
@@ -116,7 +148,7 @@ export const executeMutation = async (mutation, variables = {}) => {
     return data;
   } catch (error) {
     console.log('Mutation error details:', JSON.stringify(error, null, 2));
-    
+
     if (isAuthError(error)) {
       console.log('Auth error detected, attempting token refresh...');
       const refreshSuccess = await refreshToken();
@@ -139,7 +171,7 @@ export const executeMutation = async (mutation, variables = {}) => {
 export const executeQuery = async (query, variables = {}) => {
   try {
     const headers = await getHeaders();
-    
+
     const { data } = await client.query({
       query: gql`${query}`,
       variables,
@@ -150,7 +182,7 @@ export const executeQuery = async (query, variables = {}) => {
     return data;
   } catch (error) {
     console.log('Query error details:', JSON.stringify(error, null, 2));
-    
+
     if (isAuthError(error)) {
       console.log('Auth error detected, attempting token refresh...');
       const refreshSuccess = await refreshToken();
@@ -170,56 +202,6 @@ export const executeQuery = async (query, variables = {}) => {
 };
 
 // Login specific mutations
-export const SEND_OTP_MUTATION = `
-  mutation SendOTP($phone: String!) {
-    sendOTP(phone: $phone)
-  }
-`;
-
-export const VERIFY_OTP_MUTATION = `
-  mutation VerifyOTP($input: VerifyOTPInput!) {
-    verifyOTP(input: $input) {
-      user {
-        _id
-        seqNo
-        phone
-        email
-        isActive
-        userType
-        profileData {
-          ... on Patient {
-            firstName
-            lastName
-            bio
-            gender
-            dob
-            category
-            profilePicture
-            centers {
-                _id
-                seqNo
-                name
-                phone
-                location
-            }
-            organization {
-                _id
-                logo
-                gstNumber
-                panNumber
-                brandName
-                companyName
-                socialLinks
-            }
-          }
-        }
-      }
-      token
-      refreshToken
-    }
-  }
-`;
-
 export const sendOTP = async (phone) => {
   return executeMutation(SEND_OTP_MUTATION, { phone });
 };
@@ -234,158 +216,45 @@ export const verifyOTP = async (phone, otp, token) => {
   });
 };
 
-// Goal Sets query
-export const GOAL_SETS_QUERY = `
-  query GoalSets($patientId: ObjectID!) {
-    goalSets(patientId: $patientId) {
-        _id
-        name
-        isActive
-        goals {
-            _id
-            name
-            category
-            unit
-            exercise {
-                _id
-                name
-                media {
-                    image
-                    video
-                    previewGif
-                    startPositionImage
-                    media_hash
-                }
-                groupId
-                exerciseId
-                description
-                joints
-                muscleGroups
-                exerciseTypes
-                exerciseResistanceLevel
-                numberOfReps
-                numberOfSets
-                exerciseConfig
-                majorAxis
-                sensorMovement
-                sensorsRequired
-                sensorsBodyType
-                exerciseStabilityFactor
-                exerciseDiffLevel
-                startPosition
-                exerciseTimePerRep
-            }
-            maxTarget
-            targetDate
-            achievements {
-                achievement
-                notes
-            }
-            status
-        }
-        patient {
-            _id
-            seqNo
-            phone
-            email
-            isActive
-            userType
-            profileData {
-                ... on Patient {
-                    firstName
-                    lastName
-                    bio
-                    gender
-                    dob
-                    category
-                    profilePicture
-                    centers {
-                        _id
-                        seqNo
-                        name
-                        phone
-                        location
-                    }
-                    consultant {
-                        _id
-                        seqNo
-                        phone
-                        email
-                        isActive
-                        userType
-                    }
-                    organization {
-                        _id
-                        logo
-                        gstNumber
-                        panNumber
-                        brandName
-                        companyName
-                        socialLinks
-                    }
-                }
-            }
-        }
-        status
-        targetDate
-        createdAt
-        updatedAt
-        achievements {
-            notes
-            updatedDate
-        }
-    }
-}
-`;
-
 export const getGoalSets = async (patientId) => {
   return executeQuery(GOAL_SETS_QUERY, { patientId });
 };
 
-// Centers query
-export const CENTERS_QUERY = `
-  query Centers {
-    centers {
-      name
-      phone
-      location
-      _id
-      seqNo
-      address {
-        street
-        city
-        state
-        country
-        zip
-      }
-      organization {
-        _id
-        logo
-        gstNumber
-        panNumber
-        brandName
-        companyName
-        socialLinks
-      }
-    }
-  }
-`;
+export const getAllReports = async (patientId) => {
+  return executeQuery(ALL_REPORTS_QUERY, { patientId, query: '' });
+};
+
+export const getAllAppointments = async (patientId, search = '') => {
+  const currentDate = new Date();
+  const randomDays = Math.floor(Math.random() * 30);
+  const startDate = new Date(currentDate.getFullYear() - 20, currentDate.getMonth(), currentDate.getDate() + randomDays);
+  const endDate = new Date(currentDate.getFullYear() + 20, currentDate.getMonth(), currentDate.getDate() + randomDays);
+  
+  const final_payload = {
+    filter: { 
+      startDate: startDate.getTime(),
+      endDate: endDate.getTime(),
+      eventType: 'APPOINTMENT', 
+      attendees: [patientId]
+    }, 
+    search: search
+  };
+  return executeQuery(GET_ALL_APPOINTMENTS, final_payload);
+};
+
+export const getAppointmentById = async (appointmentId) => {
+  return executeQuery(GET_APPOINTMENT_BY_ID, { id: appointmentId });
+};
 
 export const getCenters = async () => {
   return executeQuery(CENTERS_QUERY);
 };
 
-// Create Appointment Mutation
-export const CREATE_APPOINTMENT_MUTATION = `
-  mutation CreateAppointment($input: CreateAppointmentInput!) {
-    createAppointment(input: $input) {
-      _id
-      seqNo
-      __typename
-    }
-  }
-`;
-
 export const createAppointment = async (input) => {
   return executeMutation(CREATE_APPOINTMENT_MUTATION, { input });
 }; 
+
+export const getUserProfile = async (userId) => {
+  console.log('Getting user profile for userId:', userId);
+  return executeQuery(GET_USER_PROFILE, { userId: userId });
+};

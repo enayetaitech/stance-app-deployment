@@ -6,13 +6,12 @@ import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-// Sample profile image from Unsplash
-const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
+import TabScreenHeader from '../ui-molecules/TabScreenHeader';
+import { colors } from '../../theme/colors';
 
 const IconContainer = ({ name }) => (
   <View style={styles.optionIcon}>
-    <Ionicons name={name} size={24} color="#1E2A47" />
+    <Ionicons name={name} size={24} color={colors.primary} />
   </View>
 );
 
@@ -72,28 +71,17 @@ const SupportTab = ({ navigation }) => {
 
   return (
     <GradientLayout>
-      <ScrollView 
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-      >
-        <ContentContainer style={styles.container}>
-          <View style={styles.header}>
-            <View>
-              <H2Text style={styles.greeting}>How can we help you,{'\n'}{userData?.user?.profileData?.firstName || 'there'}!</H2Text>
-            </View>
-            <View style={styles.headerIcons}>
-              <TouchableOpacity 
-                style={styles.profileButton}
-                onPress={() => navigation.navigate('Profile')}
-              >
-                <Image 
-                  source={{ uri: PROFILE_IMAGE }} 
-                  style={styles.profileImage}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
+      <View style={styles.container}>
+        <TabScreenHeader
+          title="How can we help you,"
+          subtitle={`${userData?.user?.profileData?.firstName || 'there'}?`}
+          onProfilePress={() => navigation.navigate('Profile')}
+        />
 
+        <ScrollView 
+          style={styles.scrollView}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.section}>
             <H3Text style={styles.sectionTitle}>Support options</H3Text>
             <MultipleInfoCard 
@@ -101,8 +89,8 @@ const SupportTab = ({ navigation }) => {
               touchable={true}
             />
           </View>
-        </ContentContainer>
-      </ScrollView>
+        </ScrollView>
+      </View>
     </GradientLayout>
   );
 };
@@ -113,51 +101,21 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    padding: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  greeting: {
-    fontSize: 20,
-    fontWeight: 'regular',
-    color: '#1E2A47',
-    marginBottom: 0,
-  },
-  headerIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  profileButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#E0E0E0',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  profileImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
   },
   section: {
+    marginTop: 24,
     marginBottom: 24,
+    paddingHorizontal: 20,
   },
   sectionTitle: {
     fontSize: 20,
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 16,
   },
   optionIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F5F7F0',
     alignItems: 'center',
     justifyContent: 'center',
   }

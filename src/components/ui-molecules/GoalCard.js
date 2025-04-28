@@ -26,6 +26,13 @@ export const GoalCard = ({
   progressRings,
   onGoalPress
 }) => {
+  // Clamp progress values for each ring
+  const safeProgressRings = (progressRings || []).map(ring => ({
+    ...ring,
+    progress: Math.max(0, Math.min(100, ring.progress)),
+  }));
+  console.log('safeProgressRings', safeProgressRings);
+  
   return (
     <TouchableOpacity onPress={() => onGoalPress && onGoalPress(mainGoal)}>
       <Card>
@@ -50,7 +57,7 @@ export const GoalCard = ({
             <HealthRings 
               size={65} 
               strokeWidth={8}
-              rings={progressRings}
+              rings={safeProgressRings}
             />
           </View>
         </View>
