@@ -188,7 +188,7 @@ export const twStyles = StyleSheet.create({
   "scrollContent": {
     flexGrow: 1,
     marginTop: 4,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
 
   "rounded-full": {

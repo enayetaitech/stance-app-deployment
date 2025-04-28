@@ -92,8 +92,8 @@ const HomeTab = ({ navigation }) => {
     // navigation.navigate('BookingConfirmation', { appointmentId: '680ed5811a5535be1b725488' });
   };
 
-  const handleGoalPress = (goalTitle) => {
-    console.log('Goal pressed:', goalTitle);
+  const handleGoalPress = (goal) => {
+    navigation.navigate('GoalDetails', { goal: goal });
   };
 
   const handleFilterPress = (filter) => {
@@ -122,18 +122,17 @@ const HomeTab = ({ navigation }) => {
       dateRange: goals.length > 0 ? 
         `${new Date(goals[0].targetDate).toLocaleDateString()} - ${new Date(goals[goals.length - 1].targetDate).toLocaleDateString()}` : 
         'No date range',
-      subGoals: goals.map(goal => ({
+      subGoals: goals.map((goal, index) => ({
         title: goal.name,
-        color: '#F5B041' // You might want to map this based on goal type or status
+        color: colors.chartColors[index % colors.chartColors.length]
       })),
-      progressRings: goals.map(goal => {
+      progressRings: goals.map((goal, index) => {
         const achievements = goal.achievements || [];
-        const progress = achievements.length > 0 ? 
-          (achievements[achievements.length - 1].achievement / goal.maxTarget) * 100 : 
-          0;
+        const progress = achievements.length > 0 ? achievements[achievements.length - 1].achievement : 0;
+        console.log('GoalCard progress:', progress, 'for goal', goal.name);
         return {
           progress: Math.min(progress, 100),
-          color: '#F5B041' // You might want to map this based on goal type or status
+          color: colors.chartColors[index % colors.chartColors.length]
         };
       })
     };
@@ -215,7 +214,7 @@ const HomeTab = ({ navigation }) => {
                     <React.Fragment key={goalSet._id}>
                       <GoalCard 
                         {...transformGoalSet(goalSet)}
-                        onGoalPress={handleGoalPress}
+                        onGoalPress={() => handleGoalPress(goalSet)}
                       />
                       {index < activeGoalSets.length - 1 && <View style={{ height: 16 }} />}
                     </React.Fragment>
