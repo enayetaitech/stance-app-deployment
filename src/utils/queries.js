@@ -165,7 +165,6 @@ export const ALL_REPORTS_QUERY = `
             _id
             createdAt
             updatedAt
-            version
             isActive
             seqNo
             pdf
@@ -283,7 +282,6 @@ export const GET_ALL_APPOINTMENTS = `
         updatedAt
         isActive
         consultant {
-          version
           _id
           createdAt
           updatedAt
@@ -325,7 +323,6 @@ export const GET_ALL_APPOINTMENTS = `
         }
         treatment {
           _id
-          version
           createdAt
           updatedAt
           isActive
@@ -351,4 +348,132 @@ export const GET_ALL_APPOINTMENTS = `
     __typename
   }
 }
+`;
+
+export const GET_APPOINTMENT_BY_ID = `
+  query Appointment($id: ObjectID!) {
+    appointment(id: $id) {
+        _id
+        createdAt
+        updatedAt
+        consultant {
+            _id
+            seqNo
+            phone
+            email
+            isActive
+            userType
+        }
+        center {
+            _id
+            seqNo
+            name
+            phone
+            location
+        }
+        treatment {
+            _id
+            seqNo
+            name
+            internalName
+            price
+            duration
+            description
+        }
+        medium
+        status
+        visitType
+        notes
+        isActive
+        event {
+            _id
+            createdAt
+            updatedAt
+            isActive
+            seqNo
+            title
+            description
+            eventType
+            startTime
+            endTime
+            isWaitlisted
+            recurrenceRule
+        }
+    }
+  }
+`;
+
+export const GET_USER_PROFILE = `
+  query User($userId: ObjectID!) {
+    user(userId: $userId) {
+        _id
+        seqNo
+        phone
+        email
+        isActive
+        userType
+        profileData {
+            ... on Patient {
+                firstName
+                lastName
+                bio
+                gender
+                dob
+                patientType
+                category
+                status
+                cohort
+                centers {
+                    _id
+                    name
+                    seqNo
+                    phone
+                    location
+                    address {
+                        street
+                        city
+                        state
+                        country
+                        zip
+                    }
+                }
+                consultant {
+                    _id
+                    createdAt
+                    updatedAt
+                    isActive
+                    seqNo
+                    phone
+                    email
+                    userType
+                    profileData {
+                        ... on Consultant {
+                            firstName
+                            lastName
+                            bio
+                            dob
+                            gender
+                            designation
+                            specialization
+                            services {
+                                _id
+                                createdAt
+                                updatedAt
+                                isActive
+                                seqNo
+                                name
+                                internalName
+                                price
+                                duration
+                                description
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        createdAt
+        updatedAt
+    }
+  }
 `;

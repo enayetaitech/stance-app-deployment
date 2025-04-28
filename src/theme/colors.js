@@ -17,6 +17,7 @@ export const colors = {
   },
   primary: 'rgba(19, 38, 68, 1)',
   secondary: 'rgba(19, 38, 68, 0.6)',
+  accent: 'rgba(217, 252, 115, 0.1)',
   tertiary: 'rgba(19, 38, 68, 0.5)',
   info: 'rgba(173, 220, 236, 1)',
   danger: 'rgb(161, 35, 35)',
@@ -27,6 +28,7 @@ export const colors = {
   disabled: 'rgba(19, 38, 68, 0.05)',
   disabledText: '#9E9E9E',
   dashedDivider: 'rgba(34, 34, 34, 0.2)',
+  border: 'rgba(224, 212, 251, 1)',
   chartColors: [
     "rgba(29, 51, 48, 1)",
     "rgba(224, 213, 252, 1)",

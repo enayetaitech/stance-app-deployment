@@ -89,6 +89,7 @@ const HomeTab = ({ navigation }) => {
 
   const handleBookAppointment = () => {
     navigation.navigate('BookAppointment');
+    // navigation.navigate('BookingConfirmation', { appointmentId: '680ed5811a5535be1b725488' });
   };
 
   const handleGoalPress = (goalTitle) => {

@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   contentContainer: {
-    padding: 16,
+    padding: 20,
     width: '100%',
   },
 }); 

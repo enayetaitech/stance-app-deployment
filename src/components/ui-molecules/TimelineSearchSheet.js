@@ -59,7 +59,6 @@ const TimelineSearchSheet = ({ isVisible, onClose, searchValue, setSearchValue, 
       try {
         setIsLoading(true);
         const response = await getAllAppointments(userData.user._id, searchText);
-        console.log('response', JSON.stringify(response));
         console.log(`____________ SEARCHED FOR ${searchText} _______________`);
         if (response?.events) {
           setSearchResults(response.events);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, Image, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ContentContainer } from '../ui-atoms/Card';
 import { H1Text, H2Text, BodyText, H3Text, SmallText } from '../ui-atoms/Typography';
@@ -107,13 +107,9 @@ const TimelineTab = ({ navigation }) => {
   const loadAppointments = async () => {
     try {
       setLoading(true);
-      console.log('___________________________');
-      console.log('Loading appointments for user:', userData.user._id);
-      console.log('___________________________');
 
       // TODO: Remove this. It's a hack to get all appointments without cache.
       const response = await getAllAppointments(userData.user._id, 'a');
-      console.log('response', JSON.stringify(response));
       
       if (response?.events) {
         setEvents(response.events);
@@ -197,40 +193,48 @@ const TimelineTab = ({ navigation }) => {
           style={[twStyles.scrollView, twStyles["px-20"]]}
           showsVerticalScrollIndicator={false}
         >
-          {searchValue && searchResults.length > 0 && (
-            <View style={[styles.searchPill, twStyles["mb-16"]]}>
-              <BodyText style={styles.searchPillText}>
-                Showing results with - '{searchValue}'
-              </BodyText>
-              <TouchableOpacity onPress={handleClearSearch}>
-                <Ionicons name="close" size={16} color={colors.primary} />
-              </TouchableOpacity>
+          {loading ? (
+            <View style={[twStyles.center, twStyles["py-40"]]}>
+              <ActivityIndicator size="large" color="#132644" />
             </View>
+          ) : (
+            <>
+              {searchValue && searchResults.length > 0 && (
+                <View style={[styles.searchPill, twStyles["mb-16"]]}>
+                  <BodyText style={styles.searchPillText}>
+                    Showing results with - '{searchValue}'
+                  </BodyText>
+                  <TouchableOpacity onPress={handleClearSearch}>
+                    <Ionicons name="close" size={16} color={colors.primary} />
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              <View style={[twStyles.row, twStyles["mb-20"], twStyles["gap-6"]]}>
+                {Object.entries(FILTER_CONFIG).map(([filter, config]) => (
+                  <StatusFilter 
+                    key={filter}
+                    title={config.title}
+                    active={activeFilter === filter}
+                    onPress={() => handleFilterPress(filter)}
+                    color={config.color}
+                  />
+                ))}
+              </View>
+
+              <View>
+                {getFilteredAppointments().map((event, index) => (
+                  <TimelineItem
+                    key={event._id}
+                    event={event}
+                    onPress={handleAppointmentPress}
+                    isLastItem={index === getFilteredAppointments().length - 1}
+                    searchTerm={searchValue}
+                  />
+                ))}
+              </View>
+            </>
           )}
-
-          <View style={[twStyles.row, twStyles["mb-20"], twStyles["gap-6"]]}>
-            {Object.entries(FILTER_CONFIG).map(([filter, config]) => (
-              <StatusFilter 
-                key={filter}
-                title={config.title}
-                active={activeFilter === filter}
-                onPress={() => handleFilterPress(filter)}
-                color={config.color}
-              />
-            ))}
-          </View>
-
-          <View>
-            {getFilteredAppointments().map((event, index) => (
-              <TimelineItem
-                key={event._id}
-                event={event}
-                onPress={handleAppointmentPress}
-                isLastItem={index === getFilteredAppointments().length - 1}
-                searchTerm={searchValue}
-              />
-            ))}
-          </View>
         </ScrollView>
       </View>
 

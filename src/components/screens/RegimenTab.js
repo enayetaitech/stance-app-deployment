@@ -8,6 +8,7 @@ import { fonts } from '../../theme/fonts';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import { twStyles } from '../../theme/utils';
 import { SAMPLE_REGIMEN_DATA } from '../../utils/constants';
+import { colors } from '../../theme/colors';
 
 const StatusFilter = ({ title, active, onPress, onLayout }) => (
   <TouchableOpacity 
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
   greeting: {
     fontSize: 20,
     fontWeight: 'regular',
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 0,
   },
   headerIcons: {
@@ -258,7 +259,7 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   progressText: {
-    color: '#1E2A47',
+    color: colors.primary,
     fontWeight: '600',
     marginBottom: 0,
   },
@@ -276,14 +277,14 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#E0E0E0',
+    backgroundColor: colors.borderGradient.start,
     marginRight: 8,
   },
   exerciseDotCompleted: {
-    backgroundColor: '#1E2A47',
+    backgroundColor: colors.primary,
   },
   exerciseNamePending: {
-    color: '#6B6B6B',
+    color: colors.tertiary,
   },
   regimenHeaderText: {
     flexDirection: 'row',

@@ -1,13 +1,14 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, Image } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H2Text, BodyText } from '../ui-atoms/Typography';
+import { H2Text, BodyText, H3Text } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
 import { EXERCISE_IMAGES } from '../../utils/constants';
+import { colors } from '../../theme/colors';
 const ExerciseImage = ({ name }) => (
   <Image 
     source={{ uri: EXERCISE_IMAGES[name] }} 
@@ -17,8 +18,8 @@ const ExerciseImage = ({ name }) => (
 
 const SectionHeader = ({ icon, title }) => (
   <View style={styles.sectionHeader}>
-    <Ionicons name={icon} size={24} color="#1E2A47" />
-    <H2Text style={styles.sectionTitle}>{title}</H2Text>
+    <Ionicons name={icon} size={24} color={colors.primary} />
+    <H3Text style={styles.sectionTitle}>{title}</H3Text>
   </View>
 );
 
@@ -112,7 +113,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   description: {
-    color: '#6B6B6B',
+    color: colors.tertiary,
     marginBottom: 32,
     fontSize: 16,
     lineHeight: 24,
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     marginLeft: 12,
-    color: '#1E2A47',
+    color: colors.primary,
     fontSize: 20,
     marginBottom: 0,
   },
@@ -135,16 +136,16 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 8,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: colors.active,
   },
   footer: {
     backgroundColor: '#FFFFFF',
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E0E0E0',
+    borderTopColor: colors.borderGradient.start,
   },
   proceedButton: {
-    backgroundColor: '#1E2A47',
+    backgroundColor: colors.primary,
   },
 });
 

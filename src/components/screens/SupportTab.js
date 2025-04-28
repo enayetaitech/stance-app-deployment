@@ -7,10 +7,11 @@ import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
+import { colors } from '../../theme/colors';
 
 const IconContainer = ({ name }) => (
   <View style={styles.optionIcon}>
-    <Ionicons name={name} size={24} color="#1E2A47" />
+    <Ionicons name={name} size={24} color={colors.primary} />
   </View>
 );
 
@@ -73,7 +74,7 @@ const SupportTab = ({ navigation }) => {
       <View style={styles.container}>
         <TabScreenHeader
           title="How can we help you,"
-          subtitle={`${userData?.user?.profileData?.firstName || 'there'}!`}
+          subtitle={`${userData?.user?.profileData?.firstName || 'there'}?`}
           onProfilePress={() => navigation.navigate('Profile')}
         />
 
@@ -102,19 +103,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   section: {
+    marginTop: 24,
     marginBottom: 24,
     paddingHorizontal: 20,
   },
   sectionTitle: {
     fontSize: 20,
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 16,
   },
   optionIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F5F7F0',
     alignItems: 'center',
     justifyContent: 'center',
   }

@@ -10,7 +10,9 @@ import {
   ALL_REPORTS_QUERY,
   CENTERS_QUERY,
   CREATE_APPOINTMENT_MUTATION,
-  GET_ALL_APPOINTMENTS
+  GET_ALL_APPOINTMENTS,
+  GET_APPOINTMENT_BY_ID,
+  GET_USER_PROFILE
 } from './queries';
 
 const BASE_URL = 'https://devapi.stance.health/graphql';
@@ -20,6 +22,36 @@ const client = new ApolloClient({
   uri: BASE_URL,
   cache: new InMemoryCache({
     resultCaching: false,
+    typePolicies: {
+      User: {
+        fields: {
+          profileData: {
+            merge(existing, incoming) {
+              // If there's no existing data, return the incoming data
+              if (!existing) return incoming;
+              
+              // If the incoming data is null/undefined, keep the existing data
+              if (!incoming) return existing;
+              
+              // For Patient type, merge the fields
+              if (incoming.__typename === 'Patient') {
+                return {
+                  ...existing,
+                  ...incoming,
+                  // Preserve any fields that might be in existing but not in incoming
+                  centers: incoming.centers || existing.centers,
+                  consultant: incoming.consultant || existing.consultant,
+                  organization: incoming.organization || existing.organization
+                };
+              }
+              
+              // For other types, just return the incoming data
+              return incoming;
+            }
+          }
+        }
+      }
+    }
   }),
 });
 
@@ -210,6 +242,10 @@ export const getAllAppointments = async (patientId, search = '') => {
   return executeQuery(GET_ALL_APPOINTMENTS, final_payload);
 };
 
+export const getAppointmentById = async (appointmentId) => {
+  return executeQuery(GET_APPOINTMENT_BY_ID, { id: appointmentId });
+};
+
 export const getCenters = async () => {
   return executeQuery(CENTERS_QUERY);
 };
@@ -217,3 +253,8 @@ export const getCenters = async () => {
 export const createAppointment = async (input) => {
   return executeMutation(CREATE_APPOINTMENT_MUTATION, { input });
 }; 
+
+export const getUserProfile = async (userId) => {
+  console.log('Getting user profile for userId:', userId);
+  return executeQuery(GET_USER_PROFILE, { userId: userId });
+};

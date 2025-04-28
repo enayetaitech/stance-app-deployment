@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H2Text, BodyText } from '../ui-atoms/Typography';
+import { H2Text, BodyText, H3Text } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import { colors } from '../../theme/colors';
 
 const TicketCard = ({ title, description, onPress }) => (
   <TouchableOpacity style={styles.ticketCard} onPress={onPress}>
     <View style={styles.ticketContent}>
-      <H2Text style={styles.ticketTitle}>{title}</H2Text>
+      <H3Text style={styles.ticketTitle}>{title}</H3Text>
       <BodyText style={styles.ticketDescription}>{description}</BodyText>
     </View>
-    <Ionicons name="chevron-forward" size={24} color="#1E2A47" />
+    <Ionicons name="chevron-forward" size={24} color={colors.primary} />
   </TouchableOpacity>
 );
 
@@ -69,27 +70,6 @@ const PreviousTicketsScreen = ({ navigation }) => {
           </ContentContainer>
         </ScrollView>
 
-        <View style={styles.inputContainer}>
-          <View style={styles.inputWrapper}>
-            <TextInput
-              style={styles.input}
-              placeholder="Type here to create new ticket"
-              value={newTicket}
-              onChangeText={setNewTicket}
-              multiline
-            />
-            <TouchableOpacity 
-              style={styles.sendButton} 
-              onPress={handleCreateTicket}
-            >
-              <Ionicons 
-                name="send" 
-                size={20} 
-                color={newTicket.trim() ? "#1E2A47" : "#6B6B6B"} 
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
       </View>
     </GradientLayout>
   );
@@ -119,24 +99,24 @@ const styles = StyleSheet.create({
   },
   ticketTitle: {
     fontSize: 16,
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 4,
   },
   ticketDescription: {
     fontSize: 14,
-    color: '#6B6B6B',
+    color: colors.tertiary,
     marginBottom: 0,
   },
   inputContainer: {
     backgroundColor: '#FFFFFF',
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
+    borderTopColor: colors.borderGradient.start,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    backgroundColor: '#F5F7F0',
+    backgroundColor: colors.active,
     borderRadius: 24,
     paddingHorizontal: 16,
     paddingVertical: 8,

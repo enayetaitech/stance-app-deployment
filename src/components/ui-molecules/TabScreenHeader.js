@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { fonts } from '../../theme/fonts';
 import { twStyles } from '../../theme/utils';
 import { PROFILE_IMAGE } from '../../utils/constants';
+import { colors } from '../../theme/colors';
 
 const TabScreenHeader = ({ 
   title, 
@@ -39,7 +40,7 @@ const TabScreenHeader = ({
             style={[styles.iconButton, action.style]}
             onPress={action.onPress}
           >
-            {action.icon && <Ionicons name={action.icon} size={20} color="#1E2A47" />}
+            {action.icon && <Ionicons name={action.icon} size={20} color={colors.primary} />}
             {action.customComponent}
           </TouchableOpacity>
         ))}
@@ -62,18 +63,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 20,
+    paddingTop: 28,
     paddingHorizontal: 20,
     marginBottom: 20,
   },
   greeting: {
     fontSize: 20,
     fontFamily: fonts.unbounded.medium,
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 0,
+    lineHeight: 24,
+    letterSpacing: 0,
   },
   subtitle: {
-    color: '#6B6B6B',
+    color: colors.tertiary,
     fontSize: 16,
     marginBottom: 0,
   },
@@ -91,13 +94,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginLeft: 8,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: colors.borderGradient.start,
   },
   profileButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#E0E0E0',
+    backgroundColor: colors.borderGradient.start,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 8,

@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   body: {
     fontFamily: fonts.dmSans.medium,
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 18,
     color: colors.primary,
   },
   small: {
