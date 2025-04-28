@@ -10,6 +10,7 @@ import { useEffect, useState, useRef } from 'react';
 
 const PaymentSuccessScreen = ({ route }) => {
     const navigation = useNavigation();
+    const { appointmentId } = route.params;
     const [timer, setTimer] = useState(5);
     const intervalRef = useRef(null);
 
@@ -45,7 +46,7 @@ const PaymentSuccessScreen = ({ route }) => {
             if (intervalRef.current) {
                 clearInterval(intervalRef.current);
             }
-            navigation.navigate('BookingDetails');
+            navigation.navigate('BookingDetails', { appointmentId });
         }
     }, [timer, navigation]);
 

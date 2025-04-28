@@ -19,17 +19,21 @@ export const PrimaryButton = ({ title, icon, onPress, style, disabled, fullWidth
       ]}
       onPress={onPress}
       disabled={disabled}
+      activeOpacity={disabled ? 1 : 0.7}
       {...props}
     >
-      <View style={styles.borderContainer}>
+      <View style={[styles.borderContainer, disabled && styles.disabledBorder]}>
         <LinearGradient
-          colors={[colors.primaryButtonGradient.start, colors.primaryButtonGradient.end]}
+          colors={disabled 
+            ? [colors.disabled, colors.disabled]
+            : [colors.primaryButtonGradient.start, colors.primaryButtonGradient.end]
+          }
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.primaryButton}
         >
-          {icon && <Ionicons name={icon} size={24} color={colors.primary} />}
-          {title && <BodyText style={styles.primaryButtonText}>{title}</BodyText>}
+          {icon && <Ionicons name={icon} size={24} color={disabled ? colors.disabledText : colors.primary} />}
+          {title && <BodyText style={[styles.primaryButtonText, disabled && styles.disabledText]}>{title}</BodyText>}
         </LinearGradient>
       </View>
     </TouchableOpacity>
@@ -45,9 +49,10 @@ export const SecondaryButton = ({ title, onPress, style, disabled, ...props }) =
       style={[styles.secondaryButton, disabled && styles.disabledButton, style]}
       onPress={onPress}
       disabled={disabled}
+      activeOpacity={disabled ? 1 : 0.7}
       {...props}
     >
-      <BodyText style={styles.secondaryButtonText}>{title}</BodyText>
+      <BodyText style={[styles.secondaryButtonText, disabled && styles.disabledText]}>{title}</BodyText>
     </TouchableOpacity>
   );
 };
@@ -61,6 +66,7 @@ export const TextButton = ({ title, onPress, style, textStyle, disabled, ...prop
       style={[styles.textButton, style]}
       onPress={onPress}
       disabled={disabled}
+      activeOpacity={disabled ? 1 : 0.7}
       {...props}
     >
       <BodyText style={[styles.textButtonText, disabled && styles.disabledText, textStyle]}>
@@ -73,14 +79,16 @@ export const TextButton = ({ title, onPress, style, textStyle, disabled, ...prop
 /**
  * BackButton - Button for navigation back
  */
-export const BackButton = ({ onPress, style, ...props }) => {
+export const BackButton = ({ onPress, style, disabled, ...props }) => {
   return (
     <TouchableOpacity
       style={[styles.backButton, style]}
       onPress={onPress}
+      disabled={disabled}
+      activeOpacity={disabled ? 1 : 0.7}
       {...props}
     >
-      <View style={styles.backArrow} />
+      <View style={[styles.backArrow, disabled && styles.disabledBorder]} />
     </TouchableOpacity>
   );
 };
@@ -106,7 +114,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 9,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "transparent",
   },
   primaryButtonText: {
     color: colors.primary,
@@ -120,21 +130,24 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     backgroundColor: 'transparent',
-    paddingVertical: 16,
-    paddingHorizontal: 24,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#132644',
+    borderColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
   },
   secondaryButtonText: {
-    color: '#132644',
+    color: colors.primary,
     fontSize: 16,
-    marginBottom: 0,
-    fontFamily: fonts.dmSans.medium,
-    fontWeight: '500',
+    fontFamily: fonts.dmSans.semi,
+    lineHeight: 16,
+    textAlign: 'center',
+    margin: 8,
+    marginLeft: 16,
+    marginRight: 16,
   },
   textButton: {
     paddingVertical: 8,
@@ -150,7 +163,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   disabledButton: {
-    backgroundColor: colors.disabled,
+    opacity: 0.7,
+  },
+  disabledBorder: {
     borderColor: colors.disabled,
   },
   disabledText: {

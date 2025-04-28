@@ -5,70 +5,10 @@ import { H1Text, H2Text, BodyText, H3Text, SmallText } from '../ui-atoms/Typogra
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts } from '../../theme/fonts';
-// Sample profile image from Unsplash
-const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
-
-// Sample data
-const REGIMEN_DATA = {
-  inProgress: [
-    {
-      id: 1,
-      title: 'Regimen 1',
-      duration: '28m',
-      progress: '3 of 5',
-      exercises: [
-        { name: 'High Knees', completed: false },
-        { name: 'Glute bridges', completed: false },
-        { name: 'Step Ups', completed: true },
-        { name: 'Donkey Kicks', completed: true },
-        { name: 'Clamshells', completed: true }
-      ]
-    }
-  ],
-  completed: [
-    {
-      id: 2,
-      title: 'Regimen 2',
-      duration: '65m',
-      progress: '6 of 6',
-      exercises: [
-        { name: 'High Knees', completed: true },
-        { name: 'Glute bridges', completed: true },
-        { name: 'Step Ups', completed: true },
-        { name: 'Donkey Kicks', completed: true },
-        { name: 'Clamshells', completed: true }
-      ]
-    }
-  ],
-  notStarted: [
-    {
-      id: 3,
-      title: 'Regimen 3',
-      duration: '45m',
-      progress: '0 of 4',
-      exercises: [
-        { name: 'High Knees', completed: false },
-        { name: 'Glute bridges', completed: false },
-        { name: 'Step Ups', completed: false },
-        { name: 'Donkey Kicks', completed: false },
-        { name: 'Clamshells', completed: false }
-      ]
-    },
-    {
-      id: 4,
-      title: 'Regimen 4',
-      duration: '28m',
-      progress: '0 of 5',
-      exercises: [
-        { name: 'High Knees', completed: false },
-        { name: 'Glute bridges', completed: false },
-        { name: 'Step Ups', completed: false },
-        { name: 'Donkey Kicks', completed: false },
-        { name: 'Clamshells', completed: false }
-      ]
-    }
-  ]
-};
+import TabScreenHeader from '../ui-molecules/TabScreenHeader';
+import { twStyles } from '../../theme/utils';
+import { SAMPLE_REGIMEN_DATA } from '../../utils/constants';
+import { colors } from '../../theme/colors';
 
 const StatusFilter = ({ title, active, onPress, onLayout }) => (
   <TouchableOpacity 
@@ -164,108 +104,84 @@ const RegimenTab = ({ navigation }) => {
   const getFilteredRegimens = () => {
     switch (activeFilter) {
       case 'notStarted':
-        return { notStarted: REGIMEN_DATA.notStarted };
+        return { notStarted: SAMPLE_REGIMEN_DATA.notStarted };
       case 'completed':
-        return { completed: REGIMEN_DATA.completed };
+        return { completed: SAMPLE_REGIMEN_DATA.completed };
       case 'inProgress':
-        return { inProgress: REGIMEN_DATA.inProgress };
+        return { inProgress: SAMPLE_REGIMEN_DATA.inProgress };
       default:
-        return REGIMEN_DATA;
+        return SAMPLE_REGIMEN_DATA;
     }
   };
 
   return (
     <GradientLayout>
-      <ScrollView 
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-      >
-        <ContentContainer style={styles.container}>
-          <View style={styles.header}>
-            <View>
-              <H2Text style={styles.greeting}>Your Regimen List</H2Text>
-            </View>
-            <View style={styles.headerIcons}>
-              <TouchableOpacity 
-                style={styles.profileButton}
-                onPress={() => navigation.navigate('Profile')}
-              >
-                <Image 
-                  source={{ uri: PROFILE_IMAGE }} 
-                  style={styles.profileImage}
-                />
-              </TouchableOpacity>
-            </View>
+      <View style={twStyles.container}>
+        <TabScreenHeader
+          title="Your"
+          subtitle="Regimen List"
+          onProfilePress={() => navigation.navigate('Profile')}
+        />
+
+        <ScrollView 
+          style={styles.scrollView}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.filterWrapper}>
+            <ScrollView 
+              ref={filterScrollRef}
+              horizontal 
+              showsHorizontalScrollIndicator={false}
+              style={styles.filterScroll}
+              contentContainerStyle={styles.filterContainer}
+            >
+              <StatusFilter 
+                title="All" 
+                active={activeFilter === 'all'} 
+                onPress={() => handleFilterPress('all')}
+                onLayout={(event) => handleFilterLayout('all', event)}
+              />
+              <StatusFilter 
+                title="Not Started" 
+                active={activeFilter === 'notStarted'} 
+                onPress={() => handleFilterPress('notStarted')}
+                onLayout={(event) => handleFilterLayout('notStarted', event)}
+              />
+              <StatusFilter 
+                title="Completed" 
+                active={activeFilter === 'completed'} 
+                onPress={() => handleFilterPress('completed')}
+                onLayout={(event) => handleFilterLayout('completed', event)}
+              />
+              <StatusFilter 
+                title="In-Progress" 
+                active={activeFilter === 'inProgress'} 
+                onPress={() => handleFilterPress('inProgress')}
+                onLayout={(event) => handleFilterLayout('inProgress', event)}
+              />
+            </ScrollView>
           </View>
-        </ContentContainer>
 
-        <View style={styles.filterWrapper}>
-          <ScrollView 
-            ref={filterScrollRef}
-            horizontal 
-            showsHorizontalScrollIndicator={false}
-            style={styles.filterScroll}
-            contentContainerStyle={styles.filterContainer}
-          >
-            <StatusFilter 
-              title="All" 
-              active={activeFilter === 'all'} 
-              onPress={() => handleFilterPress('all')}
-              onLayout={(event) => handleFilterLayout('all', event)}
-            />
-            <StatusFilter 
-              title="Not Started" 
-              active={activeFilter === 'notStarted'} 
-              onPress={() => handleFilterPress('notStarted')}
-              onLayout={(event) => handleFilterLayout('notStarted', event)}
-            />
-            <StatusFilter 
-              title="Completed" 
-              active={activeFilter === 'completed'} 
-              onPress={() => handleFilterPress('completed')}
-              onLayout={(event) => handleFilterLayout('completed', event)}
-            />
-            <StatusFilter 
-              title="In-Progress" 
-              active={activeFilter === 'inProgress'} 
-              onPress={() => handleFilterPress('inProgress')}
-              onLayout={(event) => handleFilterLayout('inProgress', event)}
-            />
-          </ScrollView>
-        </View>
-
-        <ContentContainer style={styles.contentContainer}>
-          {renderRegimenSection('In-Progress', getFilteredRegimens().inProgress)}
-          {renderRegimenSection('Completed', getFilteredRegimens().completed)}
-          {renderRegimenSection('Not Started', getFilteredRegimens().notStarted)}
-        </ContentContainer>
-      </ScrollView>
+          <ContentContainer style={styles.contentContainer}>
+            {renderRegimenSection('In-Progress', getFilteredRegimens().inProgress)}
+            {renderRegimenSection('Completed', getFilteredRegimens().completed)}
+            {renderRegimenSection('Not Started', getFilteredRegimens().notStarted)}
+          </ContentContainer>
+        </ScrollView>
+      </View>
     </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  container: {
-    padding: 20,
-    paddingBottom: 0,
-  },
   contentContainer: {
     padding: 20,
     paddingTop: 0,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
   greeting: {
     fontSize: 20,
     fontWeight: 'regular',
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 0,
   },
   headerIcons: {
@@ -280,11 +196,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
-  },
-  profileImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
   },
   filterWrapper: {
     marginBottom: 24,
@@ -348,7 +259,7 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   progressText: {
-    color: '#1E2A47',
+    color: colors.primary,
     fontWeight: '600',
     marginBottom: 0,
   },
@@ -366,14 +277,14 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#E0E0E0',
+    backgroundColor: colors.borderGradient.start,
     marginRight: 8,
   },
   exerciseDotCompleted: {
-    backgroundColor: '#1E2A47',
+    backgroundColor: colors.primary,
   },
   exerciseNamePending: {
-    color: '#6B6B6B',
+    color: colors.tertiary,
   },
   regimenHeaderText: {
     flexDirection: 'row',

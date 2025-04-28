@@ -4,6 +4,7 @@ import { H1Text } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../../theme/colors';
 
 const UserFeedbackScreen = ({ navigation }) => {
   const [concern, setConcern] = useState('');
@@ -25,7 +26,7 @@ const UserFeedbackScreen = ({ navigation }) => {
         <View style={styles.header}>
           <H1Text style={styles.headerTitle}>Your Concern</H1Text>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-            <Ionicons name="close" size={24} color="#1E2A47" />
+            <Ionicons name="close" size={24} color={colors.primary} />
           </TouchableOpacity>
         </View>
 
@@ -34,7 +35,7 @@ const UserFeedbackScreen = ({ navigation }) => {
             style={styles.input}
             multiline
             placeholder="Type in your concerns here. This helps us better understand and prepare for your upcoming session."
-            placeholderTextColor="#6B6B6B"
+            placeholderTextColor={colors.tertiary}
             value={concern}
             onChangeText={setConcern}
             textAlignVertical="top"
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   headerTitle: {
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 0,
   },
   closeButton: {
@@ -78,12 +79,12 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: colors.borderGradient.start,
   },
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#1E2A47',
+    color: colors.primary,
     lineHeight: 24,
     textAlignVertical: 'top',
   },
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
   },
   submitButton: {
-    backgroundColor: '#1E2A47',
+    backgroundColor: colors.primary,
   },
 });
 

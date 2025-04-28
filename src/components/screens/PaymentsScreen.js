@@ -1,56 +1,19 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { H2Text } from '../ui-atoms/Typography';
+import { H2Text, H3Text } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import { colors } from '../../theme/colors';
+import { SAMPLE_SAVED_PAYMENT_METHODS, SAMPLE_PAYMENT_HISTORY } from '../../utils/constants';
+import { twStyles } from '../../theme/utils';
 
 const PaymentsScreen = () => {
   const handleAddPaymentMethod = () => {
-    // Handle adding new payment method
     console.log('Adding new payment method...');
   };
-
-  const savedPaymentMethods = [
-    {
-      title: 'Visa',
-      description: 'Visa ****1234',
-      rightElement: (
-        <TouchableOpacity onPress={() => console.log('Delete Visa card')}>
-          <Ionicons name="trash-outline" size={20} color="#FF4444" />
-        </TouchableOpacity>
-      )
-    },
-    {
-      title: 'Mastercard',
-      description: 'Mastercard ****7128',
-      rightElement: (
-        <TouchableOpacity onPress={() => console.log('Delete Mastercard')}>
-          <Ionicons name="trash-outline" size={20} color="#FF4444" />
-        </TouchableOpacity>
-      )
-    }
-  ];
-
-  const paymentHistory = [
-    {
-      title: 'Credit Card',
-      description: 'INR 1000',
-      subtitle: '12 Jan 2025'
-    },
-    {
-      title: 'UPI',
-      description: 'INR 950',
-      subtitle: '04 Jan 2025'
-    },
-    {
-      title: 'Debit Card',
-      description: 'INR 1500',
-      subtitle: '26 Dec 2024'
-    }
-  ];
 
   return (
     <GradientLayout>
@@ -62,28 +25,21 @@ const PaymentsScreen = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={styles.section}>
-            <H2Text style={styles.sectionTitle}>Saved Payment methods</H2Text>
+          <View style={[styles.section, twStyles["mt-16"]]}>
+            <H3Text style={styles.sectionTitle}>Saved Payment methods</H3Text>
             <MultipleInfoCard 
-              items={savedPaymentMethods}
+              items={SAMPLE_SAVED_PAYMENT_METHODS}
             />
           </View>
 
           <View style={styles.section}>
-            <H2Text style={styles.sectionTitle}>Previous Payments</H2Text>
+            <H3Text style={styles.sectionTitle}>Previous Payments</H3Text>
             <MultipleInfoCard 
-              items={paymentHistory}
+              items={SAMPLE_PAYMENT_HISTORY}
             />
           </View>
         </ScrollView>
 
-        <View style={styles.footer}>
-          <PrimaryButton
-            title="Add New Payment Method"
-            onPress={handleAddPaymentMethod}
-            style={styles.addButton}
-          />
-        </View>
       </View>
     </GradientLayout>
   );
@@ -103,11 +59,10 @@ const styles = StyleSheet.create({
   },
   section: {
     paddingHorizontal: 20,
-    marginBottom: 24,
   },
   sectionTitle: {
     fontSize: 20,
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 16,
   },
   footer: {
@@ -115,10 +70,10 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 20,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
+    borderTopColor: colors.borderGradient.start,
   },
   addButton: {
-    backgroundColor: '#1E2A47',
+    backgroundColor: colors.primary,
     borderRadius: 12,
   }
 });

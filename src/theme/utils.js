@@ -12,6 +12,15 @@ export const twStyles = StyleSheet.create({
     alignItems: 'center',
     textAlignVertical: 'center',
   },
+  "basis-1/2": {
+    flexBasis: '50%',
+  },
+  "basis-1/3": {
+    flexBasis: '33.33%',
+  },
+  "basis-2/3": {
+    flexBasis: '66.66%',
+  },
   center: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -76,6 +85,9 @@ export const twStyles = StyleSheet.create({
   "mt-20": {
     marginTop: 20,
   },
+  "mt-32": {
+    marginTop: 32,
+  },
   "mt-40": {
     marginTop: 40,
   },
@@ -84,6 +96,12 @@ export const twStyles = StyleSheet.create({
   },
   "mt-100": {
     marginTop: 100,
+  },
+  "mb-4": {
+    marginBottom: 4,
+  },
+  "mb-8": {
+    marginBottom: 8,
   },
   "mb-10": {
     marginBottom: 10,
@@ -109,6 +127,9 @@ export const twStyles = StyleSheet.create({
   "m-16": {
     margin: 16,
   },
+  "m-20": {
+    margin: 20,
+  },
 
   // Paddings
   "p-12": {
@@ -116,6 +137,9 @@ export const twStyles = StyleSheet.create({
   },
   "p-16": {
     padding: 16,
+  },
+  "p-20": {
+    padding: 20,
   },
   "p-24": {
     padding: 24,
@@ -126,14 +150,26 @@ export const twStyles = StyleSheet.create({
   "px-16": {
     paddingHorizontal: 16,
   },
+  "px-20": {
+    paddingHorizontal: 20,
+  },
   "px-48": {
     paddingHorizontal: 48,
+  },
+  "py-8": {
+    paddingVertical: 8,
   },
   "py-12": {
     paddingVertical: 12,
   },
   "py-16": {
     paddingVertical: 16,
+  },
+  "my-12": {
+    marginVertical: 12,
+  },
+  "my-16": {
+    marginVertical: 16,
   },
 
   "w-10": {
@@ -151,7 +187,8 @@ export const twStyles = StyleSheet.create({
 
   "scrollContent": {
     flexGrow: 1,
-    padding: 24,
+    marginTop: 4,
+    paddingHorizontal: 20,
   },
 
   "rounded-full": {
@@ -163,5 +200,13 @@ export const twStyles = StyleSheet.create({
   },
   "text-success": {
     color: colors.success,
+  },
+
+  "text-right": {
+    textAlign: 'right',
+  },
+
+  "gap-6": {
+    gap: 6,
   },
 });

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { fonts } from '../../theme/fonts';
 import { PrimaryButton } from '../ui-atoms/Buttons';
+import { twStyles } from '../../theme/utils';
 
 const ScreenHeader = ({ 
   title, 
@@ -24,12 +25,14 @@ const ScreenHeader = ({
 
   return (
     <View style={[styles.header, style]}>
-      {(onBack || navigation.canGoBack()) && (
-        <View style={styles.backButton}>
-          <PrimaryButton icon="chevron-back" fullWidth={false} onPress={handleBack}/>
-        </View>
-      )}
-      <H2Text>{title}</H2Text>
+      <View style={[twStyles.row, twStyles["gap-8"]]}>
+        {(onBack || navigation.canGoBack()) && (
+          <View style={styles.backButton}>
+            <PrimaryButton icon="chevron-back" fullWidth={false} onPress={handleBack}/>
+          </View>
+        )}
+        <H2Text style={{ lineHeight: 24, letterSpacing: -0.5 }}>{title}</H2Text>
+      </View>
       {actionItems && (
         <View style={styles.actionItems}>
           {actionItems}
@@ -46,6 +49,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginTop: 20,
     paddingHorizontal: 20,
+    justifyContent: 'space-between',
   },
   backButton: {
     marginRight: 16,

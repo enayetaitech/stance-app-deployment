@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
 import { H2Text, H3Text } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
@@ -9,32 +9,51 @@ import ScreenHeader from '../ui-molecules/ScreenHeader';
 import { fonts } from '../../theme/fonts';
 import { colors } from '../../theme/colors';
 import { twStyles } from '../../theme/utils';
+import { getAppointmentById } from '../../utils/network';
+import { formatDate } from '../../utils/date-utils';
+
 
 const BookingConfirmationScreen = ({ navigation, route }) => {
-  const { sessionType, location, date, time } = route.params;
+  const { appointmentId } = route.params;
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('online');
+  const [appointment, setAppointment] = useState(null);
+  const [sessionDetails, setSessionDetails] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAppointment = async () => {
+      try {
+        const data = await getAppointmentById(appointmentId);
+        console.log(data);
+        setAppointment(data?.appointment || null);
+      } catch (error) {
+        console.error('Error fetching appointment:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAppointment();
+  }, [appointmentId]);
 
   const handleProceedToPay = () => {
-    // Handle payment processing
-    console.log('Processing payment...');
-    // After successful payment, navigate to confirmation screen
+    console.log('Processing payment... ', appointmentId);
     navigation.replace('PaymentSuccess', {
-      sessionType,
-      location,
-      date,
-      time,
-      amount: 'INR 99'
+      appointmentId,
+      amount: appointment?.treatment?.price || 'INR 99'
     });
   };
 
-  const sessionDetails = [
-    { title: 'Session type', description: 'In Person' },
-    { title: 'Location', description: 'Stance, HSR Layout' },
-    { title: 'Date & time', description: '26th Feb, 2025 from 2PM - 3PM' },
-  ];
+  useEffect(() => {
+    setSessionDetails(appointment ? [
+      { title: 'Session type', description: appointment.medium === 'IN_PERSON' ? 'In Person' : 'Online' },
+      { title: 'Location', description: appointment.center?.name || 'Stance' },
+      { title: 'Date & time', description: `${formatDate(appointment?.event?.startTime)} - ${formatDate(appointment?.event?.endTime).split('from')[1].trim()}` },
+    ] : []);
+  }, [appointment]);
 
   const paymentOptions = [
-    { 
+    {
       title: 'Pay Online',
       description: 'UPI, Card, Netbanking',
       onPress: () => setSelectedPaymentMethod('online'),
@@ -61,7 +80,7 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
         </View>
       )
     },
-    { 
+    {
       title: 'Avl. Package balance',
       description: 'INR 150',
       onPress: () => setSelectedPaymentMethod('package'),
@@ -90,46 +109,62 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
     }
   ];
 
+  if (loading) {
+    return (
+      <GradientLayout>
+        <ScreenHeader title="Booking Confirmation" />
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      </GradientLayout>
+    );
+  }
+
   return (
     <GradientLayout>
       <ScreenHeader title="Booking Confirmation" />
 
-        <ScrollView 
-          style={[twStyles["scrollContent"]]}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.section}>
-            <MultipleInfoCard 
-              title="Session details"
-              items={sessionDetails}
-            />
-          </View>
-
-          <View style={[styles.section, twStyles["mb-40"]]}>
-            <View style={styles.amountContainer}>
-              <H3Text>Total Payable amount:</H3Text>
-              <H3Text style={styles.amount}>INR 99</H3Text>
-            </View>
-
-            <MultipleInfoCard 
-              items={paymentOptions}
-              touchable={true}
-            />
-          </View>
-        </ScrollView>
-
-        <View style={styles.footer}>
-          <PrimaryButton
-            title="Proceed to Pay INR 99"
-            onPress={handleProceedToPay}
-            style={styles.proceedButton}
+      <ScrollView
+        style={[twStyles["scrollContent"]]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.section}>
+          <MultipleInfoCard
+            title="Session details"
+            items={sessionDetails}
           />
         </View>
+
+        <View style={[styles.section, twStyles["mb-40"]]}>
+          <View style={styles.amountContainer}>
+            <H3Text>Total Payable amount:</H3Text>
+            <H3Text style={styles.amount}>{appointment?.treatment?.price || 'INR 99'}</H3Text>
+          </View>
+
+          <MultipleInfoCard
+            items={paymentOptions}
+            touchable={true}
+          />
+        </View>
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <PrimaryButton
+          title={`Proceed to Pay ${appointment?.treatment?.price || 'INR 99'}`}
+          onPress={handleProceedToPay}
+          style={styles.proceedButton}
+        />
+      </View>
     </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   amountContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -138,7 +173,7 @@ const styles = StyleSheet.create({
   },
   amountTitle: {
     fontSize: 18,
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 0,
   },
   amount: {
@@ -156,7 +191,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#F0F0F0',
   },
   proceedButton: {
-    backgroundColor: '#1E2A47',
+    backgroundColor: colors.primary,
     borderRadius: 12,
   },
 });

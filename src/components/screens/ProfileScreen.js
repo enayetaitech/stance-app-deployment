@@ -2,11 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ContentContainer } from '../ui-atoms/Card';
-import { H2Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { H2Text, BodyText, SmallText, H3Text } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import { PROFILE_IMAGE } from '../../utils/constants';
+import { colors } from '../../theme/colors';
+import { fonts } from '../../theme/fonts';
+import { twStyles } from '../../theme/utils';
 
 const DetailItem = ({ value, label }) => (
   <View style={styles.detailItem}>
@@ -41,24 +45,24 @@ const ProfileScreen = ({ navigation }) => {
 
   const profileOptions = [
     {
-      description: 'Clinical records',
-      leftElement: <Ionicons name="document-text-outline" size={20} color="#1E2A47" />,
+      title: 'Clinical records',
+      leftElement: <Ionicons name="document-text-outline" size={20} color={colors.primary} />,
       onPress: () => navigation.navigate('ClinicalRecords')
     },
     {
-      description: 'My Appointments',
-      leftElement: <Ionicons name="calendar-outline" size={20} color="#1E2A47" />,
-      onPress: () => console.log('My Appointments')
+      title: 'My Appointments',
+      leftElement: <Ionicons name="calendar-outline" size={20} color={colors.primary} />,
+      onPress: () => navigation.navigate('Timeline')
     },
     {
-      description: 'Payments',
-      leftElement: <Ionicons name="card-outline" size={20} color="#1E2A47" />,
+      title: 'Payments',
+      leftElement: <Ionicons name="card-outline" size={20} color={colors.primary} />,
       onPress: () => navigation.navigate('Payments')
     },
     {
-      description: 'My Regimen list',
-      leftElement: <Ionicons name="list-outline" size={20} color="#1E2A47" />,
-      onPress: () => console.log('My Regimen list')
+      title: 'My Regimen list',
+      leftElement: <Ionicons name="list-outline" size={20} color={colors.primary} />,
+      onPress: () => navigation.navigate('Regimen')
     }
   ];
 
@@ -70,22 +74,22 @@ const ProfileScreen = ({ navigation }) => {
         <ContentContainer style={styles.profileCard}>
           <View style={styles.profileInfo}>
             <Image
-              source={{ uri: userData?.user?.profileData?.profileImage || 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80' }}
+              source={{ uri: PROFILE_IMAGE }}
               style={styles.profileImage}
             />
             <View style={styles.detailsContainer}>
-              <H2Text style={styles.userName}>{`${userData?.user?.profileData?.firstName || ''} ${userData?.user?.profileData?.lastName || ''}`}</H2Text>
+              <H3Text style={styles.userName}>{`${userData?.user?.profileData?.firstName || ''} ${userData?.user?.profileData?.lastName || ''}`}</H3Text>
               <View style={styles.statsGrid}>
                 <View style={styles.statsColumn}>
-                  <DetailItem value={`${userData?.user?.profileData?.age || '--'}y`} label="age" />
-                  <DetailItem value={userData?.user?.profileData?.gender || '--'} label="gender" />
+                  <DetailItem value={`${userData?.user?.profileData?.age || '45'}y`} label="age" />
+                  <DetailItem value={userData?.user?.profileData?.gender || 'Male'} label="gender" />
                 </View>
                 <View style={styles.statsColumn}>
-                  <DetailItem value={`${userData?.user?.profileData?.weight || '--'}kg`} label="weight" />
-                  <DetailItem value={userData?.user?.profileData?.bloodGroup || '--'} label="blood group" />
+                  <DetailItem value={`${userData?.user?.profileData?.weight || '45'}kg`} label="weight" />
+                  <DetailItem value={userData?.user?.profileData?.bloodGroup || 'A+'} label="blood group" />
                 </View>
                 <View style={styles.statsColumn}>
-                  <DetailItem value={`${userData?.user?.profileData?.height || '--'}cm`} label="height" />
+                  <DetailItem value={`${userData?.user?.profileData?.height || '45'}cm`} label="height" />
                 </View>
               </View>
             </View>
@@ -93,7 +97,7 @@ const ProfileScreen = ({ navigation }) => {
         </ContentContainer>
 
         <View style={styles.section}>
-          <H2Text style={styles.sectionTitle}>Profile details</H2Text>
+          <H3Text style={[twStyles["mb-10"]]}>Profile details</H3Text>
           <MultipleInfoCard 
             items={profileOptions}
             touchable={true}
@@ -102,7 +106,7 @@ const ProfileScreen = ({ navigation }) => {
 
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <View style={styles.logoutContent}>
-            <Ionicons name="log-out-outline" size={20} color="#1E2A47" />
+            <Ionicons name="log-out-outline" size={20} color={colors.primary} />
             <BodyText style={styles.logoutText}>Logout</BodyText>
           </View>
         </TouchableOpacity>
@@ -119,7 +123,9 @@ const styles = StyleSheet.create({
   profileCard: {
     marginHorizontal: 20,
     marginBottom: 32,
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 0,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     shadowColor: '#000',
@@ -135,18 +141,19 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   profileImage: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     marginRight: 16,
   },
   detailsContainer: {
     flex: 1,
   },
   userName: {
-    fontSize: 20,
-    color: '#1E2A47',
+    fontSize: 16,
+    color: colors.primary,
     marginBottom: 16,
+    fontFamily: fonts.dmSans.bold,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -160,14 +167,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   detailValue: {
-    fontSize: 16,
-    color: '#1E2A47',
+    fontSize: 14,
+    color: colors.primary,
     fontWeight: '600',
     marginBottom: 4,
   },
   detailLabel: {
-    fontSize: 14,
-    color: '#6B6B6B',
+    fontSize: 11,
+    color: colors.tertiary,
     marginBottom: 0,
   },
   section: {
@@ -176,7 +183,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    color: '#1E2A47',
+    color: colors.primary,
     marginBottom: 16,
   },
   logoutButton: {
@@ -194,7 +201,7 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     marginLeft: 8,
-    color: '#1E2A47',
+    color: colors.primary,
     fontSize: 16,
     marginBottom: 0,
   },
