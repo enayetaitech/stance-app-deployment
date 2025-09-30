@@ -128,19 +128,21 @@ const HomeTab = ({ navigation }) => {
       })),
       progressRings: goals.map((goal, index) => {
         const achievements = goal.achievements || [];
-        const progress = achievements.length > 0 ? achievements[achievements.length - 1].achievement : 0;
-        console.log('GoalCard progress:', progress, 'for goal', goal.name);
+        const latestAchievement = achievements.length > 0 ? achievements[achievements.length - 1].achievement : 0;
+        const maxTarget = goal.maxTarget || 1;
+        const progressPercentage = Math.min((latestAchievement / maxTarget) * 100, 100);
+        console.log('GoalCard :', progressPercentage, '% for goal', goal.name, 'latest:', latestAchievement, 'target:', maxTarget);
         return {
-          progress: Math.min(progress, 100),
+          progress: progressPercentage,
           color: colors.chartColors[index % colors.chartColors.length]
         };
       })
     };
   };
 
-  // Filter goal sets based on active status
-  const activeGoalSets = goalSets.filter(set => set.isActive);
-  const completedGoalSets = goalSets.filter(set => !set.isActive);
+  // Filter goal sets based on status
+  const activeGoalSets = goalSets.filter(set => set.status === 'IN_PROGRESS');
+  const completedGoalSets = goalSets.filter(set => set.status === 'COMPLETED');
 
   // Sample data for the health chart
   const strengthData = [110, 180, 140, 160, 200];

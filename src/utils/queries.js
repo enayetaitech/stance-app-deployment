@@ -57,105 +57,106 @@ export const VERIFY_OTP_MUTATION = `
 
 // Goal Sets query
 export const GOAL_SETS_QUERY = `
-  query GoalSets($patientId: ObjectID!) {
-    goalSets(patientId: $patientId) {
-        _id
-        name
-        isActive
-        goals {
+    query GoalSets($patientId: ObjectID!) {
+        goalSets(patientId: $patientId) {
             _id
             name
-            category
-            unit
-            exercise {
+            isActive
+            goals {
                 _id
                 name
-                media {
-                    image
-                    video
-                    previewGif
-                    startPositionImage
-                    media_hash
+                isActive
+                category
+                unit
+                isReverseProgress
+                customExerciseName
+                exercise {
+                    _id
+                    name
+                    media {
+                        image
+                        video
+                        previewGif
+                        startPositionImage
+                        media_hash
+                    }
+                    groupId
+                    exerciseId
+                    description
+                    joints
+                    muscleGroups
+                    exerciseTypes
+                    exerciseResistanceLevel
+                    numberOfReps
+                    numberOfSets
+                    exerciseConfig
+                    majorAxis
+                    sensorMovement
+                    sensorsRequired
+                    sensorsBodyType
+                    exerciseStabilityFactor
+                    exerciseDiffLevel
+                    startPosition
+                    exerciseTimePerRep
                 }
-                groupId
-                exerciseId
-                description
-                joints
-                muscleGroups
-                exerciseTypes
-                exerciseResistanceLevel
-                numberOfReps
-                numberOfSets
-                exerciseConfig
-                majorAxis
-                sensorMovement
-                sensorsRequired
-                sensorsBodyType
-                exerciseStabilityFactor
-                exerciseDiffLevel
-                startPosition
-                exerciseTimePerRep
+                maxTarget
+                targetDate
+                achievements {
+                    achievement
+                    notes
+                    updatedDate
+                }
+                priority
+                status
             }
-            maxTarget
-            targetDate
-            achievements {
-                achievement
-                notes
+            patient {
+                _id
+                seqNo
+                phone
+                email
+                isActive
+                userType
+                profileData {
+                    ... on Patient {
+                        firstName
+                        lastName
+                        bio
+                        gender
+                        dob
+                        category
+                        profilePicture
+                        centers {
+                            _id
+                            seqNo
+                            name
+                            phone
+                            location
+                        }
+                        consultant {
+                            _id
+                            seqNo
+                            phone
+                            email
+                            isActive
+                            userType
+                        }
+                        organization {
+                            _id
+                            logo
+                            gstNumber
+                            panNumber
+                            brandName
+                            companyName
+                            socialLinks
+                        }
+                    }
+                }
             }
             status
-        }
-        patient {
-            _id
-            seqNo
-            phone
-            email
-            isActive
-            userType
-            profileData {
-                ... on Patient {
-                    firstName
-                    lastName
-                    bio
-                    gender
-                    dob
-                    category
-                    centers {
-                        _id
-                        seqNo
-                        name
-                        phone
-                        location
-                    }
-                    consultant {
-                        _id
-                        seqNo
-                        phone
-                        email
-                        isActive
-                        userType
-                    }
-                    organization {
-                        _id
-                        logo
-                        gstNumber
-                        panNumber
-                        brandName
-                        companyName
-                        socialLinks
-                    }
-                }
-            }
-        }
-        status
-        targetDate
-        createdAt
-        updatedAt
-        achievements {
-            notes
-            updatedDate
+            createdAt
+            updatedAt
         }
     }
-}
 `;
 
 // Reports query
@@ -262,92 +263,134 @@ export const CREATE_APPOINTMENT_MUTATION = `
 `;
 
 
-export const GET_ALL_APPOINTMENTS = `
-  query Events($filter: EventFilter!, $search: String) {
-  events(filter: $filter, search: $search) {
-    ... on AppointmentEvent {
-      seqNo
-      title
-      startTime
-      endTime
-      isWaitlisted
-      hostType
-      appointment {
-        visitType
-        status
-        medium
-        seqNo
-        _id
-        createdAt
-        updatedAt
-        isActive
-        consultant {
-          _id
-          createdAt
-          updatedAt
-          isActive
+export const GET_ALL_APPOINTMENTS =`
+  query Events(
+    $filter: EventFilter!
+    $search: String
+    $pagination: CursorPaginationInput
+    $sort: EventSortInput
+  ) {
+    events(
+      filter: $filter
+      search: $search
+      pagination: $pagination
+      sort: $sort
+    ) {
+      data {
+        ... on AppointmentEvent {
           seqNo
-          phone
-          email
-          userType
-          profileData {
-            ... on Consultant {
-              firstName
-              lastName
-              bio
-              dob
-              gender
-              designation
-              specialization
-              __typename
+          title
+          startTime
+          endTime
+          isWaitlisted
+          hostType
+          appointment {
+            status
+            medium
+            visitType
+            seqNo
+            _id
+            createdAt
+            updatedAt
+            isActive
+            category
+            event{
+              startTime
             }
-            __typename
+            patient {
+              version
+              _id
+              createdAt
+              updatedAt
+              isActive
+              seqNo
+              phone
+              email
+              userType
+              profileData {
+                ... on Patient {
+                  firstName
+                  lastName
+                  bio
+                  gender
+                  dob
+                  patientType
+                  category
+                  profilePicture
+                  status
+                  cohort
+                }
+              }
+            }
+            consultant {
+              version
+              _id
+              createdAt
+              updatedAt
+              isActive
+              seqNo
+              phone
+              email
+              userType
+              profileData {
+                ... on Consultant {
+                  firstName
+                  lastName
+                  bio
+                  dob
+                  gender
+                  profilePicture
+                  designation
+                  specialization
+                }
+              }
+            }
+            center {
+              _id
+              seqNo
+              name
+              phone
+              location
+              address {
+                street
+                city
+                state
+                country
+                zip
+              }
+            }
+            treatment {
+              _id
+              version
+              createdAt
+              updatedAt
+              isActive
+              seqNo
+              name
+              internalName
+              price
+              duration
+              description
+            }
+            notes
           }
-          __typename
-        }
-        center {
-          _id
-          seqNo
-          name
-          phone
-          location
-          address {
-            street
-            city
-            state
-            country
-            zip
-            __typename
-          }
-          __typename
-        }
-        treatment {
           _id
           createdAt
-          updatedAt
           isActive
-          seqNo
-          name
-          internalName
-          price
-          duration
+          updatedAt
           description
-          __typename
+          eventType
         }
-        notes
-        __typename
       }
-      _id
-      createdAt
-      isActive
-      updatedAt
-      description
-      eventType
-      __typename
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
+      }
     }
-    __typename
   }
-}
 `;
 
 export const GET_APPOINTMENT_BY_ID = `

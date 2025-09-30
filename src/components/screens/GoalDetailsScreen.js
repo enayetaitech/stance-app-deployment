@@ -28,23 +28,24 @@ const GoalDetailsScreen = ({ navigation, route }) => {
         {goal.goals && goal.goals.length > 0 && goal.goals.map((g, idx) => {
           // Calculate progress
           const achievements = g.achievements || [];
-          const latest = achievements.length > 0 ? achievements[achievements.length - 1].achievement : 0;
-          const progress = Math.min(latest, 100);
+          const latestAchievement = achievements.length > 0 ? achievements[achievements.length - 1].achievement : 0;
+          const maxTarget = g.maxTarget || 1;
+          const progressPercentage = Math.min((latestAchievement / maxTarget) * 100, 100);
           const color = colors.chartColors[idx % colors.chartColors.length];
-          console.log('progress', [{ progress, color }]);
+          console.log('Goal details progress:', progressPercentage, '% for goal', g.name, 'latest:', latestAchievement, 'target:', maxTarget);
           return (
             <Card key={g._id} style={{ marginBottom: 12 }}>
               <View style={[twStyles.row, twStyles["space-between"], { alignItems: 'center' }]}>  
                 <View style={{ flex: 1 }}>
                   <BodyText style={{ fontWeight: '600', marginBottom: 20 }}>{g.name}</BodyText>
-                  <H2Text style={{ fontSize: 40, lineHeight: 48, fontFamily: fonts.dmSans.semi }}>{Math.round(progress)}%</H2Text>
+                  <H2Text style={{ fontSize: 40, lineHeight: 48, fontFamily: fonts.dmSans.semi }}>{Math.round(progressPercentage)}%</H2Text>
                   <SmallText style={{ color: colors.tertiary }}>completed</SmallText>
                 </View>
                 <View style={{ marginLeft: 12 }}>
                   <HealthRings 
                     size={60} 
                     strokeWidth={7}
-                    rings={[{ progress, color }]}
+                    rings={[{ progress: progressPercentage, color }]}
                   />
                 </View>
               </View>

@@ -111,8 +111,10 @@ const TimelineTab = ({ navigation }) => {
       // TODO: Remove this. It's a hack to get all appointments without cache.
       const response = await getAllAppointments(userData.user._id, 'a');
       
-      if (response?.events) {
-        setEvents(response.events);
+      if (response?.events?.data) {
+        setEvents(response.events.data);
+      } else {
+        setEvents([]);
       }
     } catch (error) {
       console.log('Error loading appointments:', error);
