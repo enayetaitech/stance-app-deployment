@@ -24,6 +24,7 @@ import LoginScreen from '../screens/LoginScreen';
 import OTPScreen from '../screens/OTPScreen';
 import UserDetailsScreen from '../screens/UserDetailsScreen';
 import PaymentSuccessScreen from '../screens/PaymentSuccessScreen';
+import PaymentProcessingScreen from '../screens/PaymentProcessingScreen';
 import FeedbackSuccessScreen from '../screens/FeedbackSuccessScreen';
 import SupportTab from '../screens/SupportTab';
 import HomeTab from '../screens/HomeTab';
@@ -88,6 +89,7 @@ const AppNavigator = () => {
       <Stack.Screen name="BookAppointment" component={BookAppointmentScreen} />
       <Stack.Screen name="BookingConfirmation" component={BookingConfirmationScreen} />
       <Stack.Screen name="BookingDetails" component={BookingDetailsScreen} />
+      <Stack.Screen name="PaymentProcessing" component={PaymentProcessingScreen} />
       <Stack.Screen name="PaymentSuccess" component={PaymentSuccessScreen} />
       <Stack.Screen name="UserFeedback" component={UserFeedbackScreen} />
       <Stack.Screen name="FeedbackSuccess" component={FeedbackSuccessScreen} />

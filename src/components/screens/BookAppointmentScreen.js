@@ -19,25 +19,69 @@ import { VisitDetailsSelector } from '../ui-molecules/VisitDetailsSelector';
 const BookAppointmentScreen = ({ navigation }) => {
   const [sessionType, setSessionType] = useState('in-person');
   const [selectedTime, setSelectedTime] = useState(null);
-  const [location, setLocation] = useState(null);
+  const [location, setLocation] = useState('');
   const [isLocationSheetVisible, setLocationSheetVisible] = useState(false);
   const [centers, setCenters] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
-  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const today = new Date();
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${days[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]}`;
+  });
+  const [selectedConsultant, setSelectedConsultant] = useState(null);
+  const [patientCenter, setPatientCenter] = useState(null);
+  const [selectedCenterId, setSelectedCenterId] = useState(null);
+  const [timeSlots, setTimeSlots] = useState([]);
 
   useEffect(() => {
-    fetchCenters();
+    loadPatientCenter();
   }, []);
+
+  useEffect(() => {
+    if (patientCenter) {
+      fetchCenters();
+    }
+  }, [patientCenter]);
+
+  const loadPatientCenter = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (userDataString) {
+        const userData = JSON.parse(userDataString);
+        const centers = userData.user?.profileData?.centers;
+        if (centers && centers.length > 0) {
+          const centerData = centers[0];
+          const centerIdValue = typeof centerData === 'string' ? centerData : centerData._id;
+          const centerName = typeof centerData === 'object' ? centerData.name : null;
+          
+          setPatientCenter(centerIdValue);
+          setSelectedCenterId(centerIdValue);
+          
+          if (centerName) {
+            setLocation(String(centerName));
+          }
+        }
+      }
+    } catch (error) {
+      console.log('Error loading patient center:', error);
+    }
+  };
 
   const fetchCenters = async () => {
     try {
       setIsLoading(true);
       const response = await getCenters();
       setCenters(response.centers);
-      if (response.centers.length > 0) {
-        setLocation(response.centers[0].name);
+      
+      if (response.centers.length > 0 && patientCenter) {
+        // Find patient's center
+        const patientCenterData = response.centers.find(c => c._id === patientCenter);
+        if (patientCenterData && !location) {
+          setLocation(String(patientCenterData.name || ''));
+        }
       }
     } catch (error) {
       console.error('Error fetching centers:', error);
@@ -47,77 +91,37 @@ const BookAppointmentScreen = ({ navigation }) => {
   };
 
   const handleLocationSelect = (locationName) => {
-    setLocation(locationName);
+    setLocation(String(locationName || ''));
+    const selectedCenter = centers.find(center => center.name === locationName);
+    if (selectedCenter) {
+      setSelectedCenterId(selectedCenter._id);
+    }
     setLocationSheetVisible(false);
   };
 
-  const handleProceed = async () => {
-    if (!selectedTime || !location || !selectedDate) {
-      Alert.alert('Error', 'Please select date, time and location');
+  const handleProceed = () => {
+    if (!selectedTime || !location) {
+      Alert.alert('Error', 'Please select time and location');
       return;
     }
 
-    try {
-      setIsSubmitting(true);
-      setError(null);
-
-      const userDataString = await AsyncStorage.getItem('userData');
-      if (!userDataString) {
-        throw new Error('User data not found');
-      }
-      const userData = JSON.parse(userDataString);
-      const patientId = userData.user._id;
-
-      const selectedCenter = centers.find(center => center.name === location);
-      if (!selectedCenter) {
-        throw new Error('Selected center not found');
-      }
-
-      const [day, date, month] = selectedDate.split(' ');
-      const [time, period] = selectedTime.split(' ');
-      const [hours, minutes] = time.split(':');
-      
-      let hour = parseInt(hours);
-      if (period === 'PM' && hour !== 12) hour += 12;
-      if (period === 'AM' && hour === 12) hour = 0;
-
-      const appointmentDate = new Date();
-      appointmentDate.setDate(parseInt(date));
-      appointmentDate.setMonth(new Date().getMonth());
-      appointmentDate.setHours(hour, parseInt(minutes), 0, 0);
-
-      const appointmentInput = {
-        patient: patientId,
-        medium: sessionType === 'in-person' ? 'IN_PERSON' : 'ONLINE',
-        visitType: 'FIRST_VISIT',
-        center: selectedCenter._id,
-        event: {
-          startTime: appointmentDate.toISOString(),
-          endTime: new Date(appointmentDate.getTime() + 45 * 60000).toISOString()
-        }
-      };
-
-      const response = await createAppointment(appointmentInput);
-      
-      if (response?.createAppointment?._id) {
-        console.log(`Appointment created: ${response.createAppointment._id}`);
-        navigation.navigate('BookingConfirmation', {
-          sessionType,
-          location,
-          date: selectedDate,
-          time: selectedTime,
-          appointmentId: response.createAppointment._id
-        });
-      } else {
-        throw new Error('Failed to create appointment');
-      }
-    } catch (error) {
-      console.error('Error creating appointment:', error);
-      setError(error.message);
-      Alert.alert('Error', error.message || 'Failed to create appointment');
-    } finally {
-      setIsSubmitting(false);
+    const selectedCenter = centers.find(center => center.name === location);
+    if (!selectedCenter) {
+      Alert.alert('Error', 'Selected center not found');
+      return;
     }
+
+    // Navigate to confirmation screen with all booking details
+    navigation.navigate('BookingConfirmation', {
+      sessionType,
+      location,
+      date: selectedDate,
+      time: selectedTime,
+      consultant: selectedConsultant,
+      selectedTime: selectedTime,
+      timeSlots: timeSlots,
+      selectedCenter: selectedCenter
+    });
   };
 
   return (
@@ -131,21 +135,31 @@ const BookAppointmentScreen = ({ navigation }) => {
               onSessionTypeChange={setSessionType}
             />
           </View>
-
+{/* 
           <View style={[twStyles["mb-16"]]}>
             <SessionDetailsSelector
               location={location}
               onLocationPress={() => setLocationSheetVisible(true)}
             />
-          </View>
+          </View> */}
 
         </ContentContainer>
 
         <View style={[twStyles["mb-24"]]}>
           <VisitDetailsSelector
-            onDateSelect={setSelectedDate}
+            onDateSelect={(date) => {
+              setSelectedDate(date);
+            }}
             selectedTime={selectedTime}
-            onTimeSelect={setSelectedTime}
+            onTimeSelect={(timeSlot) => {
+              setSelectedTime(timeSlot.id);
+              setSelectedConsultant({
+                id: timeSlot.consultantId,
+                name: timeSlot.consultantName
+              });
+            }}
+            onTimeSlotsUpdate={setTimeSlots}
+            selectedCenterId={selectedCenterId}
           />
         </View>
 
@@ -175,7 +189,7 @@ const BookAppointmentScreen = ({ navigation }) => {
           </View>
           <View style={twStyles["flex-1"]}>
             <SmallText style={{ color: colors.primary }}>
-              We charge <SmallText style={{ fontFamily: fonts.dmSans.bold, color: colors.primary }}>INR 99</SmallText> to ensure your booking.
+              We charge <SmallText style={{ fontFamily: fonts.dmSans.bold, color: colors.primary }}>INR 100</SmallText> to ensure your booking.
               {'\n'}
               It will be adjusted in your final payment.
             </SmallText>
@@ -190,10 +204,10 @@ const BookAppointmentScreen = ({ navigation }) => {
       >
         <LocationSelector
           locations={centers.map(center => ({
-            name: center.name,
-            address: `${center.address.street}, ${center.address.city}, ${center.address.state} ${center.address.zip}`
+            name: String(center.name || 'Unknown Center'),
+            address: center.address ? `${String(center.address.street || '')}, ${String(center.address.city || '')}, ${String(center.address.state || '')} ${String(center.address.zip || '')}`.trim() : 'No address available'
           }))}
-          selectedLocation={location}
+          selectedLocation={String(location || '')}
           onLocationSelect={handleLocationSelect}
         />
       </BottomSheet>
@@ -208,9 +222,9 @@ const BookAppointmentScreen = ({ navigation }) => {
         }
       ]}>
         <PrimaryButton
-          title={isSubmitting ? "Creating Appointment..." : "Proceed to Confirm"}
+          title="Proceed to Confirm"
           onPress={handleProceed}
-          disabled={!selectedTime || !location || !selectedDate || isSubmitting}
+          disabled={!selectedTime || !location}
         />
       </View>
     </GradientLayout>

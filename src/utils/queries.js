@@ -257,7 +257,6 @@ export const CREATE_APPOINTMENT_MUTATION = `
     createAppointment(input: $input) {
       _id
       seqNo
-      __typename
     }
   }
 `;
@@ -517,6 +516,417 @@ export const GET_USER_PROFILE = `
         }
         createdAt
         updatedAt
+    }
+  }
+`;
+
+
+export const GET_CONSULTANTS =`
+  query GetUsers(
+    $userType: UserType!
+    $centerId: [ObjectID!]!
+    $search: String
+    $filter: UserFilterInput
+    $pagination: CursorPaginationInput
+    $sort: UserSortInput
+  ) {
+    users(
+      userType: $userType
+      centerId: $centerId
+      search: $search
+      filter: $filter
+      pagination: $pagination
+      sort: $sort
+    ) {
+      data {
+        _id
+        seqNo
+        createdAt
+        updatedAt
+        phone
+        email
+        isActive
+        userType
+        profileData {
+          ... on Consultant {
+            firstName
+            lastName
+            bio
+            dob
+            gender
+            profilePicture
+            designation
+            specialization
+            location {
+              street
+              city
+              state
+              country
+              zip
+            }
+            centers {
+              _id
+              version
+              createdAt
+              updatedAt
+              isActive
+              seqNo
+              name
+              phone
+              location
+            }
+            services {
+              _id
+            }
+          }
+          ... on Staff {
+            firstName
+            lastName
+            profilePicture
+            centers {
+              _id
+              seqNo
+              name
+              phone
+              location
+            }
+          }
+        }
+      }
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
+      }
+    }
+  }
+`;
+
+
+export const GET_AVAILABILITY_EVENTS =`
+  query GetAvailabilityEvents(
+    $filter: EventFilter!
+    $search: String
+    $pagination: CursorPaginationInput
+  ) {
+    events(filter: $filter, search: $search, pagination: $pagination) {
+      data {
+        ... on AvailabilityEvent {
+          version
+          _id
+          createdAt
+          updatedAt
+          isActive
+          seqNo
+          title
+          description
+          eventType
+          startTime
+          endTime
+          attendees {
+            _id
+          }
+          recurrenceRule {
+            rrule
+            startDate
+            endDate
+          }
+          hostType
+          isAvailable
+          availabilityStatus
+          host {
+            ... on User {
+              _id
+              seqNo
+              phone
+              email
+              isActive
+              userType
+              profileData {
+                ... on Consultant {
+                  firstName
+                  lastName
+                  centers {
+                    _id
+                  }
+                }
+              }
+            }
+            ... on Center {
+              _id
+              seqNo
+              name
+              phone
+              location
+            }
+          }
+        }
+      }
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
+      }
+    }
+  }
+`;
+
+export const GET_APPOINTMENTS_SAFE = `
+  query EventsSafe(
+    $filter: EventFilter!
+    $search: String
+    $pagination: CursorPaginationInput
+    $sort: EventSortInput
+  ) {
+    events(
+      filter: $filter
+      search: $search
+      pagination: $pagination
+      sort: $sort
+    ) {
+      data {
+        ... on AppointmentEvent {
+          seqNo
+          title
+          startTime
+          endTime
+          isWaitlisted
+          hostType
+          _id
+          createdAt
+          isActive
+          updatedAt
+          description
+          eventType
+          attendees {
+            _id
+          }
+        }
+      }
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
+      }
+    }
+  }
+`;
+
+export const GET_APPOINTMENTS = `
+  query Events(
+    $filter: EventFilter!
+    $search: String
+    $pagination: CursorPaginationInput
+    $sort: EventSortInput
+  ) {
+    events(
+      filter: $filter
+      search: $search
+      pagination: $pagination
+      sort: $sort
+    ) {
+      data {
+        ... on AppointmentEvent {
+          seqNo
+          title
+          startTime
+          endTime
+          isWaitlisted
+          hostType
+          appointment {
+            status
+            medium
+            visitType
+            seqNo
+            _id
+            createdAt
+            updatedAt
+            isActive
+            category
+            event{
+              startTime
+            }
+            patient {
+              version
+              _id
+              createdAt
+              updatedAt
+              isActive
+              seqNo
+              phone
+              email
+              userType
+              profileData {
+                ... on Patient {
+                  firstName
+                  lastName
+                  bio
+                  gender
+                  dob
+                  patientType
+                  category
+                  profilePicture
+                  status
+                  cohort
+                }
+              }
+            }
+            consultant {
+              version
+              _id
+              createdAt
+              updatedAt
+              isActive
+              seqNo
+              phone
+              email
+              userType
+              profileData {
+                ... on Consultant {
+                  firstName
+                  lastName
+                  bio
+                  dob
+                  gender
+                  profilePicture
+                  designation
+                  specialization
+                }
+              }
+            }
+            center {
+              _id
+              seqNo
+              name
+              phone
+              location
+              address {
+                street
+                city
+                state
+                country
+                zip
+              }
+            }
+            treatment {
+              _id
+              version
+              createdAt
+              updatedAt
+              isActive
+              seqNo
+              name
+              internalName
+              price
+              duration
+              description
+            }
+            notes
+          }
+          _id
+          createdAt
+          isActive
+          updatedAt
+          description
+          eventType
+        }
+      }
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
+      }
+    }
+  }
+`;
+
+export const GET_SERVICES = `
+  query Services($centerId: [ObjectID!], $advanceId: ObjectID) {
+    services(centerId: $centerId, advanceId: $advanceId) {
+      _id
+      seqNo
+      name
+      internalName
+      price
+      duration
+      description
+      centers {
+        _id
+        seqNo
+        name
+        phone
+        location
+      }
+    }
+  }
+`;
+
+export const GET_PACKAGES = `
+  query Packages($centerId: [ObjectID!]!) {
+    packages(centerId: $centerId) {
+      _id
+      seqNo
+      name
+      internalName
+      price
+      validity
+      isMultiUser
+      maxUsers
+      description
+      services {
+        _id
+        version
+        createdAt
+        updatedAt
+        isActive
+        seqNo
+        name
+        internalName
+        price
+        duration
+        description
+      }
+      centers {
+        _id
+        version
+        createdAt
+        updatedAt
+        isActive
+        seqNo
+        name
+        phone
+        location
+      }
+    }
+  }
+`;
+
+export const CREATE_ORDER_MUTATION = `
+  mutation CreateOrder($input: CreateOrderInput!) {
+    createOrder(input: $input) {
+      _id
+      razorpayOrderId
+    }
+  }
+`;
+
+export const UPDATE_ORDER_MUTATION = `
+  mutation UpdateOrder($orderId: ObjectID!) {
+    updateOrder(orderId: $orderId) {
+      _id
+      status
+      razorpayOrderId
+      payment {
+        razorpayPaymentId
+      }
     }
   }
 `;

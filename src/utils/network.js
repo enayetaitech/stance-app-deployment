@@ -168,13 +168,14 @@ export const executeMutation = async (mutation, variables = {}) => {
 };
 
 // Generic GraphQL query function
-export const executeQuery = async (query, variables = {}) => {
+export const executeQuery = async (query, variables = {}, options = {}) => {
   try {
     const headers = await getHeaders();
 
     const { data } = await client.query({
       query: gql`${query}`,
       variables,
+      fetchPolicy: options.fetchPolicy || 'network-only', // Default to network-only for fresh data
       context: {
         headers,
       },
@@ -189,7 +190,7 @@ export const executeQuery = async (query, variables = {}) => {
       if (refreshSuccess) {
         console.log('Token refresh successful, retrying query...');
         // Retry the query with new token
-        return executeQuery(query, variables);
+        return executeQuery(query, variables, options);
       } else {
         console.log('Token refresh failed, logging out...');
         await handleLogout();

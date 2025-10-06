@@ -1,11 +1,13 @@
-import React, { useRef, useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Text } from 'react-native';
+import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
+import { View, ScrollView, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import { H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
+import { useAvailableSlots } from '../../hooks/useAvailableSlots';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const TimeSlot = ({ time, onPress, selected }) => {
+const TimeSlot = ({ slot, onPress, selected }) => {
   return (
     <TouchableOpacity
       style={[
@@ -18,14 +20,35 @@ const TimeSlot = ({ time, onPress, selected }) => {
           backgroundColor: selected ? colors.active : 'white',
         }
       ]}
-      onPress={onPress}
+      onPress={() => onPress(slot)}
     >
-      <SmallText style={{ color: selected ? colors.primary : colors.tertiary, fontFamily: fonts.dmSans.semi }}>{time}</SmallText>
+      <SmallText style={{ color: selected ? colors.primary : colors.tertiary, fontFamily: fonts.dmSans.semi }}>{slot.time}</SmallText>
+      {slot.consultantName && (
+        <SmallText style={{ color: selected ? colors.primary : colors.tertiary, fontSize: 10, marginTop: 2 }}>
+          {slot.consultantName}
+        </SmallText>
+      )}
     </TouchableOpacity>
   );
 };
 
-const TimeSlotTable = ({ slots, selectedTime, onTimeSelect }) => {
+const TimeSlotTable = ({ slots, selectedTime, onTimeSelect, loading }) => {
+  if (loading) {
+    return (
+      <View style={[twStyles.center, { paddingVertical: 40 }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <SmallText style={{ marginTop: 8, color: colors.tertiary }}>Loading available slots...</SmallText>
+      </View>
+    );
+  }
+
+  if (!slots || slots.length === 0) {
+    return (
+      <View style={[twStyles.center, { paddingVertical: 40 }]}>
+        <SmallText style={{ color: colors.tertiary }}>No available slots for this date</SmallText>
+      </View>
+    );
+  }
   const rows = [];
   for (let i = 0; i < slots.length; i += 2) {
     rows.push([
@@ -40,17 +63,17 @@ const TimeSlotTable = ({ slots, selectedTime, onTimeSelect }) => {
         <View key={rowIndex} style={{ flexDirection: 'row', marginBottom: 12 }}>
           <View style={{ flex: 1, marginRight: 10 }}>
             <TimeSlot
-              time={row[0].time}
-              selected={selectedTime === row[0].time}
-              onPress={() => onTimeSelect(row[0].time)}
+              slot={row[0]}
+              selected={selectedTime === row[0].id}
+              onPress={onTimeSelect}
             />
           </View>
           {row[1] && (
             <View style={{ flex: 1, marginLeft: 10 }}>
               <TimeSlot
-                time={row[1].time}
-                selected={selectedTime === row[1].time}
-                onPress={() => onTimeSelect(row[1].time)}
+                slot={row[1]}
+                selected={selectedTime === row[1].id}
+                onPress={onTimeSelect}
               />
             </View>
           )}
@@ -60,7 +83,7 @@ const TimeSlotTable = ({ slots, selectedTime, onTimeSelect }) => {
   );
 };
 
-const DateOption = ({ date, day, month, slots, selected, onPress, onLayout }) => {
+const DateOption = ({ date, day, month, slots, selected, onPress, onLayout, loading }) => {
   return (
     <TouchableOpacity
       style={[
@@ -86,7 +109,7 @@ const DateOption = ({ date, day, month, slots, selected, onPress, onLayout }) =>
       <SmallText style={{ 
         color: selected ? colors.primary : colors.tertiary,
       }}>
-        {slots} slots available
+        {loading ? 'Loading...' : `${slots} slots available`}
       </SmallText>
     </TouchableOpacity>
   );
@@ -106,40 +129,117 @@ const generateNextTenDays = () => {
       day: days[date.getDay()],
       date: date.getDate().toString(),
       month: months[date.getMonth()],
-      slots: Math.floor(Math.random() * 4) + 5
+      dateObj: new Date(date),
+      slots: 0 // Will be updated with real data
     });
   }
   return dates;
 };
 
-const timeSlots = [
-  { id: 1, time: '10:00AM - 11:00AM' },
-  { id: 2, time: '11:00AM - 12:00PM' },
-  { id: 3, time: '12:00PM - 1:00PM' },
-  { id: 4, time: '1:00PM - 2:00PM' },
-  { id: 5, time: '2:00PM - 3:00PM' },
-  { id: 6, time: '3:00PM - 4:00PM' },
-  { id: 7, time: '4:00PM - 5:00PM' },
-  { id: 8, time: '5:00PM - 6:00PM' },
-  { id: 9, time: '6:00PM - 7:00PM' },
-  { id: 10, time: '7:00PM - 8:00PM' },
-];
+
 
 export const VisitDetailsSelector = ({ 
   dates = generateNextTenDays(), 
   onDateSelect,
   onTimeSelect,
   selectedTime,
+  selectedCenterId,
+  onTimeSlotsUpdate,
   title = 'Visit details'
 }) => {
   const datesScrollRef = useRef(null);
   const datePositions = useRef({}).current;
   const dateWidths = useRef({}).current;
   const [selectedDate, setSelectedDate] = useState(`${dates[0].day}, ${dates[0].date} ${dates[0].month}`);
+  const [selectedDateObj, setSelectedDateObj] = useState(dates[0].dateObj);
+
+
+  const [centerId, setCenterId] = useState(null);
+  const [datesWithSlots, setDatesWithSlots] = useState(dates);
+  
+  // Get availability slots for selected date
+  const { availableSlots, loading, error } = useAvailableSlots({
+    centerId,
+    date: selectedDateObj,
+    serviceDurationInMinutes: 75,
+    consultantId: null,
+    isReturningUser: false
+  });
+
+  useEffect(() => {
+    if (selectedCenterId && selectedCenterId !== centerId) {
+      console.log('Setting center ID to:', selectedCenterId);
+      setCenterId(selectedCenterId);
+    } else if (!selectedCenterId && !centerId) {
+      loadCenterId();
+    }
+  }, [selectedCenterId]);
+
+  const loadCenterId = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (userDataString) {
+        const userData = JSON.parse(userDataString);
+        const centers = userData.user?.profileData?.centers;
+        if (centers && centers.length > 0) {
+          const centerIdValue = typeof centers[0] === 'string' ? centers[0] : centers[0]._id;
+          console.log('Loading patient center ID:', centerIdValue);
+          setCenterId(centerIdValue);
+        }
+      }
+    } catch (error) {
+      console.log('Error loading center ID:', error);
+    }
+  };
+
+  // Convert availability slots to time slot format
+  const timeSlots = useMemo(() => {
+    return availableSlots.map((slot, index) => {
+      const startTime = new Date(slot.startTime);
+      const endTime = new Date(slot.endTime);
+      const startStr = startTime.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit', 
+        hour12: true 
+      });
+      const endStr = endTime.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit', 
+        hour12: true 
+      });
+      return {
+        id: `${slot.startTime}-${slot.consultantId}`, // Unique ID
+        time: `${startStr} - ${endStr}`,
+        consultantId: slot.consultantId,
+        consultantName: slot.consultantName,
+        startTime: slot.startTime,
+        endTime: slot.endTime
+      };
+    });
+  }, [availableSlots]);
+
+  // Update dates with actual slot counts
+  useEffect(() => {
+    if (centerId) {
+      const updatedDates = dates.map(date => ({
+        ...date,
+        slots: date.dateObj.toDateString() === selectedDateObj.toDateString() ? availableSlots.length : date.slots
+      }));
+      setDatesWithSlots(updatedDates);
+    }
+  }, [availableSlots, selectedDateObj, centerId]);
+
+  // Notify parent component of updated timeSlots
+  useEffect(() => {
+    if (onTimeSlotsUpdate) {
+      onTimeSlotsUpdate(timeSlots);
+    }
+  }, [timeSlots]);
 
   const handleDatePress = (date) => {
     const newSelectedDate = `${date.day}, ${date.date} ${date.month}`;
     setSelectedDate(newSelectedDate);
+    setSelectedDateObj(date.dateObj);
     onDateSelect(newSelectedDate);
     
     if (datesScrollRef.current && datePositions[newSelectedDate] !== undefined) {
@@ -172,13 +272,14 @@ export const VisitDetailsSelector = ({
           }
         ]}
       >
-        {dates.map((date) => (
+        {datesWithSlots.map((date) => (
           <DateOption
             key={date.id}
             day={date.day}
             date={date.date}
             month={date.month}
             slots={date.slots}
+            loading={loading && date.dateObj.toDateString() === selectedDateObj.toDateString()}
             selected={selectedDate === `${date.day}, ${date.date} ${date.month}`}
             onPress={() => handleDatePress(date)}
             onLayout={(event) => handleDateLayout(date, event)}
@@ -190,8 +291,9 @@ export const VisitDetailsSelector = ({
         <TimeSlotTable
           slots={timeSlots}
           selectedTime={selectedTime}
-            onTimeSelect={onTimeSelect}
-          />
+          onTimeSelect={onTimeSelect}
+          loading={loading}
+        />
       </View>
     </View>
   );
