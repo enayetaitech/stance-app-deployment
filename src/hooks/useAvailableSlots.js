@@ -132,26 +132,51 @@ export const useAvailableSlots = ({
 
     console.log('🏥 SLOT ANALYSIS FOR', date.toDateString());
     console.log('📍 Center ID:', centerId);
+    console.log('👨⚕️ Consultant ID:', consultantId || 'All consultants');
     console.log('⏰ Service Duration:', serviceDurationInMinutes, 'minutes');
 
-    // Always fetch fresh data to avoid showing stale slots
-    console.log('🔄 Fetching fresh slot data (no cache)');
+    // Create cache key
+    const cacheKey = `${centerId}-${date.toDateString()}-${consultantId || 'all'}-${serviceDurationInMinutes}`;
+    
+    // Check cache first
+    if (cache.has(cacheKey)) {
+      console.log('💾 Using cached slot data for:', cacheKey);
+      setAvailableSlots(cache.get(cacheKey));
+      return;
+    }
 
+    console.log('🔄 Fetching fresh slot data for:', cacheKey);
     setLoading(true);
     setError(null);
 
     try {
-      // Fetch center appointments
-      const centerAppointmentsData = await executeQuery(GET_APPOINTMENTS_SAFE, {
-        filter: {
-          startDate: startOfDayTime.getTime(),
-          endDate: endOfDayTime.getTime(),
-          eventType: 'APPOINTMENT',
-          host: centerId,
-          hostType: 'CENTER'
-        },
-        pagination: { limit: 1000, direction: 'FORWARD' }
-      });
+      // Fetch appointments - if consultant is selected, get consultant-specific appointments
+      let appointmentsData;
+      if (consultantId) {
+        console.log('👨⚕️ Fetching appointments for specific consultant:', consultantId);
+        appointmentsData = await executeQuery(GET_APPOINTMENTS_SAFE, {
+          filter: {
+            startDate: startOfDayTime.getTime(),
+            endDate: endOfDayTime.getTime(),
+            eventType: 'APPOINTMENT',
+            host: consultantId,
+            hostType: 'USER'
+          },
+          pagination: { limit: 1000, direction: 'FORWARD' }
+        });
+      } else {
+        console.log('🏥 Fetching appointments for entire center:', centerId);
+        appointmentsData = await executeQuery(GET_APPOINTMENTS_SAFE, {
+          filter: {
+            startDate: startOfDayTime.getTime(),
+            endDate: endOfDayTime.getTime(),
+            eventType: 'APPOINTMENT',
+            host: centerId,
+            hostType: 'CENTER'
+          },
+          pagination: { limit: 1000, direction: 'FORWARD' }
+        });
+      }
 
       // Fetch center availability
       const centerAvailabilityData = await executeQuery(GET_AVAILABILITY_EVENTS, {
@@ -174,11 +199,17 @@ export const useAvailableSlots = ({
       });
 
       const allConsultants = consultantsData.users?.data || [];
-      const centerConsultants = allConsultants.filter(c => 
+      let centerConsultants = allConsultants.filter(c => 
         c.isActive === true && c.profileData?.designation === 'Physiotherapist'
       );
       
-      console.log('👥 PHYSIOTHERAPISTS:', centerConsultants.length);
+      // If specific consultant is selected, filter to only that consultant
+      if (consultantId) {
+        centerConsultants = centerConsultants.filter(c => c._id === consultantId);
+        console.log('🎯 SELECTED CONSULTANT:', centerConsultants.length ? centerConsultants[0].profileData?.firstName : 'Not found');
+      } else {
+        console.log('👥 ALL PHYSIOTHERAPISTS:', centerConsultants.length);
+      }
       
       // Process center availability
       const centerEvents = centerAvailabilityData.events?.data || [];
@@ -213,12 +244,20 @@ export const useAvailableSlots = ({
           const consultantName = `${consultant.profileData?.firstName} ${consultant.profileData?.lastName}`;
           
           // Get consultant-specific appointments
-          const rawBookedEvents = centerAppointmentsData.events?.data || [];
-          const consultantAppointments = rawBookedEvents.filter(event => {
-            const isAttendee = event.attendees?.some(attendee => attendee._id === consultant._id);
-            const isHost = event.host === consultant._id;
-            return isAttendee || isHost;
-          });
+          const rawBookedEvents = appointmentsData.events?.data || [];
+          let consultantAppointments;
+          
+          if (consultantId) {
+            // If specific consultant selected, all appointments are for this consultant
+            consultantAppointments = rawBookedEvents;
+          } else {
+            // If no specific consultant, filter appointments for this consultant
+            consultantAppointments = rawBookedEvents.filter(event => {
+              const isAttendee = event.attendees?.some(attendee => attendee._id === consultant._id);
+              const isHost = event.host === consultant._id;
+              return isAttendee || isHost;
+            });
+          }
           
           console.log(`📅 ${consultantName} appointments:`, consultantAppointments.length);
           
@@ -349,7 +388,13 @@ export const useAvailableSlots = ({
       
       console.log('🎯 FINAL SLOT RESULTS:', uniqueSlots.length);
       
-      // Set results without caching to ensure fresh data
+      // Cache the results
+      const newCache = new Map(cache);
+      newCache.set(cacheKey, uniqueSlots);
+      setCache(newCache);
+      console.log('💾 Cached slot data for:', cacheKey);
+      
+      // Set results
       setAvailableSlots(uniqueSlots);
     } catch (err) {
       console.error('Error fetching available slots:', err);
@@ -371,6 +416,9 @@ export const useAvailableSlots = ({
       // Clear all cache and fetch fresh data
       setCache(new Map());
       fetchAvailableSlots();
+    },
+    clearCache: () => {
+      setCache(new Map());
     }
   };
 };

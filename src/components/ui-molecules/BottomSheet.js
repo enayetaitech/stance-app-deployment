@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -19,6 +19,17 @@ const BOTTOM_SHEET_MIN_HEIGHT = 100;
 const DRAG_THRESHOLD = 50;
 
 const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = false }) => {
+  // Ensure title is always a string and handle objects safely
+  const safeTitle = React.useMemo(() => {
+    if (!title) return null;
+    if (typeof title === 'string') return title;
+    if (typeof title === 'number') return String(title);
+    if (typeof title === 'object') {
+      console.warn('BottomSheet received object as title:', title);
+      return 'Select Option';
+    }
+    return String(title);
+  }, [title]);
   const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const opacity = useRef(new Animated.Value(0)).current;
 
@@ -125,7 +136,7 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
                     <View style={styles.handle} />
                   </View>
                   <View style={styles.titleContainer}>
-                    {title && <H3Text style={styles.title}>{title}</H3Text>}
+                    {safeTitle && <H3Text style={styles.title}>{safeTitle}</H3Text>}
                   </View>
                 </>
               )}

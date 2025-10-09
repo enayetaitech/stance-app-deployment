@@ -3,6 +3,7 @@ import { View, StyleSheet, ScrollView, Image, TouchableOpacity, ActivityIndicato
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ContentContainer } from '../ui-atoms/Card';
 import { H1Text, H2Text, BodyText, H3Text, SmallText } from '../ui-atoms/Typography';
+import { TextInputField } from '../ui-atoms/Inputs';
 import GradientLayout from '../layouts/GradientLayout';
 import { Ionicons } from '@expo/vector-icons';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
@@ -12,7 +13,6 @@ import { getAllAppointments } from '../../utils/network';
 import { AppointmentStatus } from '../../generated/graphql';
 import BottomSheet from '../ui-molecules/BottomSheet';
 import AppointmentDetailsSheet from '../ui-molecules/AppointmentDetailsSheet';
-import TimelineSearchSheet from '../ui-molecules/TimelineSearchSheet';
 import { TimelineItem } from '../ui-molecules/TimelineComponents';
 
 const FILTER_TYPES = {
@@ -73,14 +73,7 @@ const TimelineTab = ({ navigation }) => {
   const [loading, setLoading] = useState(true);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [isDetailsSheetVisible, setDetailsSheetVisible] = useState(false);
-  const [isSearchSheetVisible, setSearchSheetVisible] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
-  const searchHistory = [
-    "Glute bridges",
-    "Sumesh Ashokan",
-    "Clamshells"
-  ];
 
   useEffect(() => {
     loadUserData();
@@ -123,31 +116,42 @@ const TimelineTab = ({ navigation }) => {
     }
   };
 
-  const handleSearchResults = (results) => {
-    setSearchResults(results);
+  const filterAppointmentsBySearch = (appointments, searchTerm) => {
+    if (!searchTerm.trim()) return appointments;
+    
+    const lowerSearchTerm = searchTerm.toLowerCase();
+    return appointments.filter(event => {
+      const consultantName = event.appointment?.consultant?.profileData ? 
+        `${event.appointment.consultant.profileData.firstName || ''} ${event.appointment.consultant.profileData.lastName || ''}`.toLowerCase() : '';
+      const treatmentName = event.appointment?.treatment?.name?.toLowerCase() || '';
+      
+      return consultantName.includes(lowerSearchTerm) || treatmentName.includes(lowerSearchTerm);
+    });
   };
 
   const getFilteredAppointments = () => {
-    if (searchValue && searchResults.length > 0) {
-      return searchResults;
+    let filteredEvents = events;
+    
+    // First filter by status
+    if (activeFilter !== FILTER_TYPES.ALL) {
+      const filterConfig = FILTER_CONFIG[activeFilter];
+      if (filterConfig) {
+        if (activeFilter === FILTER_TYPES.UPCOMING) {
+          filteredEvents = events.filter(event => 
+            event.appointment.status !== AppointmentStatus.Cancelled && 
+            event.appointment.status !== AppointmentStatus.Paid && 
+            event.appointment.status !== AppointmentStatus.Visited
+          );
+        } else {
+          filteredEvents = events.filter(event => 
+            filterConfig.statuses.includes(event.appointment.status)
+          );
+        }
+      }
     }
     
-    if (activeFilter === FILTER_TYPES.ALL) return events;
-    
-    const filterConfig = FILTER_CONFIG[activeFilter];
-    if (!filterConfig) return events;
-
-    if (activeFilter === FILTER_TYPES.UPCOMING) {
-      return events.filter(event => 
-        event.appointment.status !== AppointmentStatus.Cancelled && 
-        event.appointment.status !== AppointmentStatus.Paid && 
-        event.appointment.status !== AppointmentStatus.Visited
-      );
-    }
-
-    return events.filter(event => 
-      filterConfig.statuses.includes(event.appointment.status)
-    );
+    // Then filter by search term
+    return filterAppointmentsBySearch(filteredEvents, searchValue);
   };
 
   const handleFilterPress = (filter) => {
@@ -166,15 +170,9 @@ const TimelineTab = ({ navigation }) => {
 
   const handleClearSearch = () => {
     setSearchValue("");
-    setSearchResults([]);
-    handleSearchResults([]);
   };
 
   const rightActions = [
-    {
-      icon: 'search',
-      onPress: () => setSearchSheetVisible(true)
-    },
     {
       icon: 'menu',
       onPress: () => console.log('Menu pressed')
@@ -201,14 +199,28 @@ const TimelineTab = ({ navigation }) => {
             </View>
           ) : (
             <>
-              {searchValue && searchResults.length > 0 && (
+              {/* Search Field */}
+              <View style={[styles.searchContainer, twStyles["mb-16"]]}>
+                <Ionicons name="search" size={20} color={colors.tertiary} style={styles.searchIcon} />
+                <TextInputField
+                  value={searchValue}
+                  onChangeText={setSearchValue}
+                  placeholder="Search by consultant name or appointment name"
+                  style={{ marginBottom: 0, flex: 1 }}
+                  inputStyle={styles.searchInput}
+                />
+                {searchValue ? (
+                  <TouchableOpacity onPress={handleClearSearch} style={styles.clearIcon}>
+                    <Ionicons name="close" size={20} color={colors.tertiary} />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+              
+              {searchValue && getFilteredAppointments().length > 0 && (
                 <View style={[styles.searchPill, twStyles["mb-16"]]}>
                   <BodyText style={styles.searchPillText}>
-                    Showing results with - '{searchValue}'
+                    {getFilteredAppointments().length} result(s) for '{searchValue}'
                   </BodyText>
-                  <TouchableOpacity onPress={handleClearSearch}>
-                    <Ionicons name="close" size={16} color={colors.primary} />
-                  </TouchableOpacity>
                 </View>
               )}
 
@@ -253,19 +265,33 @@ const TimelineTab = ({ navigation }) => {
         )}
       </BottomSheet>
 
-      <TimelineSearchSheet
-        isVisible={isSearchSheetVisible}
-        onClose={() => setSearchSheetVisible(false)}
-        searchValue={searchValue}
-        setSearchValue={setSearchValue}
-        searchHistory={searchHistory}
-        onSearchResults={handleSearchResults}
-      />
+
     </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: colors.borderGradient.start,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+  },
+  searchIcon: {
+    marginRight: 12,
+  },
+  searchInput: {
+    borderWidth: 0,
+    padding: 0,
+    margin: 0,
+  },
+  clearIcon: {
+    marginLeft: 12,
+    padding: 4,
+  },
   filterButton: {
     flexDirection: 'row',
     alignItems: 'center',

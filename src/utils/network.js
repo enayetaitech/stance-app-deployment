@@ -12,7 +12,9 @@ import {
   CREATE_APPOINTMENT_MUTATION,
   GET_ALL_APPOINTMENTS,
   GET_APPOINTMENT_BY_ID,
-  GET_USER_PROFILE
+  GET_USER_PROFILE,
+  GET_CONSULTANTS,
+  GET_SERVICES
 } from './queries';
 
 const BASE_URL = 'https://devapi.stance.health/graphql';
@@ -258,4 +260,52 @@ export const createAppointment = async (input) => {
 export const getUserProfile = async (userId) => {
   console.log('Getting user profile for userId:', userId);
   return executeQuery(GET_USER_PROFILE, { userId: userId });
+};
+
+export const getConsultants = async (centerId) => {
+  console.log('🚀 === NETWORK.JS getConsultants CALLED ===');
+  console.log('📍 Input centerId:', centerId);
+  console.log('📋 Query variables:', {
+    userType: 'CONSULTANT',
+    centerId: [centerId],
+    pagination: { limit: 50 }
+  });
+  
+  try {
+    const result = await executeQuery(GET_CONSULTANTS, {
+      userType: 'CONSULTANT',
+      centerId: [centerId],
+      pagination: { limit: 50 }
+    });
+    
+    console.log('✅ === NETWORK.JS getConsultants RESPONSE ===');
+    console.log('📦 Raw result:', JSON.stringify(result, null, 2));
+    console.log('📊 Result type:', typeof result);
+    console.log('📊 Result keys:', Object.keys(result || {}));
+    console.log('📊 Data array length:', result?.data?.length || 0);
+    
+    if (result?.data) {
+      console.log('👥 Users in response:');
+      result.data.forEach((user, index) => {
+        console.log(`👤 User ${index + 1}:`, {
+          id: user._id,
+          userType: user.userType,
+          firstName: user.profileData?.firstName,
+          lastName: user.profileData?.lastName
+        });
+      });
+    }
+    
+    return result;
+  } catch (error) {
+    console.log('❌ === NETWORK.JS getConsultants ERROR ===');
+    console.error('💥 Error:', error);
+    throw error;
+  }
+};
+
+export const getServices = async (centerId) => {
+  return executeQuery(GET_SERVICES, {
+    centerId: [centerId]
+  });
 };

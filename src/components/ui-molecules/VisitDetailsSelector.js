@@ -83,7 +83,7 @@ const TimeSlotTable = ({ slots, selectedTime, onTimeSelect, loading }) => {
   );
 };
 
-const DateOption = ({ date, day, month, slots, selected, onPress, onLayout, loading }) => {
+const DateOption = ({ date, day, month, slots, selected, onPress, onLayout, loading, disabled }) => {
   return (
     <TouchableOpacity
       style={[
@@ -94,10 +94,12 @@ const DateOption = ({ date, day, month, slots, selected, onPress, onLayout, load
           paddingHorizontal: 16,
           paddingVertical: 8,
           marginRight: 8,
+          opacity: disabled ? 0.5 : 1,
         }
       ]}
-      onPress={onPress}
+      onPress={disabled ? undefined : onPress}
       onLayout={onLayout}
+      disabled={disabled}
     >
       <BodyText style={{ 
         color: selected ? colors.primary : colors.tertiary,
@@ -144,27 +146,77 @@ export const VisitDetailsSelector = ({
   onTimeSelect,
   selectedTime,
   selectedCenterId,
+  selectedConsultantId,
   onTimeSlotsUpdate,
-  title = 'Visit details'
+  title = 'Visit details',
+  initialSelectedDate = null
 }) => {
   const datesScrollRef = useRef(null);
   const datePositions = useRef({}).current;
   const dateWidths = useRef({}).current;
-  const [selectedDate, setSelectedDate] = useState(`${dates[0].day}, ${dates[0].date} ${dates[0].month}`);
-  const [selectedDateObj, setSelectedDateObj] = useState(dates[0].dateObj);
+  
+  // Use initialSelectedDate if provided, otherwise default to today
+  const defaultDate = initialSelectedDate ? 
+    (() => {
+      // If initialSelectedDate is already in the format "Mon, 25 Nov", use it directly
+      if (typeof initialSelectedDate === 'string' && initialSelectedDate.includes(',')) {
+        // Find matching date object from dates array
+        const matchingDate = dates.find(d => `${d.day}, ${d.date} ${d.month}` === initialSelectedDate);
+        return {
+          formatted: initialSelectedDate,
+          dateObj: matchingDate ? matchingDate.dateObj : dates[0].dateObj
+        };
+      }
+      // Otherwise parse as Date object
+      const date = new Date(initialSelectedDate);
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return {
+        formatted: `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]}`,
+        dateObj: date
+      };
+    })() : 
+    {
+      formatted: `${dates[0].day}, ${dates[0].date} ${dates[0].month}`,
+      dateObj: dates[0].dateObj
+    };
+  
+  const [selectedDate, setSelectedDate] = useState(defaultDate.formatted);
+  const [selectedDateObj, setSelectedDateObj] = useState(defaultDate.dateObj);
 
 
   const [centerId, setCenterId] = useState(null);
   const [datesWithSlots, setDatesWithSlots] = useState(dates);
+  const [slotCounts, setSlotCounts] = useState(new Map()); // Persistent slot counts
   
   // Get availability slots for selected date
   const { availableSlots, loading, error } = useAvailableSlots({
     centerId,
     date: selectedDateObj,
     serviceDurationInMinutes: 75,
-    consultantId: null,
+    consultantId: selectedConsultantId,
     isReturningUser: false
   });
+
+  // Log when consultant changes to track slot refresh
+  // Update selected date when initialSelectedDate prop changes
+  useEffect(() => {
+    if (initialSelectedDate && initialSelectedDate !== selectedDate) {
+      console.log('📅 VisitDetailsSelector: Updating selected date to:', initialSelectedDate);
+      if (typeof initialSelectedDate === 'string' && initialSelectedDate.includes(',')) {
+        const matchingDate = dates.find(d => `${d.day}, ${d.date} ${d.month}` === initialSelectedDate);
+        if (matchingDate) {
+          setSelectedDate(initialSelectedDate);
+          setSelectedDateObj(matchingDate.dateObj);
+        }
+      }
+    }
+  }, [initialSelectedDate]);
+
+  useEffect(() => {
+    console.log('🔄 VisitDetailsSelector: Consultant changed to:', selectedConsultantId);
+    console.log('🔄 This will trigger useAvailableSlots refresh');
+  }, [selectedConsultantId]);
 
   useEffect(() => {
     if (selectedCenterId && selectedCenterId !== centerId) {
@@ -218,16 +270,44 @@ export const VisitDetailsSelector = ({
     });
   }, [availableSlots]);
 
-  // Update dates with actual slot counts
+  // Update dates with actual slot counts and persist them
   useEffect(() => {
-    if (centerId) {
-      const updatedDates = dates.map(date => ({
-        ...date,
-        slots: date.dateObj.toDateString() === selectedDateObj.toDateString() ? availableSlots.length : date.slots
-      }));
+    if (centerId && !loading) {
+      const dateKey = `${selectedDateObj.toDateString()}-${selectedCenterId}-${selectedConsultantId || 'all'}`;
+      const newSlotCounts = new Map(slotCounts);
+      newSlotCounts.set(dateKey, availableSlots.length);
+      setSlotCounts(newSlotCounts);
+      
+      console.log('💾 Persisting slot count:', availableSlots.length, 'for date:', dateKey);
+      
+      const updatedDates = dates.map(date => {
+        const currentDateKey = `${date.dateObj.toDateString()}-${selectedCenterId}-${selectedConsultantId || 'all'}`;
+        const persistedCount = newSlotCounts.get(currentDateKey);
+        
+        return {
+          ...date,
+          slots: persistedCount !== undefined ? persistedCount : date.slots
+        };
+      });
       setDatesWithSlots(updatedDates);
     }
-  }, [availableSlots, selectedDateObj, centerId]);
+  }, [availableSlots, selectedDateObj, centerId, loading, selectedCenterId, selectedConsultantId]);
+
+  // Update slot counts when consultant/center changes
+  useEffect(() => {
+    if (centerId) {
+      const updatedDates = dates.map(date => {
+        const dateKey = `${date.dateObj.toDateString()}-${selectedCenterId}-${selectedConsultantId || 'all'}`;
+        const persistedCount = slotCounts.get(dateKey);
+        
+        return {
+          ...date,
+          slots: persistedCount !== undefined ? persistedCount : 0
+        };
+      });
+      setDatesWithSlots(updatedDates);
+    }
+  }, [selectedCenterId, selectedConsultantId, slotCounts]);
 
   // Notify parent component of updated timeSlots
   useEffect(() => {
@@ -272,19 +352,26 @@ export const VisitDetailsSelector = ({
           }
         ]}
       >
-        {datesWithSlots.map((date) => (
-          <DateOption
-            key={date.id}
-            day={date.day}
-            date={date.date}
-            month={date.month}
-            slots={date.slots}
-            loading={loading && date.dateObj.toDateString() === selectedDateObj.toDateString()}
-            selected={selectedDate === `${date.day}, ${date.date} ${date.month}`}
-            onPress={() => handleDatePress(date)}
-            onLayout={(event) => handleDateLayout(date, event)}
-          />
-        ))}
+        {datesWithSlots.map((date) => {
+          const isCurrentDate = date.dateObj.toDateString() === selectedDateObj.toDateString();
+          const isDateLoading = loading && isCurrentDate;
+          const isOtherDateDisabled = loading && !isCurrentDate;
+          
+          return (
+            <DateOption
+              key={date.id}
+              day={date.day}
+              date={date.date}
+              month={date.month}
+              slots={date.slots}
+              loading={isDateLoading}
+              selected={selectedDate === `${date.day}, ${date.date} ${date.month}`}
+              onPress={() => handleDatePress(date)}
+              onLayout={(event) => handleDateLayout(date, event)}
+              disabled={isOtherDateDisabled}
+            />
+          );
+        })}
       </ScrollView>
 
       <View style={[twStyles["px-20"], twStyles["mt-16"]]}>
