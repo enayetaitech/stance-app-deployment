@@ -7,10 +7,8 @@ export const twStyles = StyleSheet.create({
     flex: 1,
   },
   row: {
-    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    textAlignVertical: 'center',
   },
   "basis-1/2": {
     flexBasis: '50%',
@@ -43,8 +41,6 @@ export const twStyles = StyleSheet.create({
   "grid-2": {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 20,
-    rowGap: 16,
   },
 
   // Margins
@@ -206,7 +202,5 @@ export const twStyles = StyleSheet.create({
     textAlign: 'right',
   },
 
-  "gap-6": {
-    gap: 6,
-  },
+
 });

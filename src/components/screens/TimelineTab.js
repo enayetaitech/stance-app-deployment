@@ -224,7 +224,7 @@ const TimelineTab = ({ navigation }) => {
                 </View>
               )}
 
-              <View style={[twStyles.row, twStyles["mb-20"], twStyles["gap-6"]]}>
+              <View style={[twStyles.row, twStyles["mb-20"]]}>
                 {Object.entries(FILTER_CONFIG).map(([filter, config]) => (
                   <StatusFilter 
                     key={filter}
@@ -301,6 +301,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
     borderWidth: 1,
     borderColor: colors.borderGradient.start,
+    marginRight: 6,
   },
   filterDot: {
     width: 16,

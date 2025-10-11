@@ -69,7 +69,8 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontSize: 20,
-    fontFamily: fonts.unbounded.medium,
+    fontFamily: fonts.unbounded.regular,
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 0,
     lineHeight: 24,
@@ -83,7 +84,6 @@ const styles = StyleSheet.create({
   headerIcons: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
   },
   iconButton: {
     width: 40,

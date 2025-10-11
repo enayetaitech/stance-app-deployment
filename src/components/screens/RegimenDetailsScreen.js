@@ -24,9 +24,11 @@ const SectionHeader = ({ icon, title }) => (
 );
 
 const RegimenDetailsScreen = ({ navigation, route }) => {
-  // Sample data - in a real app, this would come from route.params
-  const regimenData = {
-    id: 1,
+  const { regimenId, regimen } = route.params || {};
+  
+  // Use passed regimen data or fallback to sample data
+  const regimenData = regimen || {
+    id: regimenId || 1,
     title: 'Regimen 1',
     description: 'some details about Regimen 1 will come here to describe it and explain remedies.',
     completedExercises: [
@@ -41,16 +43,33 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
   };
 
   const handleProceedToExercise = () => {
-    // Navigate to exercise screen
-    console.log('Proceeding to exercise...');
+    if (!regimenData?.pendingExercises?.length) {
+      console.warn('No pending exercises available');
+      return;
+    }
+    // Navigate to exercise screen with regimen data
+    console.log('Proceeding to exercise...', regimenData.id);
+    // navigation.navigate('ExerciseScreen', { regimenId: regimenData.id });
+  };
+
+  const handleExercisePress = (exercise) => {
+    if (!exercise?.name) {
+      console.warn('Invalid exercise data:', exercise);
+      return;
+    }
+    console.log(`Selected exercise: ${exercise.name}`);
+    // Handle exercise selection logic here
   };
 
   const formatExercises = (exercises, isPending = false) => {
-    return exercises.map(exercise => ({
-      title: exercise.name,
-      description: `Reps: ${exercise.reps}`,
+    if (!Array.isArray(exercises)) return [];
+    
+    return exercises.map((exercise, index) => ({
+      title: exercise.name || 'Unknown Exercise',
+      description: `Reps: ${exercise.reps || 0}`,
       leftElement: <ExerciseImage name={exercise.name} />,
-      onPress: isPending ? () => console.log(`Selected exercise: ${exercise.name}`) : undefined
+      onPress: isPending ? () => handleExercisePress(exercise) : undefined,
+      key: `${exercise.name}-${index}`
     }));
   };
 
@@ -66,7 +85,7 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
             {regimenData.description}
           </BodyText>
 
-          {regimenData.completedExercises.length > 0 && (
+          {regimenData.completedExercises?.length > 0 && (
             <View style={styles.section}>
               <SectionHeader 
                 icon="checkmark-circle" 
@@ -78,7 +97,7 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
             </View>
           )}
 
-          {regimenData.pendingExercises.length > 0 && (
+          {regimenData.pendingExercises?.length > 0 && (
             <View style={styles.section}>
               <SectionHeader 
                 icon="time" 

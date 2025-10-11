@@ -577,6 +577,12 @@ export const GET_CONSULTANTS =`
             }
             services {
               _id
+              seqNo
+              name
+              internalName
+              price
+              duration
+              description
             }
           }
           ... on Staff {
@@ -926,6 +932,151 @@ export const UPDATE_ORDER_MUTATION = `
       razorpayOrderId
       payment {
         razorpayPaymentId
+      }
+    }
+  }
+`;
+
+export const GET_USER_PACKAGES = `
+  query UserPackages($userId: ObjectID!) {
+    userPackages(userId: $userId) {
+      _id
+      name
+      price
+      validity
+      isActive
+      services {
+        _id
+        name
+        price
+        duration
+        description
+      }
+    }
+  }
+`;
+
+export const GET_CONSULTANT_SERVICES = `
+  query User($userId: ObjectID!) {
+    user(userId: $userId) {
+      _id
+      profileData {
+        ... on Consultant {
+          services {
+            _id
+            seqNo
+            name
+            internalName
+            price
+            duration
+            description
+          }
+        }
+      }
+    }
+  }
+`;
+
+export const GET_ADVANCES = `
+  query Advances(
+    $filter: AdvanceFilter!
+    $search: String
+    $pagination: CursorPaginationInput
+    $sort: AdvanceSortInput
+  ) {
+    advances(
+      filter: $filter
+      search: $search
+      pagination: $pagination
+      sort: $sort
+    ) {
+      data {
+        currentBalance
+        advance {
+          _id
+          version
+          createdAt
+          updatedAt
+          isActive
+          total
+          footer
+          notes
+          pdfUrl
+          patient {
+            _id
+            seqNo
+            phone
+            email
+            userType
+            profileData {
+              ... on Patient {
+                firstName
+                lastName
+                bio
+                gender
+                dob
+                patientType
+                category
+                profilePicture
+                status
+                cohort
+              }
+            }
+          }
+          receipt {
+            _id
+            seqNo
+            payment {
+              ... on Payment {
+                mode
+                type
+                razorpayPaymentId
+                transactionId
+              }
+            }
+            createdAt
+          }
+          itemsWithBalance {
+            currentBalance
+            advanceItem {
+              type
+              amount
+              validTill
+              item {
+                _id
+                name
+              }
+              associatedPatients {
+                amount
+                currentBalance
+                patient {
+                  version
+                  _id
+                  phone
+                  seqNo
+                  email
+                  profileData {
+                    ... on Patient {
+                      firstName
+                      lastName
+                      bio
+                      gender
+                      dob
+                      status
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
       }
     }
   }

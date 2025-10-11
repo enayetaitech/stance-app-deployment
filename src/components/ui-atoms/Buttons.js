@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.borderGradient.start,
   },
   primaryButton: {
-    display: 'flex',
+
     flexDirection: 'row',
     paddingVertical: 8,
     paddingHorizontal: 8,

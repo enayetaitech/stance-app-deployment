@@ -10,14 +10,14 @@ import { twStyles } from '../../theme/utils';
  */
 const GradientLayout = ({ children }) => {
   return (
-    <View>
+    <View style={{ flex: 1 }}>
       <LinearGradient
         colors={[colors.backgroundGradient.start, colors.backgroundGradient.end]} // Updated gradient colors
-        style={[twStyles["w-full"], twStyles["h-full"]]}
+        style={{ flex: 1 }}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }} // Vertical gradient (top to bottom)
       >
-        <SafeAreaView style={[twStyles["flex-1"]]}>
+        <SafeAreaView style={{ flex: 1 }}>
           {children}
         </SafeAreaView>
       </LinearGradient>
