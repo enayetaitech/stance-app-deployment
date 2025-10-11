@@ -38,7 +38,7 @@ const RegimenCard = ({ regimen, onPress }) => (
   >
     <View style={styles.regimenHeader}>
       <View style={styles.regimenHeaderText}>
-        <BodyText style={{ fontFamily: fonts.dmSans, fontWeight: '500' }}>{regimen.title}</BodyText>
+        <BodyText style={{ fontFamily: fonts.dmSans.medium }}>{regimen.title}</BodyText>
         <SmallText style={styles.durationText}> 
           <Ionicons name="time" size={12} color="#6B6B6B" /> {regimen.duration}
         </SmallText>
@@ -64,6 +64,8 @@ const RegimenTab = ({ navigation }) => {
   const filterWidths = useRef({}).current;
 
   const handleFilterPress = (filter) => {
+    if (filter === activeFilter) return;
+    
     setActiveFilter(filter);
     // Scroll to the position of the selected filter
     if (filterScrollRef.current && filterPositions[filter] !== undefined) {
@@ -82,7 +84,11 @@ const RegimenTab = ({ navigation }) => {
   };
 
   const handleRegimenPress = (regimen) => {
-    navigation.navigate('RegimenDetails', { regimenId: regimen.id });
+    if (!regimen?.id) {
+      console.warn('Invalid regimen data:', regimen);
+      return;
+    }
+    navigation.navigate('RegimenDetails', { regimenId: regimen.id, regimen });
   };
 
   const renderRegimenSection = (title, regimens) => {
@@ -102,15 +108,21 @@ const RegimenTab = ({ navigation }) => {
   };
 
   const getFilteredRegimens = () => {
+    if (!SAMPLE_REGIMEN_DATA) return {};
+    
     switch (activeFilter) {
       case 'notStarted':
-        return { notStarted: SAMPLE_REGIMEN_DATA.notStarted };
+        return { notStarted: SAMPLE_REGIMEN_DATA.notStarted || [] };
       case 'completed':
-        return { completed: SAMPLE_REGIMEN_DATA.completed };
+        return { completed: SAMPLE_REGIMEN_DATA.completed || [] };
       case 'inProgress':
-        return { inProgress: SAMPLE_REGIMEN_DATA.inProgress };
+        return { inProgress: SAMPLE_REGIMEN_DATA.inProgress || [] };
       default:
-        return SAMPLE_REGIMEN_DATA;
+        return {
+          inProgress: SAMPLE_REGIMEN_DATA.inProgress || [],
+          completed: SAMPLE_REGIMEN_DATA.completed || [],
+          notStarted: SAMPLE_REGIMEN_DATA.notStarted || []
+        };
     }
   };
 
@@ -135,30 +147,38 @@ const RegimenTab = ({ navigation }) => {
               style={styles.filterScroll}
               contentContainerStyle={styles.filterContainer}
             >
-              <StatusFilter 
-                title="All" 
-                active={activeFilter === 'all'} 
-                onPress={() => handleFilterPress('all')}
-                onLayout={(event) => handleFilterLayout('all', event)}
-              />
-              <StatusFilter 
-                title="Not Started" 
-                active={activeFilter === 'notStarted'} 
-                onPress={() => handleFilterPress('notStarted')}
-                onLayout={(event) => handleFilterLayout('notStarted', event)}
-              />
-              <StatusFilter 
-                title="Completed" 
-                active={activeFilter === 'completed'} 
-                onPress={() => handleFilterPress('completed')}
-                onLayout={(event) => handleFilterLayout('completed', event)}
-              />
-              <StatusFilter 
-                title="In-Progress" 
-                active={activeFilter === 'inProgress'} 
-                onPress={() => handleFilterPress('inProgress')}
-                onLayout={(event) => handleFilterLayout('inProgress', event)}
-              />
+              <View style={styles.filterItem}>
+                <StatusFilter 
+                  title="All" 
+                  active={activeFilter === 'all'} 
+                  onPress={() => handleFilterPress('all')}
+                  onLayout={(event) => handleFilterLayout('all', event)}
+                />
+              </View>
+              <View style={styles.filterItem}>
+                <StatusFilter 
+                  title="Not Started" 
+                  active={activeFilter === 'notStarted'} 
+                  onPress={() => handleFilterPress('notStarted')}
+                  onLayout={(event) => handleFilterLayout('notStarted', event)}
+                />
+              </View>
+              <View style={styles.filterItem}>
+                <StatusFilter 
+                  title="Completed" 
+                  active={activeFilter === 'completed'} 
+                  onPress={() => handleFilterPress('completed')}
+                  onLayout={(event) => handleFilterLayout('completed', event)}
+                />
+              </View>
+              <View style={styles.filterItem}>
+                <StatusFilter 
+                  title="In-Progress" 
+                  active={activeFilter === 'inProgress'} 
+                  onPress={() => handleFilterPress('inProgress')}
+                  onLayout={(event) => handleFilterLayout('inProgress', event)}
+                />
+              </View>
             </ScrollView>
           </View>
 
@@ -174,13 +194,16 @@ const RegimenTab = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  scrollView: {
+    flex: 1,
+  },
   contentContainer: {
     padding: 20,
     paddingTop: 0,
   },
   greeting: {
     fontSize: 20,
-    fontWeight: 'regular',
+    fontWeight: 'normal',
     color: colors.primary,
     marginBottom: 0,
   },
@@ -207,7 +230,6 @@ const styles = StyleSheet.create({
   },
   filterContainer: {
     paddingRight: 20,
-    gap: 12,
     flexDirection: 'row',
   },
   filterButton: {
@@ -221,12 +243,12 @@ const styles = StyleSheet.create({
   },
   filterText: {
     color: '#6B6B6B',
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.regular,
     fontWeight: '400',
   },
   filterTextActive: {
     color: '#FFFFFF',
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.medium,
     fontWeight: '500',
   },
   section: {
@@ -253,7 +275,6 @@ const styles = StyleSheet.create({
   durationText: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
     color: '#6B6B6B',
     fontSize: 12,
     marginBottom: 0,
@@ -266,12 +287,12 @@ const styles = StyleSheet.create({
   exerciseList: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
   },
   exerciseItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    marginRight: 12,
+    marginBottom: 8,
   },
   exerciseDot: {
     width: 8,
@@ -289,7 +310,9 @@ const styles = StyleSheet.create({
   regimenHeaderText: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+  },
+  filterItem: {
+    marginRight: 12,
   },
 });
 

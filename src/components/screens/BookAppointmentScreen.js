@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, Alert, TouchableOpacity } from 'react-native';
+import { View, ScrollView, Alert, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { ContentContainer, Card } from '../ui-atoms/Card';
 import { H3Text, SmallText, BodyText } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
@@ -9,13 +9,14 @@ import BottomSheet from '../ui-molecules/BottomSheet';
 import LocationSelector from '../ui-molecules/LocationSelector';
 import { SessionTypeSelector } from '../ui-molecules/SessionTypeSelector';
 import { SessionDetailsSelector } from '../ui-molecules/SessionDetailsSelector';
-import { getCenters, createAppointment, getConsultants, getServices } from '../../utils/network';
+import { getCenters, createAppointment, getConsultants, getServices, getPackages, getUserAdvances } from '../../utils/network';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { VisitDetailsSelector } from '../ui-molecules/VisitDetailsSelector';
 import { Ionicons } from '@expo/vector-icons';
+import { TextInput } from 'react-native';
 
 const BookAppointmentScreen = ({ navigation }) => {
   const [sessionType, setSessionType] = useState('in-person');
@@ -45,6 +46,15 @@ const BookAppointmentScreen = ({ navigation }) => {
   const [isLoadingConsultants, setIsLoadingConsultants] = useState(false);
   const [isLoadingServices, setIsLoadingServices] = useState(false);
   const [shouldLoadSlots, setShouldLoadSlots] = useState(false);
+  const [userPackages, setUserPackages] = useState([]);
+  const [consultantServices, setConsultantServices] = useState([]);
+  const [centerServices, setCenterServices] = useState([]);
+  const [availableServices, setAvailableServices] = useState([]);
+  const [packageServices, setPackageServices] = useState([]);
+  const [nonPackageServices, setNonPackageServices] = useState([]);
+  const [consultantSearch, setConsultantSearch] = useState('');
+  const [serviceSearch, setServiceSearch] = useState('');
+  const [serviceFilter, setServiceFilter] = useState(null); // 'package', 'non-package', null for no filter
 
   useEffect(() => {
     loadPatientCenter();
@@ -54,14 +64,54 @@ const BookAppointmentScreen = ({ navigation }) => {
     if (patientCenter) {
       fetchCenters();
       fetchInitialData();
+      // Fetch user packages once on load
+      fetchUserPackagesAndReturn().then(packageIds => {
+        setUserPackages(packageIds);
+      });
     }
   }, [patientCenter]);
+
+  // Initialize shouldLoadSlots when both center and consultant are available
+  useEffect(() => {
+    if (selectedCenterId && selectedConsultant) {
+      console.log('🔄 === INITIALIZING SLOTS ===');
+      console.log('🔄 Center ID:', selectedCenterId);
+      console.log('🔄 Consultant ID:', selectedConsultant._id);
+      setShouldLoadSlots(true);
+      console.log('🔄 shouldLoadSlots initialized to true');
+    } else {
+      setShouldLoadSlots(false);
+      console.log('🔄 shouldLoadSlots set to false - missing center or consultant');
+    }
+  }, [selectedCenterId, selectedConsultant]);
+
+
 
   useEffect(() => {
     console.log('🔄 === CONSULTANTS STATE CHANGED ===');
     console.log('📊 New consultants length:', consultants.length);
     console.log('📋 New consultants array:', consultants);
   }, [consultants]);
+
+  useEffect(() => {
+    console.log('🏥 === CENTER SERVICES STATE CHANGED ===');
+    console.log('📊 New center services length:', centerServices.length);
+    console.log('📋 Center services array:', centerServices.map(s => ({ id: s._id, name: s.name })));
+  }, [centerServices]);
+
+  useEffect(() => {
+    console.log('🔧 === SERVICES STATE CHANGED ===');
+    console.log('📊 New services length:', services.length);
+    console.log('📋 Services array reference:', services);
+    console.log('🔧 Services state updated at:', new Date().toISOString());
+    
+    if (services.length > 0) {
+      console.log('✅ Services are now available for rendering');
+      console.log('✅ First 3 services:', services.slice(0, 3).map(s => s.name));
+    } else {
+      console.log('⚠️ Services state is empty');
+    }
+  }, [services]);
 
   const loadPatientCenter = async () => {
     try {
@@ -124,15 +174,14 @@ const BookAppointmentScreen = ({ navigation }) => {
           console.log('👨⚕️ Filtered consultants:', actualConsultants.length);
           
           setConsultants(actualConsultants);
-          
-          // Don't auto-select consultant, but load slots for all consultants in center
-          console.log('🎯 Loading slots for all consultants in center');
-          setShouldLoadSlots(true);
         } else {
           console.log('⚠️ No consultants found in initial response');
           setConsultants([]);
         }
         setIsLoadingConsultants(false);
+        
+        // Fetch center services
+        await fetchCenterServices(selectedCenterId);
       }
     } catch (error) {
       console.error('❌ Error fetching initial data:', error);
@@ -190,6 +239,9 @@ const BookAppointmentScreen = ({ navigation }) => {
       
       setIsLoadingConsultants(false);
       
+      // Also fetch services for this center
+      await fetchServicesForCenter(centerId);
+      
     } catch (error) {
       console.error('❌ Error fetching consultants:', error);
       setConsultants([]);
@@ -197,6 +249,333 @@ const BookAppointmentScreen = ({ navigation }) => {
       setShouldLoadSlots(false);
     }
   };
+
+  const fetchCenterServices = async (centerId) => {
+    try {
+      console.log('🏥 === FETCHING CENTER SERVICES ===');
+      console.log('🏥 Center ID:', centerId);
+      
+      const response = await getServices(centerId);
+      
+      console.log('🏥 === RAW API RESPONSE ===');
+      console.log('🏥 Full response:', JSON.stringify(response, null, 2));
+      console.log('🏥 Response type:', typeof response);
+      console.log('🏥 Response keys:', Object.keys(response || {}));
+      console.log('🏥 Services array:', response?.services);
+      console.log('🏥 Services length:', response?.services?.length || 0);
+      
+      if (response && response.services && Array.isArray(response.services) && response.services.length > 0) {
+        console.log('✅ Services found, processing...');
+        response.services.forEach((service, index) => {
+          console.log(`🏥 ${index + 1}. ${service.name} (ID: ${service._id}) - ₹${service.price}`);
+        });
+        setCenterServices(response.services);
+        console.log('✅ Center services state updated with', response.services.length, 'services');
+      } else {
+        console.log('⚠️ No services found - response structure:', {
+          hasResponse: !!response,
+          hasServices: !!response?.services,
+          isArray: Array.isArray(response?.services),
+          length: response?.services?.length
+        });
+        setCenterServices([]);
+      }
+    } catch (error) {
+      console.error('❌ Error fetching center services:', error);
+      console.error('❌ Error details:', JSON.stringify(error, null, 2));
+      setCenterServices([]);
+    }
+  };
+
+  const fetchUserPackagesAndReturn = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (!userDataString) {
+        console.log('⚠️ No user data found');
+        setUserPackages([]);
+        return [];
+      }
+      
+      const userData = JSON.parse(userDataString);
+      const userId = userData.user?._id;
+      
+      if (!userId) {
+        console.log('⚠️ No user ID found');
+        setUserPackages([]);
+        return [];
+      }
+      
+      console.log('📦 Fetching user advances for userId:', userId);
+      const advancesResponse = await getUserAdvances(userId);
+      
+      if (!advancesResponse.advances?.data) {
+        console.log('📦 No advances found');
+        setUserPackages([]);
+        return [];
+      }
+      
+      // Find package IDs from advances
+      const packageIds = [];
+      advancesResponse.advances.data.forEach((advance, advanceIndex) => {
+        advance.advance.itemsWithBalance?.forEach((itemWithBalance, itemIndex) => {
+          const item = itemWithBalance.advanceItem;
+          if (item.type === 'PACKAGE' && item.item?._id) {
+            packageIds.push(item.item._id);
+          }
+        });
+      });
+      
+      if (packageIds.length === 0) {
+        console.log('📦 No package IDs found in advances');
+        setUserPackages([]);
+        return [];
+      }
+      
+      // Fetch package details to get services
+      const packageServiceIds = new Set();
+      for (const packageId of packageIds) {
+        try {
+          const packageResponse = await getPackages(selectedCenterId);
+          if (packageResponse.packages) {
+            const userPackage = packageResponse.packages.find(pkg => pkg._id === packageId);
+            if (userPackage && userPackage.services) {
+              console.log(`📦 Package "${userPackage.name}" has ${userPackage.services.length} services:`);
+              userPackage.services.forEach(service => {
+                const serviceId = typeof service === 'string' ? service : service._id || service;
+                console.log(`  📦 Service ID: ${serviceId}`);
+                packageServiceIds.add(serviceId);
+              });
+            }
+          }
+        } catch (error) {
+          console.error('❌ Error fetching package details:', error);
+        }
+      }
+      
+      const serviceIdsArray = Array.from(packageServiceIds);
+      console.log('📦 === FINAL PACKAGE SERVICE IDS ===');
+      console.log('📦 Total unique service IDs:', serviceIdsArray.length);
+      serviceIdsArray.forEach((serviceId, index) => {
+        console.log(`📦 ${index + 1}. Service ID: ${serviceId}`);
+      });
+      
+      setUserPackages(serviceIdsArray);
+      return serviceIdsArray;
+    } catch (error) {
+      console.error('❌ Error fetching user packages:', error);
+      setUserPackages([]);
+      return [];
+    }
+  };
+
+  const fetchUserPackages = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (!userDataString) {
+        console.log('⚠️ No user data found');
+        setUserPackages([]);
+        return;
+      }
+      
+      const userData = JSON.parse(userDataString);
+      const userId = userData.user?._id;
+      
+      if (!userId) {
+        console.log('⚠️ No user ID found');
+        setUserPackages([]);
+        return;
+      }
+      
+      console.log('📦 Fetching user advances for userId:', userId);
+      const advancesResponse = await getUserAdvances(userId);
+      
+      console.log('📦 === RAW ADVANCES RESPONSE ===');
+      console.log('📦 Full response:', JSON.stringify(advancesResponse, null, 2));
+      
+      if (!advancesResponse.advances?.data) {
+        console.log('📦 No advances found');
+        setUserPackages([]);
+        return;
+      }
+      
+      // Find package IDs from advances
+      const packageIds = [];
+      advancesResponse.advances.data.forEach((advance, advanceIndex) => {
+        console.log(`📦 Advance ${advanceIndex + 1}:`, {
+          id: advance.advance._id,
+          patient: advance.advance.patient,
+          itemsWithBalanceCount: advance.advance?.itemsWithBalance?.length || 0
+        });
+        
+        advance.advance.itemsWithBalance?.forEach((itemWithBalance, itemIndex) => {
+          const item = itemWithBalance.advanceItem;
+          console.log(`  📦 Item ${itemIndex + 1}:`, {
+            type: item.type,
+            itemId: item.item?._id,
+            itemName: item.item?.name,
+            amount: item.amount
+          });
+          
+          if (item.type === 'PACKAGE' && item.item?._id) {
+            packageIds.push(item.item._id);
+            console.log(`    ✅ Found package ID: ${item.item._id} (${item.item.name})`);
+          }
+        });
+      });
+      
+      console.log('📦 === PACKAGE IDS SUMMARY ===');
+      console.log('📦 Total package IDs found:', packageIds.length);
+      packageIds.forEach((id, index) => {
+        console.log(`📦 ${index + 1}. Package ID: ${id}`);
+      });
+      
+      if (packageIds.length === 0) {
+        console.log('📦 No package IDs found in advances');
+        setUserPackages([]);
+        return;
+      }
+      
+      // Fetch package details to get services
+      const packageServiceIds = new Set();
+      for (const packageId of packageIds) {
+        try {
+          console.log('📦 Fetching package details for ID:', packageId);
+          const packageResponse = await getPackages(selectedCenterId);
+          
+          if (packageResponse.packages) {
+            const userPackage = packageResponse.packages.find(pkg => pkg._id === packageId);
+            if (userPackage && userPackage.services) {
+              console.log(`📦 Package "${userPackage.name}" has ${userPackage.services.length} services:`);
+              userPackage.services.forEach(service => {
+                // Handle both string IDs and service objects
+                const serviceId = typeof service === 'string' ? service : service._id || service;
+                console.log(`  📦 Service ID: ${serviceId}`);
+                packageServiceIds.add(serviceId);
+              });
+            }
+          }
+        } catch (error) {
+          console.error('❌ Error fetching package details:', error);
+        }
+      }
+      
+      console.log('📦 === FINAL PACKAGE SERVICE IDS ===');
+      console.log('📦 Total unique service IDs:', packageServiceIds.size);
+      Array.from(packageServiceIds).forEach((serviceId, index) => {
+        console.log(`📦 ${index + 1}. Service ID: ${serviceId}`);
+      });
+      
+      setUserPackages(Array.from(packageServiceIds));
+    } catch (error) {
+      console.error('❌ Error fetching user packages:', error);
+      setUserPackages([]);
+    }
+  };
+
+  const fetchConsultantServicesWithPackageIds = async (consultantId, packageServiceIds) => {
+    try {
+      console.log('👨⚕️ === FILTERING CONSULTANT SERVICES ===');
+      console.log('👨⚕️ Target consultant ID:', consultantId);
+      console.log('🏥 Center services available:', centerServices.length);
+      
+      // Find the selected consultant from our consultants array
+      const consultant = consultants.find(c => c._id === consultantId);
+      
+      if (!consultant || !consultant.profileData?.services || consultant.profileData.services.length === 0) {
+        console.log('⚠️ No services found for this consultant, showing all center services');
+        // Show all center services with package tagging
+        const packageServiceIdsSet = new Set(packageServiceIds);
+        const allCenterServices = centerServices.map(service => ({
+          ...service,
+          isPackage: packageServiceIdsSet.has(service._id)
+        }));
+        setServices(allCenterServices);
+        return;
+      }
+      
+      // Get consultant service IDs
+      const consultantServiceIds = new Set(consultant.profileData.services.map(s => s._id));
+      console.log('👨⚕️ Consultant service IDs:', Array.from(consultantServiceIds));
+      
+      // Filter center services to only show consultant's services
+      const consultantAvailableServices = centerServices.filter(service => 
+        consultantServiceIds.has(service._id)
+      );
+      
+      console.log('👨⚕️ Filtered consultant services:', consultantAvailableServices.length);
+      
+      // Use filtered services or fallback to all center services
+      const servicesToShow = consultantAvailableServices.length > 0 ? consultantAvailableServices : centerServices;
+      
+      // Tag services with package status
+      const packageServiceIdsSet = new Set(packageServiceIds);
+      const taggedServices = servicesToShow.map(service => ({
+        ...service,
+        isPackage: packageServiceIdsSet.has(service._id)
+      }));
+      
+      console.log('👨⚕️ Final tagged services:', taggedServices.length);
+      setServices(taggedServices);
+      
+    } catch (error) {
+      console.error('❌ Error filtering consultant services:', error);
+      setServices([]);
+    }
+  };
+
+  const fetchConsultantServices = async (consultantId) => {
+    try {
+      console.log('👨⚕️ === FILTERING CONSULTANT SERVICES ===');
+      console.log('👨⚕️ Target consultant ID:', consultantId);
+      console.log('🏥 Center services available:', centerServices.length);
+      
+      const consultant = consultants.find(c => c._id === consultantId);
+      
+      if (!consultant) {
+        console.log('❌ Consultant not found');
+        setServices([]);
+        return;
+      }
+      
+      console.log('👨⚕️ Consultant services:', consultant.profileData?.services?.length || 0);
+      
+      const packageServiceIds = new Set(userPackages);
+      
+      if (!consultant.profileData?.services || consultant.profileData.services.length === 0) {
+        console.log('⚠️ No specific services for consultant, showing all center services');
+        const taggedServices = centerServices.map(service => ({
+          ...service,
+          isPackage: packageServiceIds.has(service._id)
+        }));
+        console.log('✅ Setting all center services:', taggedServices.length);
+        setServices(taggedServices);
+        return;
+      }
+      
+      const consultantServiceIds = new Set(consultant.profileData.services.map(s => s._id));
+      console.log('👨⚕️ Consultant service IDs:', Array.from(consultantServiceIds));
+      
+      const consultantAvailableServices = centerServices.filter(service => 
+        consultantServiceIds.has(service._id)
+      );
+      
+      console.log('👨⚕️ Filtered services:', consultantAvailableServices.length);
+      
+      const taggedServices = consultantAvailableServices.map(service => ({
+        ...service,
+        isPackage: packageServiceIds.has(service._id)
+      }));
+      
+      console.log('✅ Final services to show:', taggedServices.length);
+      setServices(taggedServices);
+      
+    } catch (error) {
+      console.error('❌ Error filtering consultant services:', error);
+      setServices([]);
+    }
+  };
+
+
 
   const fetchServicesForConsultant = async (consultantId) => {
     try {
@@ -219,24 +598,140 @@ const BookAppointmentScreen = ({ navigation }) => {
     }
   };
 
-  const handleConsultantSelect = (consultant) => {
-    console.log('👨⚕️ Consultant manually selected:', consultant._id);
-    setSelectedConsultant(consultant);
-    setConsultantSheetVisible(false);
+  const handleConsultantSelect = async (consultant) => {
+    console.log('👨⚕️ === CONSULTANT SELECTION DETAILED DEBUG ===');
+    console.log('👨⚕️ Selected consultant ID:', consultant._id);
+    console.log('👨⚕️ Consultant name:', `${consultant.profileData?.firstName} ${consultant.profileData?.lastName}`);
+    console.log('👨⚕️ Consultant services count:', consultant.profileData?.services?.length || 0);
     
-    // Force refresh of slots for this specific consultant
-    console.log('🎯 Loading slots for specific consultant:', consultant._id);
-    setShouldLoadSlots(false); // Reset first
-    setTimeout(() => {
-      setShouldLoadSlots(true); // Then enable to force refresh
-    }, 100);
+    setSelectedService(null);
+    setConsultantSheetVisible(false);
+    setSelectedConsultant(consultant);
+    setIsLoadingServices(true);
+    
+    if (consultant.profileData?.services) {
+      console.log('👨⚕️ === CONSULTANT SERVICES DETAILS ===');
+      consultant.profileData.services.forEach((service, index) => {
+        console.log(`👨⚕️ ${index + 1}. ${service.name} (ID: ${service._id}) - ₹${service.price}`);
+      });
+    } else {
+      console.log('👨⚕️ No services found for this consultant');
+    }
+    
+    console.log('🏥 === CENTER SERVICES DEBUG ===');
+    console.log('🏥 Center services state length:', centerServices.length);
+    console.log('🏥 Selected center ID:', selectedCenterId);
+    console.log('📦 User packages:', userPackages.length, 'packages');
+    console.log('📦 User package service IDs:', userPackages);
+    
+    // Reset filters
+    setServiceSearch('');
+    setServiceFilter(null);
+    
+    // Check if we need to fetch center services
+    let currentCenterServices = centerServices;
+    if (currentCenterServices.length === 0) {
+      console.log('⚠️ No center services in state, fetching now...');
+      try {
+        const response = await getServices(selectedCenterId);
+        console.log('🏥 Direct fetch response:', response?.services?.length || 0);
+        if (response?.services && response.services.length > 0) {
+          currentCenterServices = response.services;
+          setCenterServices(response.services);
+          console.log('🏥 Updated center services directly:', currentCenterServices.length);
+        }
+      } catch (error) {
+        console.error('❌ Error fetching center services:', error);
+      }
+    }
+    
+    console.log('🏥 Current center services after check:', currentCenterServices.length);
+    
+    if (currentCenterServices.length === 0) {
+      console.log('❌ Still no center services available');
+      setServices([]);
+      setIsLoadingServices(false);
+      return;
+    }
+    
+    // Filter center services to show only consultant's services
+    const consultantServiceIds = new Set(
+      consultant.profileData?.services?.map(s => s._id) || []
+    );
+    
+    const consultantFilteredServices = currentCenterServices.filter(service => 
+      consultantServiceIds.has(service._id)
+    );
+    
+    // Ensure we have fresh user packages
+    let currentUserPackages = userPackages;
+    if (currentUserPackages.length === 0) {
+      console.log('⚠️ No user packages in state, fetching fresh packages...');
+      currentUserPackages = await fetchUserPackagesAndReturn();
+      console.log('📦 Fresh packages fetched:', currentUserPackages.length);
+    }
+    
+    // Tag services with package status
+    const packageServiceIds = new Set(currentUserPackages);
+    console.log('📦 Package service IDs for tagging:', Array.from(packageServiceIds));
+    console.log('📦 Total package service IDs:', packageServiceIds.size);
+    
+    const taggedServices = consultantFilteredServices.map(service => {
+      const isPackage = packageServiceIds.has(service._id);
+      console.log(`🏷️ Service "${service.name}"`);
+      console.log(`   🆔 Service ID: ${service._id}`);
+      console.log(`   📦 Is in packages: ${isPackage}`);
+      return {
+        ...service,
+        isPackage
+      };
+    });
+    
+    console.log('✅ === CONSULTANT FILTERED SERVICES ===');
+    console.log('✅ Consultant service IDs:', Array.from(consultantServiceIds));
+    console.log('✅ Filtered services count:', taggedServices.length);
+    if (taggedServices.length > 0) {
+      console.log('✅ Consultant services:');
+      taggedServices.forEach((service, index) => {
+        console.log(`✅ ${index + 1}. ${service.name} - ${service.isPackage ? 'PACKAGE' : 'NON-PACKAGE'}`);
+      });
+    }
+    
+    // Update services state
+    console.log('🔄 Setting services state with', taggedServices.length, 'services');
+    setServices([...taggedServices]);
+    setIsLoadingServices(false);
+    
+    // Enable slots immediately after consultant selection
+    setShouldLoadSlots(true);
+    console.log('✅ shouldLoadSlots set to true - Visit details should now appear');
   };
 
-  const handleServiceSelect = (service) => {
+  const handleServiceSelect = async (service) => {
     console.log('🔧 Service selected:', service._id);
     setSelectedService(service);
     setServiceSheetVisible(false);
-    setShouldLoadSlots(true);
+    
+    // Slots should already be loaded from consultant selection
+    console.log('🔧 Service selected - slots should already be visible');
+  };
+
+  const checkConsultantSchedule = async () => {
+    try {
+      if (!selectedConsultant || !selectedCenterId) {
+        Alert.alert('Error', 'Please select center and consultant first');
+        return;
+      }
+      
+      console.log('📅 Checking consultant schedule');
+      // TODO: Check if consultant has schedule/availability
+      // For now, assume schedule exists and enable slots
+      setShouldLoadSlots(true);
+      
+    } catch (error) {
+      console.error('❌ Error checking consultant schedule:', error);
+      Alert.alert('Error', 'Schedule for consultant not updated. Please contact support.');
+    }
   };
 
   const handleProceed = () => {
@@ -267,124 +762,180 @@ const BookAppointmentScreen = ({ navigation }) => {
   return (
     <GradientLayout>
       <ScreenHeader title="Book Appointment" />
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <ContentContainer style={twStyles.container}>
-          <View style={[twStyles["mb-32"]]}>
-            <SessionTypeSelector
-              sessionType={sessionType}
-              onSessionTypeChange={setSessionType}
-            />
-          </View>
+      <ScrollView 
+        style={{ flex: 1 }} 
+        contentContainerStyle={{ paddingBottom: 120, flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={{ padding: 20 }}>
+            <View style={[twStyles["mb-32"]]}>
+              <SessionTypeSelector
+                sessionType={sessionType}
+                onSessionTypeChange={setSessionType}
+              />
+            </View>
 
-          <View style={[twStyles["mb-32"]]}>
-            <H3Text style={{ marginBottom: 16, fontFamily: fonts.dmSans.bold }}>Session Details</H3Text>
-            
-            <Card style={{ padding: 16, marginBottom: 12 }}>
-              <TouchableOpacity onPress={() => setCenterSheetVisible(true)}>
-                <View style={[twStyles.row, twStyles["items-center"], twStyles["justify-between"]]}>
-                  <View>
-                    <SmallText style={{ color: colors.tertiary, marginBottom: 4 }}>Center</SmallText>
-                    <BodyText style={{ fontFamily: fonts.dmSans.medium }}>
-                      {location || 'Select Center'}
-                    </BodyText>
+            <View style={[twStyles["mb-32"]]}>
+              <H3Text style={{ marginBottom: 16, fontFamily: fonts.dmSans.bold }}>Session Details</H3Text>
+              
+              <Card style={{ padding: 16, marginBottom: 12 }}>
+                <TouchableOpacity onPress={() => setCenterSheetVisible(true)}>
+                  <View style={[twStyles.row, twStyles["items-center"], twStyles["justify-between"]]}>
+                    <View style={{ flex: 1 }}>
+                      <SmallText style={{ color: colors.tertiary, marginBottom: 4 }}>Center</SmallText>
+                      <BodyText style={{ fontFamily: fonts.dmSans.medium }}>
+                        {location || 'Select Center'}
+                      </BodyText>
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color={colors.tertiary} />
                   </View>
-                  <Ionicons name="chevron-forward" size={20} color={colors.tertiary} />
-                </View>
-              </TouchableOpacity>
-            </Card>
+                </TouchableOpacity>
+              </Card>
 
-            <Card style={{ padding: 16, marginBottom: 12, opacity: !selectedCenterId ? 0.5 : 1 }}>
-              <TouchableOpacity 
-                onPress={() => selectedCenterId && !isLoadingConsultants && setConsultantSheetVisible(true)}
-                disabled={!selectedCenterId || isLoadingConsultants}
-              >
-                <View style={[twStyles.row, twStyles["items-center"], twStyles["justify-between"]]}>
-                  <View>
-                    <SmallText style={{ color: colors.tertiary, marginBottom: 4 }}>Consultant</SmallText>
-                    <BodyText style={{ fontFamily: fonts.dmSans.medium }}>
-                      {isLoadingConsultants ? 'Loading...' : 
-                       selectedConsultant ? `${selectedConsultant.profileData?.firstName || ''} ${selectedConsultant.profileData?.lastName || ''}`.trim() || 'Unknown Consultant' : 
-                       'All Consultants (Tap to select specific)'}
-                    </BodyText>
+              <Card style={{ padding: 16, marginBottom: 12, opacity: !selectedCenterId ? 0.5 : 1 }}>
+                <TouchableOpacity 
+                  onPress={() => selectedCenterId && !isLoadingConsultants && setConsultantSheetVisible(true)}
+                  disabled={!selectedCenterId || isLoadingConsultants}
+                >
+                  <View style={[twStyles.row, twStyles["items-center"], twStyles["justify-between"]]}>
+                    <View style={{ flex: 1 }}>
+                      <SmallText style={{ color: colors.tertiary, marginBottom: 4 }}>Consultant *</SmallText>
+                      <BodyText style={{ fontFamily: fonts.dmSans.medium }}>
+                        {isLoadingConsultants ? 'Loading...' : 
+                         selectedConsultant ? 
+                           (selectedConsultant._id === 'all' ? 'All Consultants' : 
+                            `${selectedConsultant.profileData?.firstName || ''} ${selectedConsultant.profileData?.lastName || ''}`.trim() || 'Unknown Consultant') : 
+                         'Select Consultant'}
+                      </BodyText>
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color={colors.tertiary} />
                   </View>
-                  <Ionicons name="chevron-forward" size={20} color={colors.tertiary} />
-                </View>
-              </TouchableOpacity>
-            </Card>
+                </TouchableOpacity>
+              </Card>
 
-            <Card style={{ padding: 16, opacity: !selectedCenterId ? 0.5 : 1 }}>
-              <TouchableOpacity 
-                onPress={() => selectedCenterId && setServiceSheetVisible(true)}
-                disabled={!selectedCenterId}
-              >
-                <View style={[twStyles.row, twStyles["items-center"], twStyles["justify-between"]]}>
-                  <View>
-                    <SmallText style={{ color: colors.tertiary, marginBottom: 4 }}>Service</SmallText>
-                    <BodyText style={{ fontFamily: fonts.dmSans.medium }}>
-                      {selectedService?.name || 'All Services'}
-                    </BodyText>
+              <Card style={{ padding: 16, opacity: (!selectedCenterId || !selectedConsultant) ? 0.5 : 1 }}>
+                <TouchableOpacity 
+                  onPress={() => {
+                    console.log('🔧 Service card clicked');
+                    console.log('🔧 Services available:', services.length);
+                    console.log('🔧 Selected center:', selectedCenterId);
+                    console.log('🔧 Selected consultant:', selectedConsultant?._id);
+                    if (selectedCenterId && selectedConsultant) {
+                      setServiceSheetVisible(true);
+                    }
+                  }}
+                  disabled={!selectedCenterId || !selectedConsultant}
+                >
+                  <View style={[twStyles.row, twStyles["items-center"], twStyles["justify-between"]]}>
+                    <View style={{ flex: 1 }}>
+                      <SmallText style={{ color: colors.tertiary, marginBottom: 4 }}>Service *</SmallText>
+                      <BodyText style={{ fontFamily: fonts.dmSans.medium }}>
+                        {selectedService?.name || 'Select Service'}
+                      </BodyText>
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color={colors.tertiary} />
                   </View>
-                  <Ionicons name="chevron-forward" size={20} color={colors.tertiary} />
+                </TouchableOpacity>
+              </Card>
+            </View>
+
+            {/* Step 1 Validation: Show message if center or consultant not selected */}
+            {(!selectedCenterId || !selectedConsultant) && (
+              <Card style={{ padding: 16, marginBottom: 16 }}>
+                <View style={[twStyles.row, twStyles["items-center"]]}>
+                  <Ionicons name="information-circle-outline" size={20} color={colors.primary} style={{ marginRight: 8 }} />
+                  <BodyText style={{ color: colors.primary, flex: 1 }}>
+                    Please select center and consultant to view available time slots
+                  </BodyText>
                 </View>
-              </TouchableOpacity>
-            </Card>
-          </View>
+              </Card>
+            )}
 
-        </ContentContainer>
+            {/* Show slots after center and consultant are selected */}
+            {(() => {
+              console.log('🔍 === VISIT DETAILS RENDER CHECK ===');
+              console.log('🔍 shouldLoadSlots:', shouldLoadSlots);
+              console.log('🔍 selectedCenterId:', selectedCenterId);
+              console.log('🔍 selectedConsultant exists:', !!selectedConsultant);
+              console.log('🔍 selectedConsultant ID:', selectedConsultant?._id);
+              console.log('🔍 consultants loaded:', consultants.length);
+              console.log('🔍 centerServices loaded:', centerServices.length);
+              const shouldRender = shouldLoadSlots && selectedCenterId && selectedConsultant;
+              console.log('🔍 Final decision - Should render:', shouldRender);
+              return shouldRender;
+            })() && (
+              <View style={[twStyles["mb-24"]]}>
+                <VisitDetailsSelector
+                  key={`${selectedCenterId}-${selectedConsultant?._id || 'all'}`}
+                  onDateSelect={(date) => {
+                    console.log('📅 Date selected:', date);
+                    setSelectedDate(date);
+                  }}
+                  selectedTime={selectedTime}
+                  onTimeSelect={(timeSlot) => {
+                    console.log('⏰ Time slot selected:', timeSlot);
+                    setSelectedTime(timeSlot.id);
+                  }}
+                  onTimeSlotsUpdate={setTimeSlots}
+                  selectedCenterId={selectedCenterId}
+                  selectedConsultantId={selectedConsultant?._id === 'all' ? null : selectedConsultant?._id}
+                  selectedServiceId={selectedService?._id}
+                  initialSelectedDate={selectedDate}
+                />
+              </View>
+            )}
 
-        {shouldLoadSlots && selectedCenterId && (
-          <View style={[twStyles["mb-24"]]}>
-            <VisitDetailsSelector
-              key={`${selectedCenterId}-${selectedConsultant?._id || 'all'}`}
-              onDateSelect={(date) => {
-                console.log('📅 Date selected:', date);
-                setSelectedDate(date);
-              }}
-              selectedTime={selectedTime}
-              onTimeSelect={(timeSlot) => {
-                console.log('⏰ Time slot selected:', timeSlot);
-                setSelectedTime(timeSlot.id);
-              }}
-              onTimeSlotsUpdate={setTimeSlots}
-              selectedCenterId={selectedCenterId}
-              selectedConsultantId={selectedConsultant?._id || null}
-              selectedServiceId={selectedService?._id || null}
-              initialSelectedDate={selectedDate}
-            />
-          </View>
-        )}
-
-        <View style={[
-          twStyles.row,
-          twStyles["m-20"],
-          twStyles["p-12"],
-          {
-            backgroundColor: colors.active,
-            borderRadius: 16,
-            alignItems: 'center',
-            borderWidth: 1,
-            borderColor: colors.border,
-          }
-        ]}>
-          <View style={[
-            twStyles.center,
-            {
-              width: 24,
-              height: 24,
-              borderRadius: 16,
-              backgroundColor: colors.white,
-              marginRight: 12,
-            }
-          ]}>
-            <SmallText style={{ color: colors.primary, fontSize: 18, fontWeight: 'bold' }}>₹</SmallText>
-          </View>
-          <View style={twStyles["flex-1"]}>
-            <SmallText style={{ color: colors.primary }}>
-              {"We charge INR 100 to ensure your booking.\nIt will be adjusted in your final payment."}
-            </SmallText>
-          </View>
+            <View style={[
+              twStyles.row,
+              twStyles["m-20"],
+              twStyles["p-12"],
+              {
+                backgroundColor: colors.white,
+                borderRadius: 16,
+                alignItems: 'center',
+                borderWidth: 1,
+                borderColor: colors.border,
+              }
+            ]}>
+              <View style={[
+                twStyles.center,
+                {
+                  width: 24,
+                  height: 24,
+                  borderRadius: 16,
+                  backgroundColor: colors.white,
+                  marginRight: 12,
+                }
+              ]}>
+                <SmallText style={{ color: colors.primary, fontSize: 18, fontWeight: 'bold' }}>₹</SmallText>
+              </View>
+              <View style={twStyles["flex-1"]}>
+                <SmallText style={{ color: colors.primary }}>
+                  {"We charge INR 100 to ensure your booking.\nIt will be adjusted in your final payment."}
+                </SmallText>
+              </View>
+            </View>
         </View>
       </ScrollView>
+      
+      <View style={{
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: '#FFFFFF',
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderTopWidth: 1,
+        borderTopColor: '#E0E0E0',
+      }}>
+        <PrimaryButton
+          title="Proceed to Confirm"
+          onPress={handleProceed}
+          disabled={!selectedTime || !location}
+        />
+      </View>
 
       <BottomSheet
         isVisible={isCenterSheetVisible}
@@ -392,11 +943,7 @@ const BookAppointmentScreen = ({ navigation }) => {
           console.log('🔴 Closing center sheet');
           setCenterSheetVisible(false);
         }}
-        title={(() => {
-          const titleValue = "Select Center";
-          console.log('🏥 BottomSheet title type:', typeof titleValue, 'value:', titleValue);
-          return titleValue;
-        })()}
+        title="Select Center"
       >
         <LocationSelector
           locations={centers
@@ -413,8 +960,6 @@ const BookAppointmentScreen = ({ navigation }) => {
                 `${String(center.address.street || '')}, ${String(center.address.city || '')}, ${String(center.address.state || '')} ${String(center.address.zip || '')}`.trim() || 'No address available'
                 : 'No address available';
               
-              console.log('🏥 Filtered center:', { name: centerName, address: centerAddress });
-              
               return {
                 name: centerName,
                 address: centerAddress
@@ -430,31 +975,162 @@ const BookAppointmentScreen = ({ navigation }) => {
         onClose={() => setServiceSheetVisible(false)}
         title="Select Service"
       >
-        <View style={{ padding: 16 }}>
-          {services.map((service) => (
-            <TouchableOpacity
-              key={service._id}
-              onPress={() => handleServiceSelect(service)}
-              style={[
-                twStyles.row,
-                twStyles["items-center"],
-                twStyles["justify-between"],
-                { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border }
-              ]}
-            >
-              <View>
-                <BodyText style={{ fontFamily: fonts.dmSans.medium }}>{String(service.name || 'Unknown Service')}</BodyText>
-                {service.description && (
-                  <SmallText style={{ color: colors.tertiary, marginTop: 4 }}>
-                    {String(service.description || '')}
-                  </SmallText>
-                )}
-              </View>
-              {selectedService?._id === service._id && (
-                <Ionicons name="checkmark" size={20} color={colors.primary} />
-              )}
-            </TouchableOpacity>
-          ))}
+        <View style={{ flex: 1 }}>
+          {/* Search and Filters */}
+          <View style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+            <TextInput
+              style={{
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                fontFamily: fonts.dmSans.regular,
+                marginBottom: 12
+              }}
+              placeholder="Search services..."
+              value={serviceSearch}
+              onChangeText={setServiceSearch}
+            />
+            
+            {/* Filter Buttons */}
+            <View style={[twStyles.row, { gap: 8 }]}>
+              <TouchableOpacity
+                onPress={() => setServiceFilter(null)}
+                style={{
+                  paddingHorizontal: 16,
+                  paddingVertical: 8,
+                  borderRadius: 20,
+                  backgroundColor: serviceFilter === null ? '#3B82F6' : 'transparent',
+                  borderWidth: 1,
+                  borderColor: serviceFilter === null ? '#3B82F6' : colors.border
+                }}
+              >
+                <SmallText style={{ color: serviceFilter === null ? colors.white : colors.tertiary }}>All</SmallText>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                onPress={() => setServiceFilter('package')}
+                style={{
+                  paddingHorizontal: 16,
+                  paddingVertical: 8,
+                  borderRadius: 20,
+                  backgroundColor: serviceFilter === 'package' ? '#10B981' : 'transparent',
+                  borderWidth: 1,
+                  borderColor: serviceFilter === 'package' ? '#10B981' : colors.border
+                }}
+              >
+                <SmallText style={{ color: serviceFilter === 'package' ? colors.white : colors.tertiary }}>Package</SmallText>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                onPress={() => setServiceFilter('non-package')}
+                style={{
+                  paddingHorizontal: 16,
+                  paddingVertical: 8,
+                  borderRadius: 20,
+                  backgroundColor: serviceFilter === 'non-package' ? colors.tertiary : 'transparent',
+                  borderWidth: 1,
+                  borderColor: serviceFilter === 'non-package' ? colors.tertiary : colors.border
+                }}
+              >
+                <SmallText style={{ color: serviceFilter === 'non-package' ? colors.white : colors.tertiary }}>Non-Package</SmallText>
+              </TouchableOpacity>
+            </View>
+          </View>
+          
+          <ScrollView 
+            style={{ flex: 1 }} 
+            contentContainerStyle={{ flexGrow: 1 }}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={{ padding: 16 }}>
+            {(() => {
+              console.log('🔧 === SERVICE DROPDOWN RENDER ===');
+              console.log('📊 Services array length:', services.length);
+              console.log('⏳ Is loading services:', isLoadingServices);
+              
+              if (isLoadingServices) {
+                return (
+                  <View style={{ padding: 60, alignItems: 'center', justifyContent: 'center' }}>
+                    <ActivityIndicator size="large" color={colors.primary} />
+                  </View>
+                );
+              }
+              
+              // Filter services based on search and filter
+              let filteredServices = services;
+              
+              // Apply search filter
+              if (serviceSearch.trim()) {
+                filteredServices = filteredServices.filter(service =>
+                  service.name.toLowerCase().includes(serviceSearch.toLowerCase())
+                );
+              }
+              
+              // Apply package filter
+              if (serviceFilter === 'package') {
+                filteredServices = filteredServices.filter(service => service.isPackage);
+              } else if (serviceFilter === 'non-package') {
+                filteredServices = filteredServices.filter(service => !service.isPackage);
+              }
+              
+              if (!filteredServices || filteredServices.length === 0) {
+                console.log('❌ No filtered services - showing empty state');
+                return (
+                  <View style={{ padding: 20, alignItems: 'center' }}>
+                    <BodyText>No services available</BodyText>
+                  </View>
+                );
+              }
+              
+              console.log('✅ Rendering', filteredServices.length, 'filtered services');
+              
+              return filteredServices.map((service, index) => (
+                <TouchableOpacity
+                  key={service._id || index}
+                  onPress={() => handleServiceSelect(service)}
+                  style={[
+                    twStyles.row,
+                    twStyles["items-center"],
+                    twStyles["justify-between"],
+                    { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border }
+                  ]}
+                >
+                  <View style={{ flex: 1 }}>
+                    <View style={[twStyles.row, twStyles["items-center"], { marginBottom: 4 }]}>
+                      <BodyText style={{ fontFamily: fonts.dmSans.medium, flex: 1 }}>
+                        {String(service.name || 'Unknown Service')}
+                      </BodyText>
+                      <View style={{
+                        backgroundColor: service.isPackage ? '#10B981' : colors.tertiary,
+                        paddingHorizontal: 8,
+                        paddingVertical: 2,
+                        borderRadius: 12,
+                        marginLeft: 8
+                      }}>
+                        <SmallText style={{ color: colors.white, fontSize: 10 }}>
+                          {service.isPackage ? 'PACKAGE' : 'NON-PACKAGE'}
+                        </SmallText>
+                      </View>
+                    </View>
+                    <SmallText style={{ color: colors.primary, fontFamily: fonts.dmSans.bold }}>
+                      ₹{service.price || 0}
+                    </SmallText>
+                    {service.description && (
+                      <SmallText style={{ color: colors.tertiary, marginTop: 2 }}>
+                        {String(service.description || '')}
+                      </SmallText>
+                    )}
+                  </View>
+                  {selectedService?._id === service._id && (
+                    <Ionicons name="checkmark" size={20} color={colors.primary} />
+                  )}
+                </TouchableOpacity>
+              ));
+            })()}
+          </View>
+        </ScrollView>
         </View>
       </BottomSheet>
 
@@ -463,115 +1139,160 @@ const BookAppointmentScreen = ({ navigation }) => {
         onClose={() => {
           console.log('🔴 Closing consultant sheet');
           setConsultantSheetVisible(false);
+          setConsultantSearch('');
         }}
         title="Select Consultant"
       >
-        <View style={{ padding: 16 }}>
-          {(() => {
-            console.log('🎭 === CONSULTANT DROPDOWN RENDER ===');
-            console.log('📊 Consultants array length:', consultants.length);
-            console.log('📋 Consultants array:', consultants);
-            console.log('🔍 Is consultant sheet visible:', isConsultantSheetVisible);
-            console.log('⏳ Is loading consultants:', isLoadingConsultants);
-            
-            if (consultants.length === 0) {
-              console.log('❌ No consultants - showing empty state');
-              return (
-                <View style={{ padding: 20, alignItems: 'center' }}>
-                  <BodyText>No consultants available</BodyText>
-                </View>
-              );
-            }
-            
-            // Add option to show all consultants
-            const consultantOptions = [
-              {
-                _id: 'all',
-                profileData: {
-                  firstName: 'All',
-                  lastName: 'Consultants'
+        <View style={{ flex: 1 }}>
+          {/* Search */}
+          <View style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+            <TextInput
+              style={{
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                fontFamily: fonts.dmSans.regular
+              }}
+              placeholder="Search consultants..."
+              value={consultantSearch}
+              onChangeText={setConsultantSearch}
+            />
+          </View>
+          
+          <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+            <View style={{ padding: 16 }}>
+            {(() => {
+              console.log('🎭 === CONSULTANT DROPDOWN RENDER ===');
+              console.log('📊 Consultants array length:', consultants.length);
+              console.log('📋 Consultants array:', consultants);
+              console.log('🔍 Is consultant sheet visible:', isConsultantSheetVisible);
+              console.log('⏳ Is loading consultants:', isLoadingConsultants);
+              
+              if (consultants.length === 0) {
+                console.log('❌ No consultants - showing empty state');
+                return (
+                  <View style={{ padding: 20, alignItems: 'center' }}>
+                    <BodyText>No consultants available</BodyText>
+                  </View>
+                );
+              }
+              
+              // Add option to show all consultants
+              const consultantOptions = [
+                {
+                  _id: 'all',
+                  profileData: {
+                    firstName: 'All',
+                    lastName: 'Consultants'
+                  },
+                  userType: 'ALL'
                 },
-                userType: 'ALL'
-              },
-              ...consultants
-            ];
-            
-            console.log('✅ Rendering', consultantOptions.length, 'consultant options');
-            return consultantOptions.map((consultant, index) => {
-              console.log(`🔍 Rendering consultant ${index + 1}:`, {
-                id: consultant._id,
-                firstName: consultant.profileData?.firstName,
-                lastName: consultant.profileData?.lastName,
-                userType: consultant.userType
+                ...consultants
+              ];
+              
+              // Filter consultants based on search
+              const filteredConsultants = consultantOptions.filter(consultant => {
+                if (consultant._id === 'all') return true;
+                const fullName = `${consultant.profileData?.firstName || ''} ${consultant.profileData?.lastName || ''}`.trim();
+                return fullName.toLowerCase().includes(consultantSearch.toLowerCase());
               });
               
-              const firstName = consultant.profileData?.firstName || '';
-              const lastName = consultant.profileData?.lastName || '';
-              const fullName = `${firstName} ${lastName}`.trim() || 'Unknown Consultant';
-              const userType = consultant.userType || 'Unknown';
-              
-              console.log(`👤 Consultant ${index + 1} display name:`, fullName);
-              
-              return (
-                <TouchableOpacity
-                  key={consultant._id}
-                  onPress={() => {
-                    console.log('👆 Consultant tapped:', consultant._id, fullName);
-                    if (consultant._id === 'all') {
-                      console.log('👥 All Consultants selected - resetting to center level');
-                      setSelectedConsultant(null);
-                      setConsultantSheetVisible(false);
-                      // Force refresh for center-level slots
-                      setShouldLoadSlots(false);
-                      setTimeout(() => {
-                        setShouldLoadSlots(true);
-                      }, 100);
-                    } else {
-                      handleConsultantSelect(consultant);
-                    }
-                  }}
-                  style={[
-                    twStyles.row,
-                    twStyles["items-center"],
-                    twStyles["justify-between"],
-                    { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border }
-                  ]}
-                >
-                  <View>
-                    <BodyText style={{ fontFamily: fonts.dmSans.medium }}>
-                      {fullName}
-                    </BodyText>
-                    <SmallText style={{ color: colors.tertiary, marginTop: 4 }}>
-                      {userType} • {consultant.profileData?.category || 'General'}
-                    </SmallText>
+              if (filteredConsultants.length === 0) {
+                return (
+                  <View style={{ padding: 20, alignItems: 'center' }}>
+                    <BodyText>No consultants match your search</BodyText>
                   </View>
-                  {(consultant._id === 'all' && !selectedConsultant) || (selectedConsultant?._id === consultant._id) && (
-                    <Ionicons name="checkmark" size={20} color={colors.primary} />
-                  )}
-                </TouchableOpacity>
-              );
-            });
-          })()}
+                );
+              }
+              
+              console.log('✅ Rendering', filteredConsultants.length, 'filtered consultant options');
+              return filteredConsultants.map((consultant, index) => {
+                console.log(`🔍 Rendering consultant ${index + 1}:`, {
+                  id: consultant._id,
+                  firstName: consultant.profileData?.firstName,
+                  lastName: consultant.profileData?.lastName,
+                  userType: consultant.userType
+                });
+                
+                const firstName = consultant.profileData?.firstName || '';
+                const lastName = consultant.profileData?.lastName || '';
+                const fullName = `${firstName} ${lastName}`.trim() || 'Unknown Consultant';
+                const userType = consultant.userType || 'Unknown';
+                
+                console.log(`👤 Consultant ${index + 1} display name:`, fullName);
+                
+                return (
+                  <TouchableOpacity
+                    key={consultant._id}
+                    onPress={async () => {
+                      console.log('👆 Consultant tapped:', consultant._id, fullName);
+                      if (consultant._id === 'all') {
+                        console.log('👥 All Consultants selected - showing all center services and slots');
+                        
+                        // Create a special consultant object for "All Consultants"
+                        const allConsultantsOption = {
+                          _id: 'all',
+                          profileData: {
+                            firstName: 'All',
+                            lastName: 'Consultants'
+                          },
+                          userType: 'ALL'
+                        };
+                        
+                        setSelectedConsultant(allConsultantsOption);
+                        setSelectedService(null);
+                        setConsultantSheetVisible(false);
+                        setIsLoadingServices(true);
+                        
+                        // Show all center services with package tagging
+                        const currentUserPackages = userPackages.length > 0 ? userPackages : await fetchUserPackagesAndReturn();
+                        console.log('👥 All Consultants - Package service IDs:', currentUserPackages);
+                        const packageServiceIds = new Set(currentUserPackages);
+                        const allCenterServices = centerServices.map(service => ({
+                          ...service,
+                          isPackage: packageServiceIds.has(service._id)
+                        }));
+                        console.log('👥 All center services tagged:', allCenterServices.length);
+                        setServices([...allCenterServices]);
+                        setIsLoadingServices(false);
+                        
+                        // Show slots for all consultants in center
+                        setShouldLoadSlots(true);
+                        console.log('👥 All Consultants - Slots should now load');
+                      } else {
+                        handleConsultantSelect(consultant);
+                      }
+                    }}
+                    style={[
+                      twStyles.row,
+                      twStyles["items-center"],
+                      twStyles["justify-between"],
+                      { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border }
+                    ]}
+                  >
+                    <View>
+                      <BodyText style={{ fontFamily: fonts.dmSans.medium }}>
+                        {fullName}
+                      </BodyText>
+                      <SmallText style={{ color: colors.tertiary, marginTop: 4 }}>
+                        {userType} • {consultant.profileData?.category || 'General'}
+                      </SmallText>
+                    </View>
+                    {((consultant._id === 'all' && selectedConsultant?._id === 'all') || (consultant._id !== 'all' && selectedConsultant?._id === consultant._id)) && (
+                      <Ionicons name="checkmark" size={20} color={colors.primary} />
+                    )}
+                  </TouchableOpacity>
+                );
+              });
+            })()}
+          </View>
+        </ScrollView>
         </View>
       </BottomSheet>
-
-      <View style={[
-        twStyles["px-16"],
-        {
-          backgroundColor: '#FFFFFF',
-          paddingVertical: 8,
-          borderTopWidth: 1,
-          borderTopColor: '#E0E0E0',
-        }
-      ]}>
-        <PrimaryButton
-          title="Proceed to Confirm"
-          onPress={handleProceed}
-          disabled={!selectedTime || !location}
-        />
-      </View>
     </GradientLayout>
   );
 };
 
-export default BookAppointmentScreen; 
+export default BookAppointmentScreen;

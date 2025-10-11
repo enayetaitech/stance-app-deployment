@@ -48,7 +48,7 @@ export const SessionTypeSelector = ({ sessionType, onSessionTypeChange }) => {
     <View>
       <H3Text style={[twStyles["mb-10"]]}>Session type</H3Text>
       <Card>
-        <View style={[twStyles.row, twStyles["space-between"], { gap: 20 }]}>
+        <View style={[twStyles.row, twStyles["space-between"]]}>
           <SessionTypeOption
             title="In Person"
             imageUrl={DOCTOR_IMAGE}

@@ -35,6 +35,5 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     padding: 20,
-    width: '100%',
   },
 }); 

@@ -344,6 +344,7 @@ export const VisitDetailsSelector = ({
         ref={datesScrollRef}
         horizontal
         showsHorizontalScrollIndicator={false}
+        nestedScrollEnabled={true}
         style={[
           twStyles["px-16"],
           twStyles["py-12"],

@@ -11,11 +11,11 @@ import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 
 const MessageBubble = ({ message, isUser, timestamp }) => (
-  <View style={[twStyles.row, { gap: 12, marginBottom: 16 }]}>
+  <View style={[twStyles.row, { marginBottom: 16 }]}>
     {!isUser && (
       <Image 
         source={{ uri: PROFILE_IMAGE }}
-        style={{ width: 32, height: 32, borderRadius: 16 }}
+        style={{ width: 32, height: 32, borderRadius: 16, marginRight: 12 }}
       />
     )}
     <View style={[
@@ -26,8 +26,9 @@ const MessageBubble = ({ message, isUser, timestamp }) => (
         borderRadius: 12,
         maxWidth: '80%',
         backgroundColor: isUser ? colors.accent : colors.white,
-        marginLeft: isUser ? 'auto' : 12,
-        marginRight: isUser ? 12 : 'auto',
+        alignSelf: isUser ? 'flex-end' : 'flex-start',
+        marginLeft: isUser ? 0 : 12,
+        marginRight: isUser ? 12 : 0,
       }
     ]}>
       <BodyText style={{ color: colors.primary }}>{message}</BodyText>

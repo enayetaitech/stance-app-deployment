@@ -75,7 +75,10 @@ const AppNavigator = () => {
 
   return (
     <Stack.Navigator 
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ 
+        headerShown: false,
+        cardStyle: { flex: 1 }
+      }}
       initialRouteName={initialRoute}
     >
       <Stack.Screen name="Login" component={LoginScreen} />

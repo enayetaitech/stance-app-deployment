@@ -141,7 +141,9 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
                 </>
               )}
             </View>
-            {children}
+            <View style={{ height: 400, paddingBottom: 20 }}>
+              {children}
+            </View>
           </LinearGradient>
         </Animated.View>
       </View>
@@ -188,7 +190,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     color: '#1F2937',
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.regular,
     fontWeight: '600',
   },
 });

@@ -25,7 +25,7 @@ const ScreenHeader = ({
 
   return (
     <View style={[styles.header, style]}>
-      <View style={[twStyles.row, twStyles["gap-8"]]}>
+      <View style={[twStyles.row]}>
         {(onBack || navigation.canGoBack()) && (
           <View style={styles.backButton}>
             <PrimaryButton icon="chevron-back" fullWidth={false} onPress={handleBack}/>
@@ -57,7 +57,6 @@ const styles = StyleSheet.create({
   actionItems: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
   },
 });
 

@@ -117,9 +117,9 @@ const BookingDetailsScreen = ({ navigation, route }) => {
       </ScrollView>
 
       <View style={[twStyles["px-20"], twStyles["py-12"], { backgroundColor: colors.white, borderTopWidth: 1, borderColor: colors.borderGradient.start }]}>
-        <View style={[twStyles["row"], twStyles["gap-6"]]}>
+        <View style={[twStyles["row"]]}>
           <PrimaryButton
-            style={twStyles["basis-2/3"]}
+            style={[twStyles["basis-2/3"], { marginRight: 6 }]}
             title="Tell us your concern"
             onPress={handleConcern}
           />

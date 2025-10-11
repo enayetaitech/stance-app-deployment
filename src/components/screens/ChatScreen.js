@@ -14,8 +14,8 @@ const ChatCard = ({ chat, onPress }) => (
   <TouchableOpacity 
     onPress={onPress}
   >
-    <View style={[ twStyles.row, { gap: 12 }]} >
-      <Image source={{ uri: chat.image }} style={{ width: 40, height: 40, borderRadius: 4 }} />
+    <View style={[ twStyles.row ]} >
+      <Image source={{ uri: chat.image }} style={{ width: 40, height: 40, borderRadius: 4, marginRight: 12 }} />
       <View style={[twStyles.container, twStyles["mb-4"]]}>
         <BodyText style={[twStyles["mb-4"]]}>{chat.lastMessage}</BodyText>
         <SmallText>{chat.timestamp}</SmallText>

@@ -14,7 +14,10 @@ import {
   GET_APPOINTMENT_BY_ID,
   GET_USER_PROFILE,
   GET_CONSULTANTS,
-  GET_SERVICES
+  GET_SERVICES,
+  GET_PACKAGES,
+  GET_CONSULTANT_SERVICES,
+  GET_ADVANCES
 } from './queries';
 
 const BASE_URL = 'https://devapi.stance.health/graphql';
@@ -282,16 +285,17 @@ export const getConsultants = async (centerId) => {
     console.log('📦 Raw result:', JSON.stringify(result, null, 2));
     console.log('📊 Result type:', typeof result);
     console.log('📊 Result keys:', Object.keys(result || {}));
-    console.log('📊 Data array length:', result?.data?.length || 0);
+    console.log('📊 Users array length:', result?.users?.data?.length || 0);
     
-    if (result?.data) {
+    if (result?.users?.data) {
       console.log('👥 Users in response:');
-      result.data.forEach((user, index) => {
+      result.users.data.forEach((user, index) => {
         console.log(`👤 User ${index + 1}:`, {
           id: user._id,
           userType: user.userType,
           firstName: user.profileData?.firstName,
-          lastName: user.profileData?.lastName
+          lastName: user.profileData?.lastName,
+          servicesCount: user.profileData?.services?.length || 0
         });
       });
     }
@@ -307,5 +311,23 @@ export const getConsultants = async (centerId) => {
 export const getServices = async (centerId) => {
   return executeQuery(GET_SERVICES, {
     centerId: [centerId]
+  });
+};
+
+export const getPackages = async (centerId) => {
+  console.log('Fetching packages for centerId:', centerId);
+  return executeQuery(GET_PACKAGES, { centerId: [centerId] });
+};
+
+export const getConsultantServices = async (consultantId) => {
+  console.log('Fetching services for consultantId:', consultantId);
+  return executeQuery(GET_CONSULTANT_SERVICES, { userId: consultantId });
+};
+
+export const getUserAdvances = async (userId) => {
+  console.log('Fetching advances for userId:', userId);
+  return executeQuery(GET_ADVANCES, {
+    filter: { patient: userId },
+    pagination: { limit: 50 }
   });
 };

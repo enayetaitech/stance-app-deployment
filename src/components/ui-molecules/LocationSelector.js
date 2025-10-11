@@ -51,12 +51,11 @@ const LocationSelector = ({ locations, selectedLocation, onLocationSelect }) => 
 
 const styles = StyleSheet.create({
   container: {
-    flexGrow: 0,
+    flex: 1,
   },
   scrollContent: {
     paddingHorizontal: 20,
     paddingVertical: 10,
-    gap: 16,
   },
   locationOption: {
     flexDirection: 'row',
@@ -66,6 +65,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#E5E7EB',
+    marginBottom: 16,
   },
   locationOptionSelected: {
     borderColor: '#1F2937',
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: '#1C1A4B',
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.medium,
     fontWeight: '500',
     marginBottom: 4,
   },
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 20,
     color: '#1C1A4B80',
-    fontFamily: fonts.dmSans,
+    fontFamily: fonts.dmSans.medium,
     fontWeight: '500',
   },
 });
