@@ -38,9 +38,19 @@ const ProfileScreen = ({ navigation }) => {
     }
   };
 
-  const handleLogout = () => {
-    // Handle logout logic here
-    console.log('Logging out...');
+  const handleLogout = async () => {
+    try {
+      console.log('Logging out...');
+      // Clear all stored data
+      await AsyncStorage.multiRemove(['token', 'refreshToken', 'centerId', 'organizationId', 'userData']);
+      // Navigate to login screen
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Login' }],
+      });
+    } catch (error) {
+      console.log('Error during logout:', error);
+    }
   };
 
   const profileOptions = [
