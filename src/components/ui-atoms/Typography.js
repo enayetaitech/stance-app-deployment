@@ -1,13 +1,26 @@
-import React from 'react';
-import { Text, StyleSheet } from 'react-native';
-import { fonts } from '../../theme/fonts';
-import { colors } from '../../theme/colors';
+import React from "react";
+import { Text, StyleSheet } from "react-native";
+import { fonts } from "../../theme/fonts";
+import { colors } from "../../theme/colors";
 
 /**
  * JumboText - Large heading text component
  */
 export const JumboText = ({ children, style, ...props }) => {
-  const safeChildren = typeof children === 'string' ? children : String(children || '');
+  let safeChildren = "";
+
+  if (typeof children === "string") {
+    safeChildren = children;
+  } else if (Array.isArray(children)) {
+    // Avoid commas when React flattens multiple string children
+    safeChildren = children
+      .map((child) =>
+        child === null || child === undefined ? "" : String(child)
+      )
+      .join("");
+  } else {
+    safeChildren = String(children || "");
+  }
   return (
     <Text style={[styles.jumbo, style]} {...props}>
       {safeChildren}
@@ -19,7 +32,19 @@ export const JumboText = ({ children, style, ...props }) => {
  * H1Text - Large heading text component
  */
 export const H1Text = ({ children, style, ...props }) => {
-  const safeChildren = typeof children === 'string' ? children : String(children || '');
+  let safeChildren = "";
+
+  if (typeof children === "string") {
+    safeChildren = children;
+  } else if (Array.isArray(children)) {
+    safeChildren = children
+      .map((child) =>
+        child === null || child === undefined ? "" : String(child)
+      )
+      .join("");
+  } else {
+    safeChildren = String(children || "");
+  }
   return (
     <Text style={[styles.h1, style]} {...props}>
       {safeChildren}
@@ -31,7 +56,19 @@ export const H1Text = ({ children, style, ...props }) => {
  * H2Text - Medium heading text component
  */
 export const H2Text = ({ children, style, ...props }) => {
-  const safeChildren = typeof children === 'string' ? children : String(children || '');
+  let safeChildren = "";
+
+  if (typeof children === "string") {
+    safeChildren = children;
+  } else if (Array.isArray(children)) {
+    safeChildren = children
+      .map((child) =>
+        child === null || child === undefined ? "" : String(child)
+      )
+      .join("");
+  } else {
+    safeChildren = String(children || "");
+  }
   return (
     <Text style={[styles.h2, style]} {...props}>
       {safeChildren}
@@ -44,30 +81,26 @@ export const H2Text = ({ children, style, ...props }) => {
  */
 export const H3Text = ({ children, style, ...props }) => {
   // Completely bulletproof version
-  let textContent = 'Error';
-  
+  let textContent = "Error";
+
   try {
-    if (typeof children === 'string') {
+    if (typeof children === "string") {
       textContent = children;
-    } else if (typeof children === 'number') {
+    } else if (typeof children === "number") {
       textContent = String(children);
     } else if (children === null || children === undefined) {
-      textContent = '';
+      textContent = "";
     } else {
       textContent = String(children);
     }
   } catch (e) {
-    textContent = 'Error';
+    textContent = "Error";
   }
-  
-  console.log('🔍 H3Text final text:', textContent);
-  
+
+  console.log("🔍 H3Text final text:", textContent);
+
   // Render with minimal safe props
-  return (
-    <Text style={styles.h3}>
-      {textContent}
-    </Text>
-  );
+  return <Text style={styles.h3}>{textContent}</Text>;
 };
 
 /**
@@ -75,28 +108,24 @@ export const H3Text = ({ children, style, ...props }) => {
  */
 export const BodyText = ({ children, style, ...props }) => {
   // Completely bulletproof version
-  let textContent = 'Error';
-  
+  let textContent = "Error";
+
   try {
-    if (typeof children === 'string') {
+    if (typeof children === "string") {
       textContent = children;
-    } else if (typeof children === 'number') {
+    } else if (typeof children === "number") {
       textContent = String(children);
     } else if (children === null || children === undefined) {
-      textContent = '';
+      textContent = "";
     } else {
       textContent = String(children);
     }
   } catch (e) {
-    textContent = 'Error';
+    textContent = "Error";
   }
-  
+
   // Render with minimal safe props
-  return (
-    <Text style={styles.body}>
-      {textContent}
-    </Text>
-  );
+  return <Text style={styles.body}>{textContent}</Text>;
 };
 
 /**
@@ -104,41 +133,40 @@ export const BodyText = ({ children, style, ...props }) => {
  */
 export const SmallText = ({ children, style, ...props }) => {
   // Completely bulletproof version
-  let textContent = 'Error';
-  
+  let textContent = "Error";
+
   try {
-    if (typeof children === 'string') {
+    if (typeof children === "string") {
       textContent = children;
-    } else if (typeof children === 'number') {
+    } else if (typeof children === "number") {
       textContent = String(children);
     } else if (children === null || children === undefined) {
-      textContent = '';
+      textContent = "";
     } else if (Array.isArray(children)) {
-      textContent = children.map(child => {
-        if (typeof child === 'string') return child;
-        if (typeof child === 'number') return String(child);
-        return '';
-      }).join('');
+      textContent = children
+        .map((child) => {
+          if (typeof child === "string") return child;
+          if (typeof child === "number") return String(child);
+          return "";
+        })
+        .join("");
     } else {
       textContent = String(children);
     }
   } catch (e) {
-    textContent = 'Error';
+    textContent = "Error";
   }
-  
+
   // Render with minimal safe props
-  return (
-    <Text style={styles.small}>
-      {textContent}
-    </Text>
-  );
+  return <Text style={styles.small}>{textContent}</Text>;
 };
 
 /**
  * LinkText - Text component styled as a link
  */
 export const LinkText = ({ children, style, ...props }) => {
-  const safeChildren = typeof children === 'string' ? children : String(children || '');
+  const safeChildren =
+    typeof children === "string" ? children : String(children || "");
   return (
     <Text style={[styles.link, style]} {...props}>
       {safeChildren}
@@ -188,6 +216,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans.medium,
     fontSize: 16,
     color: colors.primary,
-    textDecorationLine: 'underline',
+    textDecorationLine: "underline",
   },
-}); 
+});
