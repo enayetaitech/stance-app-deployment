@@ -117,6 +117,16 @@ export const BodyText = ({ children, style, ...props }) => {
       textContent = String(children);
     } else if (children === null || children === undefined) {
       textContent = "";
+    } else if (Array.isArray(children)) {
+      // Avoid commas when React flattens multiple string/number children
+      textContent = children
+        .map((child) => {
+          if (child === null || child === undefined) return "";
+          if (typeof child === "string") return child;
+          if (typeof child === "number") return String(child);
+          return "";
+        })
+        .join("");
     } else {
       textContent = String(children);
     }
