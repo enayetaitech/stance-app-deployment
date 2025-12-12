@@ -364,7 +364,7 @@ const GoalDetailsScreen = ({ navigation, route }) => {
                             color: colors.primary,
                           }}
                         >
-                          {latestAchievement.achievement} {g.unit || "reps"} —{" "}
+                          {latestAchievement.achievement}, {g.unit || "reps"} —{" "}
                           {new Date(
                             latestAchievement.updatedDate
                           ).toLocaleDateString("en-GB", {
