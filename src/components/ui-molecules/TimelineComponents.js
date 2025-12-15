@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
-import { H3Text, BodyText, SmallText, H1Text } from '../ui-atoms/Typography';
+import { H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme/colors';
 import { twStyles } from '../../theme/utils';
@@ -38,6 +38,31 @@ const getStatusStyles = (status) => ({
   borderColor: colors.borderGradient.start,
 });
 
+const getAppointmentTitle = (appointment) => {
+  const rawName = appointment?.treatment?.name;
+
+  // If the backend sends a proper string, use it directly
+  if (typeof rawName === 'string') {
+    return rawName;
+  }
+
+  // If the backend sends an object (which React would render as [object Object]),
+  // try a few sensible fallbacks before giving up.
+  if (rawName && typeof rawName === 'object') {
+    if (typeof rawName.label === 'string') {
+      return rawName.label;
+    }
+    if (typeof rawName.name === 'string') {
+      return rawName.name;
+    }
+  }
+
+  // Final fallback – generic title based on status
+  const statusText =
+    (typeof appointment?.status === 'string' && appointment.status.toLowerCase()) || 'booked';
+  return `Visit ${statusText}`;
+};
+
 export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm = '' }) => {
   const appointment = event.appointment;
   return (
@@ -55,10 +80,7 @@ export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm =
       )}
       <View style={styles.appointmentHeader}>
         <H3Text style={{ fontSize: 12 }}>
-          {highlightText(
-            appointment?.treatment?.name || `Visit ${appointment?.status.toLowerCase()}`,
-            searchTerm,
-          )}
+          {highlightText(getAppointmentTitle(appointment), searchTerm)}
         </H3Text>
         {appointment.status !== AppointmentStatus.Cancelled && (
           <TouchableOpacity>
@@ -100,10 +122,7 @@ export const AppointmentHeader = ({ appointment, event, searchTerm = '' }) => {
         </View>
         <View style={[twStyles['ml-12']]}>
           <H3Text style={[twStyles['text-18'], { color: colors.primary }]}>
-            {highlightText(
-              appointment?.treatment?.name || `Visit ${appointment?.status.toLowerCase()}`,
-              searchTerm,
-            )}
+            {highlightText(getAppointmentTitle(appointment), searchTerm)}
           </H3Text>
           <View style={[twStyles.row, twStyles['items-center'], twStyles['mt-4']]}>
             <FontAwesome6 name="calendar-days" size={10} color={colors.tertiary} />

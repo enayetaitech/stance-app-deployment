@@ -72,29 +72,18 @@ export const H2Text = ({ children, style, ...props }) => {
 
 /**
  * H3Text - Small heading text component
+ *
+ * IMPORTANT:
+ * - Do NOT stringify React children here.
+ * - `highlightText` returns an array of strings and <SmallText> nodes, which must be
+ *   rendered as-is so we don't end up with "[object Object]" in the UI.
  */
 export const H3Text = ({ children, style, ...props }) => {
-  // Completely bulletproof version
-  let textContent = 'Error';
-
-  try {
-    if (typeof children === 'string') {
-      textContent = children;
-    } else if (typeof children === 'number') {
-      textContent = String(children);
-    } else if (children === null || children === undefined) {
-      textContent = '';
-    } else {
-      textContent = String(children);
-    }
-  } catch (e) {
-    textContent = 'Error';
-  }
-
-  console.log('🔍 H3Text final text:', textContent);
-
-  // Render with minimal safe props
-  return <Text style={styles.h3}>{textContent}</Text>;
+  return (
+    <Text style={[styles.h3, style]} {...props}>
+      {children}
+    </Text>
+  );
 };
 
 /**
