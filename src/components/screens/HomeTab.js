@@ -177,11 +177,11 @@ const HomeTab = ({ navigation }) => {
   const flexibilityData = [200, 140, 200, 170, 140];
   const monthLabels = ["Nov", "Dec", "Jan", "Feb", "Mar"];
 
-  // Clean display name to avoid duplicated punctuation (e.g., leading commas from API)
-  const displayName =
-    (userData?.user?.profileData?.firstName || "User")
-      .replace(/^[\s,.;:-]+/, "")
-      .trim() || "User";
+  // Build full name from first + last and clean to avoid duplicated punctuation
+  const rawFullName = `${userData?.user?.profileData?.firstName || ""} ${
+    userData?.user?.profileData?.lastName || ""
+  }`;
+  const displayName = rawFullName.replace(/^[\s,.;:-]+/, "").trim() || "User";
   // Extra guard: strip any commas/dots anywhere before rendering
   const safeDisplayName = displayName.replace(/[,.]+/g, "").trim() || "User";
 
