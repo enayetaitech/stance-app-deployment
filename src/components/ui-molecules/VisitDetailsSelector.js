@@ -18,13 +18,22 @@ const TimeSlot = ({ slot, onPress, selected }) => {
           borderWidth: 1,
           borderColor: selected ? colors.primary : colors.borderGradient.start,
           backgroundColor: selected ? colors.active : 'white',
-        }
+        },
       ]}
       onPress={() => onPress(slot)}
     >
-      <SmallText style={{ color: selected ? colors.primary : colors.tertiary, fontFamily: fonts.dmSans.semi }}>{slot.time}</SmallText>
+      <SmallText
+        style={{
+          color: selected ? colors.primary : colors.tertiary,
+          fontFamily: fonts.dmSans.semi,
+        }}
+      >
+        {slot.time}
+      </SmallText>
       {slot.consultantName && (
-        <SmallText style={{ color: selected ? colors.primary : colors.tertiary, fontSize: 10, marginTop: 2 }}>
+        <SmallText
+          style={{ color: selected ? colors.primary : colors.tertiary, fontSize: 10, marginTop: 2 }}
+        >
           {slot.consultantName}
         </SmallText>
       )}
@@ -37,7 +46,9 @@ const TimeSlotTable = ({ slots, selectedTime, onTimeSelect, loading }) => {
     return (
       <View style={[twStyles.center, { paddingVertical: 40 }]}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <SmallText style={{ marginTop: 8, color: colors.tertiary }}>Loading available slots...</SmallText>
+        <SmallText style={{ marginTop: 8, color: colors.tertiary }}>
+          Loading available slots...
+        </SmallText>
       </View>
     );
   }
@@ -51,10 +62,7 @@ const TimeSlotTable = ({ slots, selectedTime, onTimeSelect, loading }) => {
   }
   const rows = [];
   for (let i = 0; i < slots.length; i += 2) {
-    rows.push([
-      slots[i],
-      slots[i + 1] || null
-    ]);
+    rows.push([slots[i], slots[i + 1] || null]);
   }
 
   return (
@@ -62,11 +70,7 @@ const TimeSlotTable = ({ slots, selectedTime, onTimeSelect, loading }) => {
       {rows.map((row, rowIndex) => (
         <View key={rowIndex} style={{ flexDirection: 'row', marginBottom: 12 }}>
           <View style={{ flex: 1, marginRight: 10 }}>
-            <TimeSlot
-              slot={row[0]}
-              selected={selectedTime === row[0].id}
-              onPress={onTimeSelect}
-            />
+            <TimeSlot slot={row[0]} selected={selectedTime === row[0].id} onPress={onTimeSelect} />
           </View>
           {row[1] && (
             <View style={{ flex: 1, marginLeft: 10 }}>
@@ -83,7 +87,17 @@ const TimeSlotTable = ({ slots, selectedTime, onTimeSelect, loading }) => {
   );
 };
 
-const DateOption = ({ date, day, month, slots, selected, onPress, onLayout, loading, disabled }) => {
+const DateOption = ({
+  date,
+  day,
+  month,
+  slots,
+  selected,
+  onPress,
+  onLayout,
+  loading,
+  disabled,
+}) => {
   return (
     <TouchableOpacity
       style={[
@@ -95,22 +109,26 @@ const DateOption = ({ date, day, month, slots, selected, onPress, onLayout, load
           paddingVertical: 8,
           marginRight: 8,
           opacity: disabled ? 0.5 : 1,
-        }
+        },
       ]}
       onPress={disabled ? undefined : onPress}
       onLayout={onLayout}
       disabled={disabled}
     >
-      <BodyText style={{ 
-        color: selected ? colors.primary : colors.tertiary,
-        fontFamily: selected ? fonts.dmSans.bold : fonts.dmSans.regular,
-        marginBottom: 4,
-      }}>
+      <BodyText
+        style={{
+          color: selected ? colors.primary : colors.tertiary,
+          fontFamily: selected ? fonts.dmSans.bold : fonts.dmSans.regular,
+          marginBottom: 4,
+        }}
+      >
         {day}, {date} {month}
       </BodyText>
-      <SmallText style={{ 
-        color: selected ? colors.primary : colors.tertiary,
-      }}>
+      <SmallText
+        style={{
+          color: selected ? colors.primary : colors.tertiary,
+        }}
+      >
         {loading ? 'Loading...' : `${slots} slots available`}
       </SmallText>
     </TouchableOpacity>
@@ -121,7 +139,20 @@ const generateNextTenDays = () => {
   const dates = [];
   const today = new Date();
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 
   for (let i = 0; i < 10; i++) {
     const date = new Date(today);
@@ -132,16 +163,14 @@ const generateNextTenDays = () => {
       date: date.getDate().toString(),
       month: months[date.getMonth()],
       dateObj: new Date(date),
-      slots: 0 // Will be updated with real data
+      slots: 0, // Will be updated with real data
     });
   }
   return dates;
 };
 
-
-
-export const VisitDetailsSelector = ({ 
-  dates = generateNextTenDays(), 
+export const VisitDetailsSelector = ({
+  dates = generateNextTenDays(),
   onDateSelect,
   onTimeSelect,
   selectedTime,
@@ -149,53 +178,67 @@ export const VisitDetailsSelector = ({
   selectedConsultantId,
   onTimeSlotsUpdate,
   title = 'Visit details',
-  initialSelectedDate = null
+  initialSelectedDate = null,
 }) => {
   const datesScrollRef = useRef(null);
   const datePositions = useRef({}).current;
   const dateWidths = useRef({}).current;
-  
+
   // Use initialSelectedDate if provided, otherwise default to today
-  const defaultDate = initialSelectedDate ? 
-    (() => {
-      // If initialSelectedDate is already in the format "Mon, 25 Nov", use it directly
-      if (typeof initialSelectedDate === 'string' && initialSelectedDate.includes(',')) {
-        // Find matching date object from dates array
-        const matchingDate = dates.find(d => `${d.day}, ${d.date} ${d.month}` === initialSelectedDate);
+  const defaultDate = initialSelectedDate
+    ? (() => {
+        // If initialSelectedDate is already in the format "Mon, 25 Nov", use it directly
+        if (typeof initialSelectedDate === 'string' && initialSelectedDate.includes(',')) {
+          // Find matching date object from dates array
+          const matchingDate = dates.find(
+            (d) => `${d.day}, ${d.date} ${d.month}` === initialSelectedDate,
+          );
+          return {
+            formatted: initialSelectedDate,
+            dateObj: matchingDate ? matchingDate.dateObj : dates[0].dateObj,
+          };
+        }
+        // Otherwise parse as Date object
+        const date = new Date(initialSelectedDate);
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
         return {
-          formatted: initialSelectedDate,
-          dateObj: matchingDate ? matchingDate.dateObj : dates[0].dateObj
+          formatted: `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]}`,
+          dateObj: date,
         };
-      }
-      // Otherwise parse as Date object
-      const date = new Date(initialSelectedDate);
-      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return {
-        formatted: `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]}`,
-        dateObj: date
+      })()
+    : {
+        formatted: `${dates[0].day}, ${dates[0].date} ${dates[0].month}`,
+        dateObj: dates[0].dateObj,
       };
-    })() : 
-    {
-      formatted: `${dates[0].day}, ${dates[0].date} ${dates[0].month}`,
-      dateObj: dates[0].dateObj
-    };
-  
+
   const [selectedDate, setSelectedDate] = useState(defaultDate.formatted);
   const [selectedDateObj, setSelectedDateObj] = useState(defaultDate.dateObj);
-
 
   const [centerId, setCenterId] = useState(null);
   const [datesWithSlots, setDatesWithSlots] = useState(dates);
   const [slotCounts, setSlotCounts] = useState(new Map()); // Persistent slot counts
-  
+
   // Get availability slots for selected date
   const { availableSlots, loading, error } = useAvailableSlots({
     centerId,
     date: selectedDateObj,
     serviceDurationInMinutes: 75,
     consultantId: selectedConsultantId,
-    isReturningUser: false
+    isReturningUser: false,
   });
 
   // Log when consultant changes to track slot refresh
@@ -204,7 +247,9 @@ export const VisitDetailsSelector = ({
     if (initialSelectedDate && initialSelectedDate !== selectedDate) {
       console.log('📅 VisitDetailsSelector: Updating selected date to:', initialSelectedDate);
       if (typeof initialSelectedDate === 'string' && initialSelectedDate.includes(',')) {
-        const matchingDate = dates.find(d => `${d.day}, ${d.date} ${d.month}` === initialSelectedDate);
+        const matchingDate = dates.find(
+          (d) => `${d.day}, ${d.date} ${d.month}` === initialSelectedDate,
+        );
         if (matchingDate) {
           setSelectedDate(initialSelectedDate);
           setSelectedDateObj(matchingDate.dateObj);
@@ -249,15 +294,15 @@ export const VisitDetailsSelector = ({
     return availableSlots.map((slot, index) => {
       const startTime = new Date(slot.startTime);
       const endTime = new Date(slot.endTime);
-      const startStr = startTime.toLocaleTimeString('en-US', { 
-        hour: 'numeric', 
-        minute: '2-digit', 
-        hour12: true 
+      const startStr = startTime.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
       });
-      const endStr = endTime.toLocaleTimeString('en-US', { 
-        hour: 'numeric', 
-        minute: '2-digit', 
-        hour12: true 
+      const endStr = endTime.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
       });
       return {
         id: `${slot.startTime}-${slot.consultantId}`, // Unique ID
@@ -265,7 +310,7 @@ export const VisitDetailsSelector = ({
         consultantId: slot.consultantId,
         consultantName: slot.consultantName,
         startTime: slot.startTime,
-        endTime: slot.endTime
+        endTime: slot.endTime,
       };
     });
   }, [availableSlots]);
@@ -277,16 +322,16 @@ export const VisitDetailsSelector = ({
       const newSlotCounts = new Map(slotCounts);
       newSlotCounts.set(dateKey, availableSlots.length);
       setSlotCounts(newSlotCounts);
-      
+
       console.log('💾 Persisting slot count:', availableSlots.length, 'for date:', dateKey);
-      
-      const updatedDates = dates.map(date => {
+
+      const updatedDates = dates.map((date) => {
         const currentDateKey = `${date.dateObj.toDateString()}-${selectedCenterId}-${selectedConsultantId || 'all'}`;
         const persistedCount = newSlotCounts.get(currentDateKey);
-        
+
         return {
           ...date,
-          slots: persistedCount !== undefined ? persistedCount : date.slots
+          slots: persistedCount !== undefined ? persistedCount : date.slots,
         };
       });
       setDatesWithSlots(updatedDates);
@@ -296,13 +341,13 @@ export const VisitDetailsSelector = ({
   // Update slot counts when consultant/center changes
   useEffect(() => {
     if (centerId) {
-      const updatedDates = dates.map(date => {
+      const updatedDates = dates.map((date) => {
         const dateKey = `${date.dateObj.toDateString()}-${selectedCenterId}-${selectedConsultantId || 'all'}`;
         const persistedCount = slotCounts.get(dateKey);
-        
+
         return {
           ...date,
-          slots: persistedCount !== undefined ? persistedCount : 0
+          slots: persistedCount !== undefined ? persistedCount : 0,
         };
       });
       setDatesWithSlots(updatedDates);
@@ -321,11 +366,11 @@ export const VisitDetailsSelector = ({
     setSelectedDate(newSelectedDate);
     setSelectedDateObj(date.dateObj);
     onDateSelect(newSelectedDate);
-    
+
     if (datesScrollRef.current && datePositions[newSelectedDate] !== undefined) {
       datesScrollRef.current.scrollTo({
         x: Math.max(0, datePositions[newSelectedDate]),
-        animated: true
+        animated: true,
       });
     }
   };
@@ -339,25 +384,25 @@ export const VisitDetailsSelector = ({
 
   return (
     <View>
-      <H3Text style={[twStyles["px-20"], twStyles["mb-10"]]}>{title}</H3Text>
+      <H3Text style={[twStyles['px-20'], twStyles['mb-10']]}>{title}</H3Text>
       <ScrollView
         ref={datesScrollRef}
         horizontal
         showsHorizontalScrollIndicator={false}
         nestedScrollEnabled={true}
         style={[
-          twStyles["px-16"],
-          twStyles["py-12"],
+          twStyles['px-16'],
+          twStyles['py-12'],
           {
             backgroundColor: colors.white,
-          }
+          },
         ]}
       >
         {datesWithSlots.map((date) => {
           const isCurrentDate = date.dateObj.toDateString() === selectedDateObj.toDateString();
           const isDateLoading = loading && isCurrentDate;
           const isOtherDateDisabled = loading && !isCurrentDate;
-          
+
           return (
             <DateOption
               key={date.id}
@@ -375,7 +420,7 @@ export const VisitDetailsSelector = ({
         })}
       </ScrollView>
 
-      <View style={[twStyles["px-20"], twStyles["mt-16"]]}>
+      <View style={[twStyles['px-20'], twStyles['mt-16']]}>
         <TimeSlotTable
           slots={timeSlots}
           selectedTime={selectedTime}
@@ -385,4 +430,4 @@ export const VisitDetailsSelector = ({
       </View>
     </View>
   );
-}; 
+};

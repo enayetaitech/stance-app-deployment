@@ -11,4 +11,4 @@ export const fonts = {
     semi: 'Unbounded-Semi',
     bold: 'Unbounded-Bold',
   },
-}; 
+};

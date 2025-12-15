@@ -42,7 +42,13 @@ const ProfileScreen = ({ navigation }) => {
     try {
       console.log('Logging out...');
       // Clear all stored data
-      await AsyncStorage.multiRemove(['token', 'refreshToken', 'centerId', 'organizationId', 'userData']);
+      await AsyncStorage.multiRemove([
+        'token',
+        'refreshToken',
+        'centerId',
+        'organizationId',
+        'userData',
+      ]);
       // Navigate to login screen
       navigation.reset({
         index: 0,
@@ -57,49 +63,59 @@ const ProfileScreen = ({ navigation }) => {
     {
       title: 'Clinical records',
       leftElement: <Ionicons name="document-text-outline" size={20} color={colors.primary} />,
-      onPress: () => navigation.navigate('ClinicalRecords')
+      onPress: () => navigation.navigate('ClinicalRecords'),
     },
     {
       title: 'My Appointments',
       leftElement: <Ionicons name="calendar-outline" size={20} color={colors.primary} />,
-      onPress: () => navigation.navigate('Timeline')
+      onPress: () => navigation.navigate('Timeline'),
     },
     {
       title: 'Payments',
       leftElement: <Ionicons name="card-outline" size={20} color={colors.primary} />,
-      onPress: () => navigation.navigate('Payments')
+      onPress: () => navigation.navigate('Payments'),
     },
     {
       title: 'My Regimen list',
       leftElement: <Ionicons name="list-outline" size={20} color={colors.primary} />,
-      onPress: () => navigation.navigate('Regimen')
-    }
+      onPress: () => navigation.navigate('Regimen'),
+    },
   ];
 
   return (
     <GradientLayout>
       <ScreenHeader title="Your Profile" />
       <View style={styles.container}>
-
         <ContentContainer style={styles.profileCard}>
           <View style={styles.profileInfo}>
-            <Image
-              source={{ uri: PROFILE_IMAGE }}
-              style={styles.profileImage}
-            />
+            <Image source={{ uri: PROFILE_IMAGE }} style={styles.profileImage} />
             <View style={styles.detailsContainer}>
-              <H3Text style={styles.userName}>{`${userData?.user?.profileData?.firstName || ''} ${userData?.user?.profileData?.lastName || ''}`}</H3Text>
+              <H3Text
+                style={styles.userName}
+              >{`${userData?.user?.profileData?.firstName || ''} ${userData?.user?.profileData?.lastName || ''}`}</H3Text>
               <View style={styles.statsGrid}>
                 <View style={styles.statsColumn}>
                   <DetailItem value={`${userData?.user?.profileData?.age || '45'}y`} label="age" />
-                  <DetailItem value={userData?.user?.profileData?.gender || 'Male'} label="gender" />
+                  <DetailItem
+                    value={userData?.user?.profileData?.gender || 'Male'}
+                    label="gender"
+                  />
                 </View>
                 <View style={styles.statsColumn}>
-                  <DetailItem value={`${userData?.user?.profileData?.weight || '45'}kg`} label="weight" />
-                  <DetailItem value={userData?.user?.profileData?.bloodGroup || 'A+'} label="blood group" />
+                  <DetailItem
+                    value={`${userData?.user?.profileData?.weight || '45'}kg`}
+                    label="weight"
+                  />
+                  <DetailItem
+                    value={userData?.user?.profileData?.bloodGroup || 'A+'}
+                    label="blood group"
+                  />
                 </View>
                 <View style={styles.statsColumn}>
-                  <DetailItem value={`${userData?.user?.profileData?.height || '45'}cm`} label="height" />
+                  <DetailItem
+                    value={`${userData?.user?.profileData?.height || '45'}cm`}
+                    label="height"
+                  />
                 </View>
               </View>
             </View>
@@ -107,11 +123,8 @@ const ProfileScreen = ({ navigation }) => {
         </ContentContainer>
 
         <View style={styles.section}>
-          <H3Text style={[twStyles["mb-10"]]}>Profile details</H3Text>
-          <MultipleInfoCard 
-            items={profileOptions}
-            touchable={true}
-          />
+          <H3Text style={[twStyles['mb-10']]}>Profile details</H3Text>
+          <MultipleInfoCard items={profileOptions} touchable={true} />
         </View>
 
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
@@ -217,4 +230,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ProfileScreen; 
+export default ProfileScreen;

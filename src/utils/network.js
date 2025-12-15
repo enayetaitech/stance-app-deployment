@@ -1,7 +1,7 @@
-import { ApolloClient, InMemoryCache, gql } from "@apollo/client";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Alert } from "react-native";
-import { navigate } from "./navigation";
+import { ApolloClient, InMemoryCache, gql } from '@apollo/client';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
+import { navigate } from './navigation';
 import {
   REFRESH_TOKEN_MUTATION,
   SEND_OTP_MUTATION,
@@ -18,10 +18,10 @@ import {
   GET_PACKAGES,
   GET_CONSULTANT_SERVICES,
   GET_ADVANCES,
-} from "./queries";
+} from './queries';
 
 // const BASE_URL = "http://192.168.0.71:3000/graphql";
-const BASE_URL = "https://devapi.stance.health/graphql";
+const BASE_URL = 'https://devapi.stance.health/graphql';
 
 // Create Apollo Client instance
 const client = new ApolloClient({
@@ -40,7 +40,7 @@ const client = new ApolloClient({
               if (!incoming) return existing;
 
               // For Patient type, merge the fields
-              if (incoming.__typename === "Patient") {
+              if (incoming.__typename === 'Patient') {
                 return {
                   ...existing,
                   ...incoming,
@@ -64,33 +64,33 @@ const client = new ApolloClient({
 // Function to handle logout
 const handleLogout = async () => {
   try {
-    console.log("Logging out user...");
+    console.log('Logging out user...');
     await AsyncStorage.multiRemove([
-      "token",
-      "refreshToken",
-      "centerId",
-      "organizationId",
-      "userData",
+      'token',
+      'refreshToken',
+      'centerId',
+      'organizationId',
+      'userData',
     ]);
     // Navigate to login screen
-    navigate("Login");
+    navigate('Login');
   } catch (error) {
-    console.log("Error during logout:", error);
+    console.log('Error during logout:', error);
   }
 };
 
 // Function to refresh token
 const refreshToken = async () => {
   try {
-    const refreshToken = await AsyncStorage.getItem("refreshToken");
-    console.log("Current refresh token:", refreshToken);
+    const refreshToken = await AsyncStorage.getItem('refreshToken');
+    console.log('Current refresh token:', refreshToken);
 
     if (!refreshToken) {
-      console.log("No refresh token available");
+      console.log('No refresh token available');
       return false;
     }
 
-    console.log("Attempting to refresh token...");
+    console.log('Attempting to refresh token...');
     const { data } = await client.mutate({
       mutation: gql`
         ${REFRESH_TOKEN_MUTATION}
@@ -102,17 +102,17 @@ const refreshToken = async () => {
       },
     });
 
-    console.log("Refresh token response:", JSON.stringify(data, null, 2));
+    console.log('Refresh token response:', JSON.stringify(data, null, 2));
 
     if (data?.refreshToken) {
-      console.log("Token refresh successful");
-      await AsyncStorage.setItem("token", data.refreshToken);
+      console.log('Token refresh successful');
+      await AsyncStorage.setItem('token', data.refreshToken);
       return true;
     }
-    console.log("Token refresh failed - no data returned");
+    console.log('Token refresh failed - no data returned');
     return false;
   } catch (error) {
-    console.log("Error refreshing token:", JSON.stringify(error, null, 2));
+    console.log('Error refreshing token:', JSON.stringify(error, null, 2));
     return false;
   }
 };
@@ -120,18 +120,18 @@ const refreshToken = async () => {
 // Function to get headers from AsyncStorage
 const getHeaders = async () => {
   try {
-    const token = await AsyncStorage.getItem("token");
-    const centerId = await AsyncStorage.getItem("centerId");
-    const organizationId = await AsyncStorage.getItem("organizationId");
+    const token = await AsyncStorage.getItem('token');
+    const centerId = await AsyncStorage.getItem('centerId');
+    const organizationId = await AsyncStorage.getItem('organizationId');
 
     const headers = {
       Authorization: `Bearer ${token}`,
-      "x-center-id": centerId,
-      "x-organization-id": organizationId,
+      'x-center-id': centerId,
+      'x-organization-id': organizationId,
     };
     return headers;
   } catch (error) {
-    console.log("Error getting headers:", error);
+    console.log('Error getting headers:', error);
     return {};
   }
 };
@@ -139,7 +139,7 @@ const getHeaders = async () => {
 // Function to check if error is an auth error
 const isAuthError = (error) => {
   return error.graphQLErrors?.some(
-    (err) => err.code === "GRAPHQL_ERROR" && err.message === "Not Authorized"
+    (err) => err.code === 'GRAPHQL_ERROR' && err.message === 'Not Authorized',
   );
 };
 
@@ -148,10 +148,10 @@ export const executeMutation = async (mutation, variables = {}) => {
   try {
     // Skip headers for OTP mutations (phone or email)
     const isOTPMutation =
-      mutation.includes("sendOTP") ||
-      mutation.includes("verifyOTP") ||
-      mutation.includes("sendEmailOTP") ||
-      mutation.includes("verifyEmailOTP");
+      mutation.includes('sendOTP') ||
+      mutation.includes('verifyOTP') ||
+      mutation.includes('sendEmailOTP') ||
+      mutation.includes('verifyEmailOTP');
 
     const headers = isOTPMutation ? {} : await getHeaders();
 
@@ -166,22 +166,22 @@ export const executeMutation = async (mutation, variables = {}) => {
     });
     return data;
   } catch (error) {
-    console.log("Mutation error details:", JSON.stringify(error, null, 2));
+    console.log('Mutation error details:', JSON.stringify(error, null, 2));
 
     if (isAuthError(error)) {
-      console.log("Auth error detected, attempting token refresh...");
+      console.log('Auth error detected, attempting token refresh...');
       const refreshSuccess = await refreshToken();
       if (refreshSuccess) {
-        console.log("Token refresh successful, retrying mutation...");
+        console.log('Token refresh successful, retrying mutation...');
         // Retry the mutation with new token
         return executeMutation(mutation, variables);
       } else {
-        console.log("Token refresh failed, logging out...");
+        console.log('Token refresh failed, logging out...');
         await handleLogout();
-        throw new Error("Session expired. Please login again.");
+        throw new Error('Session expired. Please login again.');
       }
     }
-    console.log("GraphQL Mutation Error:", error);
+    console.log('GraphQL Mutation Error:', error);
     throw error;
   }
 };
@@ -196,29 +196,29 @@ export const executeQuery = async (query, variables = {}, options = {}) => {
         ${query}
       `,
       variables,
-      fetchPolicy: options.fetchPolicy || "network-only", // Default to network-only for fresh data
+      fetchPolicy: options.fetchPolicy || 'network-only', // Default to network-only for fresh data
       context: {
         headers,
       },
     });
     return data;
   } catch (error) {
-    console.log("Query error details:", JSON.stringify(error, null, 2));
+    console.log('Query error details:', JSON.stringify(error, null, 2));
 
     if (isAuthError(error)) {
-      console.log("Auth error detected, attempting token refresh...");
+      console.log('Auth error detected, attempting token refresh...');
       const refreshSuccess = await refreshToken();
       if (refreshSuccess) {
-        console.log("Token refresh successful, retrying query...");
+        console.log('Token refresh successful, retrying query...');
         // Retry the query with new token
         return executeQuery(query, variables, options);
       } else {
-        console.log("Token refresh failed, logging out...");
+        console.log('Token refresh failed, logging out...');
         await handleLogout();
-        throw new Error("Session expired. Please login again.");
+        throw new Error('Session expired. Please login again.');
       }
     }
-    console.log("GraphQL Query Error:", error);
+    console.log('GraphQL Query Error:', error);
     throw error;
   }
 };
@@ -243,28 +243,28 @@ export const getGoalSets = async (patientId) => {
 };
 
 export const getAllReports = async (patientId) => {
-  return executeQuery(ALL_REPORTS_QUERY, { patientId, query: "" });
+  return executeQuery(ALL_REPORTS_QUERY, { patientId, query: '' });
 };
 
-export const getAllAppointments = async (patientId, search = "") => {
+export const getAllAppointments = async (patientId, search = '') => {
   const currentDate = new Date();
   const randomDays = Math.floor(Math.random() * 30);
   const startDate = new Date(
     currentDate.getFullYear() - 20,
     currentDate.getMonth(),
-    currentDate.getDate() + randomDays
+    currentDate.getDate() + randomDays,
   );
   const endDate = new Date(
     currentDate.getFullYear() + 20,
     currentDate.getMonth(),
-    currentDate.getDate() + randomDays
+    currentDate.getDate() + randomDays,
   );
 
   const final_payload = {
     filter: {
       startDate: startDate.getTime(),
       endDate: endDate.getTime(),
-      eventType: "APPOINTMENT",
+      eventType: 'APPOINTMENT',
       attendees: [patientId],
     },
     search: search,
@@ -285,34 +285,34 @@ export const createAppointment = async (input) => {
 };
 
 export const getUserProfile = async (userId) => {
-  console.log("Getting user profile for userId:", userId);
+  console.log('Getting user profile for userId:', userId);
   return executeQuery(GET_USER_PROFILE, { userId: userId });
 };
 
 export const getConsultants = async (centerId) => {
-  console.log("🚀 === NETWORK.JS getConsultants CALLED ===");
-  console.log("📍 Input centerId:", centerId);
-  console.log("📋 Query variables:", {
-    userType: "CONSULTANT",
+  console.log('🚀 === NETWORK.JS getConsultants CALLED ===');
+  console.log('📍 Input centerId:', centerId);
+  console.log('📋 Query variables:', {
+    userType: 'CONSULTANT',
     centerId: [centerId],
     pagination: { limit: 50 },
   });
 
   try {
     const result = await executeQuery(GET_CONSULTANTS, {
-      userType: "CONSULTANT",
+      userType: 'CONSULTANT',
       centerId: [centerId],
       pagination: { limit: 50 },
     });
 
-    console.log("✅ === NETWORK.JS getConsultants RESPONSE ===");
-    console.log("📦 Raw result:", JSON.stringify(result, null, 2));
-    console.log("📊 Result type:", typeof result);
-    console.log("📊 Result keys:", Object.keys(result || {}));
-    console.log("📊 Users array length:", result?.users?.data?.length || 0);
+    console.log('✅ === NETWORK.JS getConsultants RESPONSE ===');
+    console.log('📦 Raw result:', JSON.stringify(result, null, 2));
+    console.log('📊 Result type:', typeof result);
+    console.log('📊 Result keys:', Object.keys(result || {}));
+    console.log('📊 Users array length:', result?.users?.data?.length || 0);
 
     if (result?.users?.data) {
-      console.log("👥 Users in response:");
+      console.log('👥 Users in response:');
       result.users.data.forEach((user, index) => {
         console.log(`👤 User ${index + 1}:`, {
           id: user._id,
@@ -326,8 +326,8 @@ export const getConsultants = async (centerId) => {
 
     return result;
   } catch (error) {
-    console.log("❌ === NETWORK.JS getConsultants ERROR ===");
-    console.error("💥 Error:", error);
+    console.log('❌ === NETWORK.JS getConsultants ERROR ===');
+    console.error('💥 Error:', error);
     throw error;
   }
 };
@@ -339,17 +339,17 @@ export const getServices = async (centerId) => {
 };
 
 export const getPackages = async (centerId) => {
-  console.log("Fetching packages for centerId:", centerId);
+  console.log('Fetching packages for centerId:', centerId);
   return executeQuery(GET_PACKAGES, { centerId: [centerId] });
 };
 
 export const getConsultantServices = async (consultantId) => {
-  console.log("Fetching services for consultantId:", consultantId);
+  console.log('Fetching services for consultantId:', consultantId);
   return executeQuery(GET_CONSULTANT_SERVICES, { userId: consultantId });
 };
 
 export const getUserAdvances = async (userId) => {
-  console.log("Fetching advances for userId:", userId);
+  console.log('Fetching advances for userId:', userId);
   return executeQuery(GET_ADVANCES, {
     filter: { patient: userId },
     pagination: { limit: 50 },

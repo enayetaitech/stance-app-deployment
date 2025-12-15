@@ -13,4 +13,4 @@ const MainScreen = () => {
   );
 };
 
-export default MainScreen; 
+export default MainScreen;

@@ -8,14 +8,22 @@ import { Ionicons } from '@expo/vector-icons';
 /**
  * PrimaryButton - Main call-to-action button
  */
-export const PrimaryButton = ({ title, icon, onPress, style, disabled, fullWidth = true, ...props }) => {
+export const PrimaryButton = ({
+  title,
+  icon,
+  onPress,
+  style,
+  disabled,
+  fullWidth = true,
+  ...props
+}) => {
   return (
     <TouchableOpacity
       style={[
-        styles.primaryButtonContainer, 
+        styles.primaryButtonContainer,
         !fullWidth && styles.notFullWidth,
-        disabled && styles.disabledButton, 
-        style
+        disabled && styles.disabledButton,
+        style,
       ]}
       onPress={onPress}
       disabled={disabled}
@@ -24,16 +32,27 @@ export const PrimaryButton = ({ title, icon, onPress, style, disabled, fullWidth
     >
       <View style={[styles.borderContainer, disabled && styles.disabledBorder]}>
         <LinearGradient
-          colors={disabled 
-            ? [colors.disabled, colors.disabled]
-            : [colors.primaryButtonGradient.start, colors.primaryButtonGradient.end]
+          colors={
+            disabled
+              ? [colors.disabled, colors.disabled]
+              : [colors.primaryButtonGradient.start, colors.primaryButtonGradient.end]
           }
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.primaryButton}
         >
-          {icon && <Ionicons name={icon} size={24} color={disabled ? colors.disabledText : colors.primary} />}
-          {title && <BodyText style={[styles.primaryButtonText, disabled && styles.disabledText]}>{title}</BodyText>}
+          {icon && (
+            <Ionicons
+              name={icon}
+              size={24}
+              color={disabled ? colors.disabledText : colors.primary}
+            />
+          )}
+          {title && (
+            <BodyText style={[styles.primaryButtonText, disabled && styles.disabledText]}>
+              {title}
+            </BodyText>
+          )}
         </LinearGradient>
       </View>
     </TouchableOpacity>
@@ -52,7 +71,9 @@ export const SecondaryButton = ({ title, onPress, style, disabled, ...props }) =
       activeOpacity={disabled ? 1 : 0.7}
       {...props}
     >
-      <BodyText style={[styles.secondaryButtonText, disabled && styles.disabledText]}>{title}</BodyText>
+      <BodyText style={[styles.secondaryButtonText, disabled && styles.disabledText]}>
+        {title}
+      </BodyText>
     </TouchableOpacity>
   );
 };
@@ -108,7 +129,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.borderGradient.start,
   },
   primaryButton: {
-
     flexDirection: 'row',
     paddingVertical: 8,
     paddingHorizontal: 8,
@@ -116,7 +136,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "transparent",
+    borderColor: 'transparent',
   },
   primaryButtonText: {
     color: colors.primary,
@@ -182,4 +202,4 @@ const styles = StyleSheet.create({
     borderColor: '#132644',
     transform: [{ rotate: '-45deg' }],
   },
-}); 
+});

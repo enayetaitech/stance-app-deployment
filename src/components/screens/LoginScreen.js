@@ -1,21 +1,15 @@
-import React, { useState } from "react";
-import {
-  View,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Alert,
-} from "react-native";
-import { H1Text, SmallText } from "../ui-atoms/Typography";
-import { TextInputField } from "../ui-atoms/Inputs";
-import { PrimaryButton } from "../ui-atoms/Buttons";
-import { LogoWithText } from "../ui-atoms/Logo";
-import { sendOTP } from "../../utils/network";
-import { twStyles } from "../../theme/utils";
-import GradientLayout from "../layouts/GradientLayout";
+import React, { useState } from 'react';
+import { View, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import { H1Text, SmallText } from '../ui-atoms/Typography';
+import { TextInputField } from '../ui-atoms/Inputs';
+import { PrimaryButton } from '../ui-atoms/Buttons';
+import { LogoWithText } from '../ui-atoms/Logo';
+import { sendOTP } from '../../utils/network';
+import { twStyles } from '../../theme/utils';
+import GradientLayout from '../layouts/GradientLayout';
 
 const LoginScreen = ({ onSubmit, navigation }) => {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSendOTP = async () => {
@@ -25,12 +19,12 @@ const LoginScreen = ({ onSubmit, navigation }) => {
       if (onSubmit) {
         onSubmit(email);
       }
-      navigation.navigate("OTP", {
+      navigation.navigate('OTP', {
         email,
         token: response.sendEmailOTP || response.sendOTP,
       });
     } catch (error) {
-      Alert.alert("Error", "Failed to send OTP. Please try again.");
+      Alert.alert('Error', 'Failed to send OTP. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -39,11 +33,11 @@ const LoginScreen = ({ onSubmit, navigation }) => {
   return (
     <GradientLayout>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={[twStyles["container"], { flex: 1 }]}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={[twStyles.container, { flex: 1 }]}
       >
         <ScrollView
-          contentContainerStyle={[twStyles["scrollContent"], { flexGrow: 1 }]}
+          contentContainerStyle={[twStyles.scrollContent, { flexGrow: 1 }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -51,11 +45,10 @@ const LoginScreen = ({ onSubmit, navigation }) => {
             <LogoWithText />
           </View>
 
-          <View style={[twStyles["w-full"], twStyles["mt-75"]]}>
+          <View style={[twStyles['w-full'], twStyles['mt-75']]}>
             <H1Text>Verify your email with code</H1Text>
-            <SmallText style={[twStyles["mt-10"]]}>
-              We'll send you a code. It helps us keep your account safe and
-              secure.
+            <SmallText style={[twStyles['mt-10']]}>
+              We'll send you a code. It helps us keep your account safe and secure.
             </SmallText>
 
             <TextInputField
@@ -64,14 +57,14 @@ const LoginScreen = ({ onSubmit, navigation }) => {
               onChangeText={setEmail}
               placeholder="Enter your email address"
               keyboardType="email-address"
-              style={[twStyles["mt-40"]]}
+              style={[twStyles['mt-40']]}
             />
           </View>
         </ScrollView>
 
-        <View style={[twStyles["w-full"], { padding: 20 }]}>
+        <View style={[twStyles['w-full'], { padding: 20 }]}>
           <PrimaryButton
-            title={isLoading ? "Sending OTP..." : "Send OTP"}
+            title={isLoading ? 'Sending OTP...' : 'Send OTP'}
             onPress={handleSendOTP}
             disabled={isLoading || !email}
           />

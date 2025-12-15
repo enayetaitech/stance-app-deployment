@@ -19,27 +19,21 @@ const PaymentsScreen = () => {
     <GradientLayout>
       <ScreenHeader title="Payments" />
       <View style={styles.container}>
-
-        <ScrollView 
+        <ScrollView
           style={styles.scrollView}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={[styles.section, twStyles["mt-16"]]}>
+          <View style={[styles.section, twStyles['mt-16']]}>
             <H3Text style={styles.sectionTitle}>Saved Payment methods</H3Text>
-            <MultipleInfoCard 
-              items={SAMPLE_SAVED_PAYMENT_METHODS}
-            />
+            <MultipleInfoCard items={SAMPLE_SAVED_PAYMENT_METHODS} />
           </View>
 
           <View style={styles.section}>
             <H3Text style={styles.sectionTitle}>Previous Payments</H3Text>
-            <MultipleInfoCard 
-              items={SAMPLE_PAYMENT_HISTORY}
-            />
+            <MultipleInfoCard items={SAMPLE_PAYMENT_HISTORY} />
           </View>
         </ScrollView>
-
       </View>
     </GradientLayout>
   );
@@ -75,7 +69,7 @@ const styles = StyleSheet.create({
   addButton: {
     backgroundColor: colors.primary,
     borderRadius: 12,
-  }
+  },
 });
 
-export default PaymentsScreen; 
+export default PaymentsScreen;

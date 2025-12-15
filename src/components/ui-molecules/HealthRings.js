@@ -5,14 +5,14 @@ import { colors } from '../../theme/colors';
 /**
  * ProgressRing - Component to display a single progress ring
  */
-const ProgressRing = ({ 
-  radius = 40, 
-  strokeWidth = 8, 
-  progress = 75, 
+const ProgressRing = ({
+  radius = 40,
+  strokeWidth = 8,
+  progress = 75,
   color = colors.chartColors[0],
   backgroundColor = 'rgba(0, 0, 0, 0.03)',
   index = 0,
-  totalRings = 3
+  totalRings = 3,
 }) => {
   // Clamp progress to [0, 100]
   const safeProgress = Math.max(0, Math.min(100, progress));
@@ -26,7 +26,9 @@ const ProgressRing = ({
   const progressOffset = circumference - (safeProgress / 100) * circumference;
 
   // Debugging output
-  console.log(`ProgressRing: progress=${progress}, safeProgress=${safeProgress}, actualRadius=${actualRadius}, circumference=${circumference}, progressOffset=${progressOffset}`);
+  console.log(
+    `ProgressRing: progress=${progress}, safeProgress=${safeProgress}, actualRadius=${actualRadius}, circumference=${circumference}, progressOffset=${progressOffset}`,
+  );
 
   return (
     <G rotation="-90" origin={`${radius},${radius}`}>
@@ -58,18 +60,14 @@ const ProgressRing = ({
 /**
  * HealthRings - Component to display multiple health metric rings
  */
-const HealthRings = ({ 
-  size = 120, 
-  strokeWidth = 8,
-  rings = []
-}) => {
+const HealthRings = ({ size = 120, strokeWidth = 8, rings = [] }) => {
   // Add padding to prevent clipping
   const svgSize = size + strokeWidth * 4;
   const radius = svgSize / 2;
-  
+
   // Reverse the rings array to make the first ring the outermost
   const reversedRings = [...rings].reverse();
-  
+
   return (
     <View style={styles.ringsContainer}>
       <Svg width={svgSize} height={svgSize} viewBox={`0 0 ${svgSize} ${svgSize}`}>
@@ -93,7 +91,7 @@ const styles = StyleSheet.create({
   ringsContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-  }
+  },
 });
 
-export default HealthRings; 
+export default HealthRings;

@@ -10,19 +10,11 @@ const LocationOption = ({ location, address, selected, onSelect }) => {
       onPress={() => onSelect(location)}
     >
       <View style={styles.iconContainer}>
-        <Icon 
-          name="location-outline" 
-          size={20} 
-          color={selected ? '#1F2937' : '#6B7280'} 
-        />
+        <Icon name="location-outline" size={20} color={selected ? '#1F2937' : '#6B7280'} />
       </View>
       <View style={styles.locationInfo}>
-        <BodyText style={styles.locationName}>
-          {location}
-        </BodyText>
-        <SmallText style={styles.locationAddress}>
-          {address}
-        </SmallText>
+        <BodyText style={styles.locationName}>{location}</BodyText>
+        <SmallText style={styles.locationAddress}>{address}</SmallText>
       </View>
     </TouchableOpacity>
   );
@@ -30,7 +22,7 @@ const LocationOption = ({ location, address, selected, onSelect }) => {
 
 const LocationSelector = ({ locations, selectedLocation, onLocationSelect }) => {
   return (
-    <ScrollView 
+    <ScrollView
       style={styles.container}
       showsVerticalScrollIndicator={false}
       bounces={false}
@@ -95,4 +87,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LocationSelector; 
+export default LocationSelector;

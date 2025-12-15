@@ -12,7 +12,7 @@ import { colors } from '../../theme/colors';
  * @param {number} [props.dashGap=3] - Gap between dashes
  * @param {number} [props.thickness=1] - Thickness of the dashes
  */
-export const DashedDivider = ({ 
+export const DashedDivider = ({
   style,
   color = colors.dashedDivider,
   dashWidth = 4,
@@ -20,12 +20,12 @@ export const DashedDivider = ({
   thickness = 1,
 }) => {
   const { width } = useWindowDimensions();
-  
+
   const availableWidth = width - 64;
   const numberOfDashes = Math.floor(availableWidth / (dashWidth + dashGap));
 
   return (
-    <View style={[twStyles.row, twStyles["items-center"], style]}>
+    <View style={[twStyles.row, twStyles['items-center'], style]}>
       {[...Array(numberOfDashes)].map((_, index) => (
         <View
           key={index}
@@ -50,4 +50,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default DashedDivider; 
+export default DashedDivider;

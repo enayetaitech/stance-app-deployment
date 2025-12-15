@@ -48,7 +48,7 @@ const AppNavigator = () => {
     try {
       const token = await AsyncStorage.getItem('token');
       const userData = await AsyncStorage.getItem('userData');
-      
+
       if (token && userData) {
         const parsedUserData = JSON.parse(userData);
         if (parsedUserData.user?.profileData?.firstName) {
@@ -74,10 +74,10 @@ const AppNavigator = () => {
   }
 
   return (
-    <Stack.Navigator 
-      screenOptions={{ 
+    <Stack.Navigator
+      screenOptions={{
         headerShown: false,
-        cardStyle: { flex: 1 }
+        cardStyle: { flex: 1 },
       }}
       initialRouteName={initialRoute}
     >
@@ -129,4 +129,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default AppNavigator; 
+export default AppNavigator;

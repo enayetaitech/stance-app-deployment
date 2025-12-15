@@ -7,19 +7,19 @@ import { twStyles } from '../../theme/utils';
 import { PROFILE_IMAGE } from '../../utils/constants';
 import { colors } from '../../theme/colors';
 
-const TabScreenHeader = ({ 
-  title, 
-  subtitle, 
-  rightActions = [], 
+const TabScreenHeader = ({
+  title,
+  subtitle,
+  rightActions = [],
   onProfilePress,
   containerStyle,
   titleStyle,
   subtitleStyle,
   titleComponent,
-  useH1 = false
+  useH1 = false,
 }) => {
   const TitleComponent = useH1 ? H1Text : H2Text;
-  
+
   return (
     <View style={[styles.header, containerStyle]}>
       <View>
@@ -35,7 +35,7 @@ const TabScreenHeader = ({
       </View>
       <View style={styles.headerIcons}>
         {rightActions.map((action, index) => (
-          <TouchableOpacity 
+          <TouchableOpacity
             key={index}
             style={[styles.iconButton, action.style]}
             onPress={action.onPress}
@@ -44,14 +44,8 @@ const TabScreenHeader = ({
             {action.customComponent}
           </TouchableOpacity>
         ))}
-        <TouchableOpacity 
-          style={styles.profileButton}
-          onPress={onProfilePress}
-        >
-          <Image 
-            source={{ uri: PROFILE_IMAGE }} 
-            style={styles.profileImage}
-          />
+        <TouchableOpacity style={styles.profileButton} onPress={onProfilePress}>
+          <Image source={{ uri: PROFILE_IMAGE }} style={styles.profileImage} />
         </TouchableOpacity>
       </View>
     </View>
@@ -113,4 +107,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default TabScreenHeader; 
+export default TabScreenHeader;

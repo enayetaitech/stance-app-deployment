@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Keyboard } from 'react-native';
+import {
+  View,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Keyboard,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme/colors';
 import { PrimaryButton } from '../ui-atoms/Buttons';
@@ -12,7 +19,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import debounce from 'lodash/debounce';
 import { TimelineItem } from './TimelineComponents';
 
-const TimelineSearchSheet = ({ isVisible, onClose, searchValue, setSearchValue, searchHistory, onSearchResults }) => {
+const TimelineSearchSheet = ({
+  isVisible,
+  onClose,
+  searchValue,
+  setSearchValue,
+  searchHistory,
+  onSearchResults,
+}) => {
   const [userData, setUserData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
@@ -24,14 +38,14 @@ const TimelineSearchSheet = ({ isVisible, onClose, searchValue, setSearchValue, 
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
       (e) => {
         setKeyboardHeight(e.endCoordinates.height);
-      }
+      },
     );
 
     const keyboardWillHide = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
       () => {
         setKeyboardHeight(0);
-      }
+      },
     );
 
     return () => {
@@ -55,7 +69,7 @@ const TimelineSearchSheet = ({ isVisible, onClose, searchValue, setSearchValue, 
   const handleSearch = useCallback(
     debounce(async (searchText) => {
       if (!userData?.user?._id) return;
-      
+
       try {
         setIsLoading(true);
         const response = await getAllAppointments(userData.user._id, searchText);
@@ -70,7 +84,7 @@ const TimelineSearchSheet = ({ isVisible, onClose, searchValue, setSearchValue, 
         setIsLoading(false);
       }
     }, 500),
-    [userData]
+    [userData],
   );
 
   const handleSearchChange = (text) => {
@@ -104,36 +118,60 @@ const TimelineSearchSheet = ({ isVisible, onClose, searchValue, setSearchValue, 
               </View>
             </View>
 
-            <ScrollView 
+            <ScrollView
               contentContainerStyle={{ paddingBottom: 100 }}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
               {isLoading ? (
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 20 }}>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingVertical: 20,
+                  }}
+                >
                   <ActivityIndicator size="large" color={colors.primary} />
                 </View>
               ) : searchValue && searchResults.length > 0 ? (
                 <View>
-                  <BodyText style={{ color: colors.primary, marginBottom: 16, fontSize: 14 }}>Found {searchResults.length} results for '{searchValue}'</BodyText>
+                  <BodyText style={{ color: colors.primary, marginBottom: 16, fontSize: 14 }}>
+                    Found {searchResults.length} results for '{searchValue}'
+                  </BodyText>
                   {searchResults.map((event) => (
                     <View key={event._id}>
-                      <TimelineItem event={event} onPress={handleAppointmentPress} searchTerm={searchValue} />
+                      <TimelineItem
+                        event={event}
+                        onPress={handleAppointmentPress}
+                        searchTerm={searchValue}
+                      />
                     </View>
                   ))}
                 </View>
               ) : (
                 <>
-                  { searchResults.length === 0 && searchValue.length > 0 && (
+                  {searchResults.length === 0 && searchValue.length > 0 && (
                     <View style={{ marginBottom: 16 }}>
-                      <BodyText style={{ color: colors.primary, fontSize: 14 }}>No results found for '{searchValue}'</BodyText>
+                      <BodyText style={{ color: colors.primary, fontSize: 14 }}>
+                        No results found for '{searchValue}'
+                      </BodyText>
                     </View>
                   )}
-                  <BodyText style={{ color: colors.tertiary, marginBottom: 16, fontSize: 14 }}>Search History</BodyText>
+                  <BodyText style={{ color: colors.tertiary, marginBottom: 16, fontSize: 14 }}>
+                    Search History
+                  </BodyText>
                   {searchHistory.map((item, idx) => (
                     <View key={item}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }}>
-                        <Ionicons name="time-outline" size={18} color={colors.primary} style={{ marginRight: 8 }} />
+                      <View
+                        style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }}
+                      >
+                        <Ionicons
+                          name="time-outline"
+                          size={18}
+                          color={colors.primary}
+                          style={{ marginRight: 8 }}
+                        />
                         <BodyText>{item}</BodyText>
                       </View>
                       <DashedDivider style={{ marginLeft: 26, marginVertical: 0 }} />
@@ -145,17 +183,19 @@ const TimelineSearchSheet = ({ isVisible, onClose, searchValue, setSearchValue, 
           </View>
         </View>
 
-        <View style={{ 
-          position: 'absolute',
-          bottom: keyboardHeight - 16,
-          left: 0,
-          right: 0,
-          paddingHorizontal: 20,
-          paddingVertical: 10,
-          backgroundColor: 'white',
-          zIndex: 999
-        }}>
-          <PrimaryButton 
+        <View
+          style={{
+            position: 'absolute',
+            bottom: keyboardHeight - 16,
+            left: 0,
+            right: 0,
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+            backgroundColor: 'white',
+            zIndex: 999,
+          }}
+        >
+          <PrimaryButton
             title="Show Results"
             onPress={() => onClose()}
             disabled={!searchValue || isLoading}
@@ -166,4 +206,4 @@ const TimelineSearchSheet = ({ isVisible, onClose, searchValue, setSearchValue, 
   );
 };
 
-export default TimelineSearchSheet; 
+export default TimelineSearchSheet;

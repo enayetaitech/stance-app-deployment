@@ -5,86 +5,90 @@ export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
+  [_ in K]?: never;
+};
+export type Incremental<T> =
+  | T
+  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 const defaultOptions = {} as const;
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  AccountNumber: { input: any; output: any; }
-  BigInt: { input: any; output: any; }
-  Byte: { input: any; output: any; }
-  CountryCode: { input: any; output: any; }
-  CountryName: { input: any; output: any; }
-  Cuid: { input: any; output: any; }
-  Currency: { input: any; output: any; }
-  DID: { input: any; output: any; }
-  Date: { input: any; output: any; }
-  DateTime: { input: any; output: any; }
-  DateTimeISO: { input: any; output: any; }
-  DeweyDecimal: { input: any; output: any; }
-  Duration: { input: any; output: any; }
-  EmailAddress: { input: any; output: any; }
-  GUID: { input: any; output: any; }
-  GeoJSON: { input: any; output: any; }
-  HSL: { input: any; output: any; }
-  HSLA: { input: any; output: any; }
-  HexColorCode: { input: any; output: any; }
-  Hexadecimal: { input: any; output: any; }
-  IBAN: { input: any; output: any; }
-  IP: { input: any; output: any; }
-  IPCPatent: { input: any; output: any; }
-  IPv4: { input: any; output: any; }
-  IPv6: { input: any; output: any; }
-  ISBN: { input: any; output: any; }
-  ISO8601Duration: { input: any; output: any; }
-  JSON: { input: any; output: any; }
-  JSONObject: { input: any; output: any; }
-  JWT: { input: any; output: any; }
-  LCCSubclass: { input: any; output: any; }
-  Latitude: { input: any; output: any; }
-  LocalDate: { input: any; output: any; }
-  LocalDateTime: { input: any; output: any; }
-  LocalEndTime: { input: any; output: any; }
-  LocalTime: { input: any; output: any; }
-  Locale: { input: any; output: any; }
-  Long: { input: any; output: any; }
-  Longitude: { input: any; output: any; }
-  MAC: { input: any; output: any; }
-  NegativeFloat: { input: any; output: any; }
-  NegativeInt: { input: any; output: any; }
-  NonEmptyString: { input: any; output: any; }
-  NonNegativeFloat: { input: any; output: any; }
-  NonNegativeInt: { input: any; output: any; }
-  NonPositiveFloat: { input: any; output: any; }
-  NonPositiveInt: { input: any; output: any; }
-  ObjectID: { input: any; output: any; }
-  PhoneNumber: { input: any; output: any; }
-  Port: { input: any; output: any; }
-  PositiveFloat: { input: any; output: any; }
-  PositiveInt: { input: any; output: any; }
-  PostalCode: { input: any; output: any; }
-  RGB: { input: any; output: any; }
-  RGBA: { input: any; output: any; }
-  RoutingNumber: { input: any; output: any; }
-  SESSN: { input: any; output: any; }
-  SafeInt: { input: any; output: any; }
-  SemVer: { input: any; output: any; }
-  Time: { input: any; output: any; }
-  TimeZone: { input: any; output: any; }
-  Timestamp: { input: any; output: any; }
-  URL: { input: any; output: any; }
-  USCurrency: { input: any; output: any; }
-  UUID: { input: any; output: any; }
-  UnsignedFloat: { input: any; output: any; }
-  UnsignedInt: { input: any; output: any; }
-  Upload: { input: any; output: any; }
-  UtcOffset: { input: any; output: any; }
-  Void: { input: any; output: any; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
+  AccountNumber: { input: any; output: any };
+  BigInt: { input: any; output: any };
+  Byte: { input: any; output: any };
+  CountryCode: { input: any; output: any };
+  CountryName: { input: any; output: any };
+  Cuid: { input: any; output: any };
+  Currency: { input: any; output: any };
+  DID: { input: any; output: any };
+  Date: { input: any; output: any };
+  DateTime: { input: any; output: any };
+  DateTimeISO: { input: any; output: any };
+  DeweyDecimal: { input: any; output: any };
+  Duration: { input: any; output: any };
+  EmailAddress: { input: any; output: any };
+  GUID: { input: any; output: any };
+  GeoJSON: { input: any; output: any };
+  HSL: { input: any; output: any };
+  HSLA: { input: any; output: any };
+  HexColorCode: { input: any; output: any };
+  Hexadecimal: { input: any; output: any };
+  IBAN: { input: any; output: any };
+  IP: { input: any; output: any };
+  IPCPatent: { input: any; output: any };
+  IPv4: { input: any; output: any };
+  IPv6: { input: any; output: any };
+  ISBN: { input: any; output: any };
+  ISO8601Duration: { input: any; output: any };
+  JSON: { input: any; output: any };
+  JSONObject: { input: any; output: any };
+  JWT: { input: any; output: any };
+  LCCSubclass: { input: any; output: any };
+  Latitude: { input: any; output: any };
+  LocalDate: { input: any; output: any };
+  LocalDateTime: { input: any; output: any };
+  LocalEndTime: { input: any; output: any };
+  LocalTime: { input: any; output: any };
+  Locale: { input: any; output: any };
+  Long: { input: any; output: any };
+  Longitude: { input: any; output: any };
+  MAC: { input: any; output: any };
+  NegativeFloat: { input: any; output: any };
+  NegativeInt: { input: any; output: any };
+  NonEmptyString: { input: any; output: any };
+  NonNegativeFloat: { input: any; output: any };
+  NonNegativeInt: { input: any; output: any };
+  NonPositiveFloat: { input: any; output: any };
+  NonPositiveInt: { input: any; output: any };
+  ObjectID: { input: any; output: any };
+  PhoneNumber: { input: any; output: any };
+  Port: { input: any; output: any };
+  PositiveFloat: { input: any; output: any };
+  PositiveInt: { input: any; output: any };
+  PostalCode: { input: any; output: any };
+  RGB: { input: any; output: any };
+  RGBA: { input: any; output: any };
+  RoutingNumber: { input: any; output: any };
+  SESSN: { input: any; output: any };
+  SafeInt: { input: any; output: any };
+  SemVer: { input: any; output: any };
+  Time: { input: any; output: any };
+  TimeZone: { input: any; output: any };
+  Timestamp: { input: any; output: any };
+  URL: { input: any; output: any };
+  USCurrency: { input: any; output: any };
+  UUID: { input: any; output: any };
+  UnsignedFloat: { input: any; output: any };
+  UnsignedInt: { input: any; output: any };
+  Upload: { input: any; output: any };
+  UtcOffset: { input: any; output: any };
+  Void: { input: any; output: any };
 };
 
 export enum Action {
@@ -95,7 +99,7 @@ export enum Action {
   Invite = 'INVITE',
   Manage = 'MANAGE',
   Reject = 'REJECT',
-  View = 'VIEW'
+  View = 'VIEW',
 }
 
 export type Address = {
@@ -150,7 +154,7 @@ export type AdvanceItem = {
 export enum AdvanceType {
   Package = 'PACKAGE',
   Referral = 'REFERRAL',
-  Refund = 'REFUND'
+  Refund = 'REFUND',
 }
 
 export type AdvanceWithBalance = {
@@ -190,27 +194,28 @@ export type Appointment = DataRow & {
   visitType: AppointmentVisitType;
 };
 
-export type AppointmentEvent = BaseEvent & DataRow & {
-  __typename?: 'AppointmentEvent';
-  _id: Scalars['ObjectID']['output'];
-  appointment: Appointment;
-  attendees: Array<User>;
-  createdAt: Scalars['Float']['output'];
-  description?: Maybe<Scalars['String']['output']>;
-  endTime: Scalars['Timestamp']['output'];
-  eventType: EventType;
-  host: EventHost;
-  hostType: EventHostType;
-  isActive: Scalars['Boolean']['output'];
-  isWaitlisted: Scalars['Boolean']['output'];
-  organization: Organization;
-  recurrenceRule: Scalars['String']['output'];
-  seqNo: Scalars['String']['output'];
-  startTime: Scalars['Timestamp']['output'];
-  title: Scalars['String']['output'];
-  updatedAt: Scalars['Float']['output'];
-  version: Scalars['Int']['output'];
-};
+export type AppointmentEvent = BaseEvent &
+  DataRow & {
+    __typename?: 'AppointmentEvent';
+    _id: Scalars['ObjectID']['output'];
+    appointment: Appointment;
+    attendees: Array<User>;
+    createdAt: Scalars['Float']['output'];
+    description?: Maybe<Scalars['String']['output']>;
+    endTime: Scalars['Timestamp']['output'];
+    eventType: EventType;
+    host: EventHost;
+    hostType: EventHostType;
+    isActive: Scalars['Boolean']['output'];
+    isWaitlisted: Scalars['Boolean']['output'];
+    organization: Organization;
+    recurrenceRule: Scalars['String']['output'];
+    seqNo: Scalars['String']['output'];
+    startTime: Scalars['Timestamp']['output'];
+    title: Scalars['String']['output'];
+    updatedAt: Scalars['Float']['output'];
+    version: Scalars['Int']['output'];
+  };
 
 export type AppointmentFilter = {
   center?: InputMaybe<Scalars['ObjectID']['input']>;
@@ -224,7 +229,7 @@ export type AppointmentFilter = {
 
 export enum AppointmentMedium {
   InPerson = 'IN_PERSON',
-  Online = 'ONLINE'
+  Online = 'ONLINE',
 }
 
 export enum AppointmentStatus {
@@ -233,12 +238,12 @@ export enum AppointmentStatus {
   InvoiceGenerated = 'INVOICE_GENERATED',
   Paid = 'PAID',
   TokenPaid = 'TOKEN_PAID',
-  Visited = 'VISITED'
+  Visited = 'VISITED',
 }
 
 export enum AppointmentVisitType {
   FirstVisit = 'FIRST_VISIT',
-  FollowUp = 'FOLLOW_UP'
+  FollowUp = 'FOLLOW_UP',
 }
 
 export type AssignPermissionInput = {
@@ -262,32 +267,33 @@ export type AuthenticatedSession = {
   user: User;
 };
 
-export type AvailabilityEvent = BaseEvent & DataRow & {
-  __typename?: 'AvailabilityEvent';
-  _id: Scalars['ObjectID']['output'];
-  attendees?: Maybe<Array<User>>;
-  availabilityStatus: AvailabilityStatus;
-  createdAt: Scalars['Float']['output'];
-  description?: Maybe<Scalars['String']['output']>;
-  endTime: Scalars['Timestamp']['output'];
-  eventType: EventType;
-  host: EventHost;
-  hostType: EventHostType;
-  isActive: Scalars['Boolean']['output'];
-  isAvailable: Scalars['Boolean']['output'];
-  organization: Organization;
-  recurrenceRule?: Maybe<Scalars['String']['output']>;
-  seqNo: Scalars['String']['output'];
-  startTime: Scalars['Timestamp']['output'];
-  title: Scalars['String']['output'];
-  updatedAt: Scalars['Float']['output'];
-  version: Scalars['Int']['output'];
-};
+export type AvailabilityEvent = BaseEvent &
+  DataRow & {
+    __typename?: 'AvailabilityEvent';
+    _id: Scalars['ObjectID']['output'];
+    attendees?: Maybe<Array<User>>;
+    availabilityStatus: AvailabilityStatus;
+    createdAt: Scalars['Float']['output'];
+    description?: Maybe<Scalars['String']['output']>;
+    endTime: Scalars['Timestamp']['output'];
+    eventType: EventType;
+    host: EventHost;
+    hostType: EventHostType;
+    isActive: Scalars['Boolean']['output'];
+    isAvailable: Scalars['Boolean']['output'];
+    organization: Organization;
+    recurrenceRule?: Maybe<Scalars['String']['output']>;
+    seqNo: Scalars['String']['output'];
+    startTime: Scalars['Timestamp']['output'];
+    title: Scalars['String']['output'];
+    updatedAt: Scalars['Float']['output'];
+    version: Scalars['Int']['output'];
+  };
 
 export enum AvailabilityStatus {
   Available = 'AVAILABLE',
   Holiday = 'HOLIDAY',
-  Leave = 'LEAVE'
+  Leave = 'LEAVE',
 }
 
 export type BaseEvent = {
@@ -603,12 +609,12 @@ export type EventHost = Center | Organization | User;
 export enum EventHostType {
   Center = 'CENTER',
   Organization = 'ORGANIZATION',
-  User = 'USER'
+  User = 'USER',
 }
 
 export enum EventType {
   Appointment = 'APPOINTMENT',
-  Availability = 'AVAILABILITY'
+  Availability = 'AVAILABILITY',
 }
 
 export type File = {
@@ -627,7 +633,7 @@ export type FileUploadInput = {
 
 export enum Gender {
   Female = 'FEMALE',
-  Male = 'MALE'
+  Male = 'MALE',
 }
 
 export type GetAvailableSlotsInput = {
@@ -662,7 +668,7 @@ export enum GoalCategory {
   Hold = 'HOLD',
   Pain = 'PAIN',
   Rom = 'ROM',
-  Stability = 'STABILITY'
+  Stability = 'STABILITY',
 }
 
 export type GoalInput = {
@@ -697,14 +703,14 @@ export type GoalSetAchievement = {
 export enum GoalStatus {
   Completed = 'COMPLETED',
   InProgress = 'IN_PROGRESS',
-  NotStarted = 'NOT_STARTED'
+  NotStarted = 'NOT_STARTED',
 }
 
 export enum GoalUnit {
   Degree = 'DEGREE',
   Pain = 'PAIN',
   Percentage = 'PERCENTAGE',
-  Seconds = 'SECONDS'
+  Seconds = 'SECONDS',
 }
 
 export type Invoice = DataRow & {
@@ -750,7 +756,7 @@ export type InvoiceItem = {
 
 export enum InvoiceStatus {
   Paid = 'PAID',
-  Pending = 'PENDING'
+  Pending = 'PENDING',
 }
 
 export type Ledger = DataRow & {
@@ -874,302 +880,245 @@ export type Mutation = {
   verifyOTP: AuthenticatedSession;
 };
 
-
 export type MutationAddDocumentRecordArgs = {
   input: DocumentRecordInput;
 };
-
 
 export type MutationAddObjectiveAssessmentRecordArgs = {
   input: ObjectiveAssessmentInput;
 };
 
-
 export type MutationAddObjectiveGoalsRecordArgs = {
   input: ObjectiveGoalsInput;
 };
-
 
 export type MutationAddPlanRecordArgs = {
   input: PlanRecordInput;
 };
 
-
 export type MutationAddRecommendationRecordArgs = {
   input: RecommendationRecordInput;
 };
-
 
 export type MutationAddRecordsArgs = {
   input: RecordsInput;
   reportId: Scalars['ObjectID']['input'];
 };
 
-
 export type MutationAddSubjectiveRecordArgs = {
   input: SubjectiveInput;
 };
-
 
 export type MutationAssignPermissionsArgs = {
   input: AssignPermissionInput;
 };
 
-
 export type MutationAssignRoleArgs = {
   input: AssignUserRoleInput;
 };
-
 
 export type MutationCreateAdvanceArgs = {
   input: CreateAdvanceInput;
 };
 
-
 export type MutationCreateAppointmentArgs = {
   input: CreateAppointmentInput;
 };
-
 
 export type MutationCreateAvailabilityEventArgs = {
   availability: CreateAvailabilityEventInput;
   event: CreateEventInput;
 };
 
-
 export type MutationCreateCenterArgs = {
   input: CreateCenterInput;
 };
-
 
 export type MutationCreateConsultantArgs = {
   input: CreateConsultantInput;
 };
 
-
 export type MutationCreateGoalSetArgs = {
   input: CreateGoalSetInput;
 };
-
 
 export type MutationCreateGoalsArgs = {
   goalSetId: Scalars['ObjectID']['input'];
   input: Array<CreateGoalsInput>;
 };
 
-
 export type MutationCreateInvoiceArgs = {
   input: CreateInvoiceInput;
 };
-
 
 export type MutationCreateLedgerArgs = {
   input: CreateLedgerInput;
 };
 
-
 export type MutationCreateOrganizationArgs = {
   input: CreateOrganizationInput;
 };
-
 
 export type MutationCreatePackageArgs = {
   input: CreatePackageInput;
 };
 
-
 export type MutationCreatePatientArgs = {
   input: CreatePatientInput;
 };
-
 
 export type MutationCreatePaymentArgs = {
   input: CreatePaymentInput;
 };
 
-
 export type MutationCreateReceiptArgs = {
   input: CreateReceiptInput;
 };
-
 
 export type MutationCreateRoleArgs = {
   input: CreateRoleInput;
 };
 
-
 export type MutationCreateServiceArgs = {
   input: CreateServiceInput;
 };
-
 
 export type MutationCreateStaffArgs = {
   input: CreateStaffInput;
 };
 
-
 export type MutationDeleteAdvanceArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type MutationDeleteAppointmentArgs = {
   id: Scalars['ObjectID']['input'];
 };
 
-
 export type MutationDeleteCenterArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type MutationDeleteEventArgs = {
   id: Scalars['ObjectID']['input'];
 };
 
-
 export type MutationDeleteInvoiceArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type MutationDeleteOrganizationArgs = {
   id: Scalars['ObjectID']['input'];
 };
 
-
 export type MutationDeletePackageArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type MutationDeleteRoleArgs = {
   id: Scalars['ObjectID']['input'];
 };
 
-
 export type MutationDeleteServiceArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type MutationDeleteUserArgs = {
   userId: Scalars['ObjectID']['input'];
 };
 
-
 export type MutationGetAvailableSlotsArgs = {
   input: GetAvailableSlotsInput;
 };
-
 
 export type MutationLoginArgs = {
   input: LoginInput;
 };
 
-
 export type MutationPongArgs = {
   input: PongInput;
 };
-
 
 export type MutationRefreshTokenArgs = {
   token: Scalars['String']['input'];
 };
 
-
 export type MutationRevokeSessionArgs = {
   sessionId: Scalars['ObjectID']['input'];
 };
 
-
 export type MutationSendOtpArgs = {
   phone: Scalars['String']['input'];
 };
-
 
 export type MutationUpdateAdvanceArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdateAdvanceInput;
 };
 
-
 export type MutationUpdateAppointmentArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdateAppointmentInput;
 };
-
 
 export type MutationUpdateCenterArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdateCenterInput;
 };
 
-
 export type MutationUpdateConsultantArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdateConsultantInput;
 };
-
 
 export type MutationUpdateGoalSetArgs = {
   goalSetId: Scalars['ObjectID']['input'];
   input: UpdateGoalSetInput;
 };
 
-
 export type MutationUpdateInvoiceArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdateInvoiceInput;
 };
-
 
 export type MutationUpdateOrganizationArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdateOrganizationInput;
 };
 
-
 export type MutationUpdatePackageArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdatePackageInput;
 };
-
 
 export type MutationUpdatePatientArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdatePatient;
 };
 
-
 export type MutationUpdateRecordsArgs = {
   input: RecordsInput;
   reportId: Scalars['ObjectID']['input'];
 };
-
 
 export type MutationUpdateRoleArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdateRoleInput;
 };
 
-
 export type MutationUpdateServiceArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdateServiceInput;
 };
-
 
 export type MutationUpdateStaffArgs = {
   id: Scalars['ObjectID']['input'];
   input: UpdateStaffInput;
 };
 
-
 export type MutationUploadFileArgs = {
   input: FileUploadInput;
 };
-
 
 export type MutationVerifyOtpArgs = {
   input: VerifyOtpInput;
@@ -1275,7 +1224,7 @@ export enum PatientCategory {
   Advertisement = 'Advertisement',
   Doctor = 'DOCTOR',
   Organic = 'ORGANIC',
-  Referral = 'REFERRAL'
+  Referral = 'REFERRAL',
 }
 
 export type Payment = DataRow & {
@@ -1298,12 +1247,12 @@ export enum PaymentMode {
   Card = 'CARD',
   Cash = 'CASH',
   Package = 'PACKAGE',
-  Upi = 'UPI'
+  Upi = 'UPI',
 }
 
 export enum PaymentType {
   Advance = 'ADVANCE',
-  Invoice = 'INVOICE'
+  Invoice = 'INVOICE',
 }
 
 /** Permission definition associating actions with a resource */
@@ -1415,118 +1364,95 @@ export type Query = {
   users: Array<User>;
 };
 
-
 export type QueryAdvanceArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryAdvancesArgs = {
   filter: AdvanceFilter;
 };
 
-
 export type QueryAppointmentArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryAppointmentsArgs = {
   filter: AppointmentFilter;
 };
 
-
 export type QueryCenterArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryEventArgs = {
   id: Scalars['ObjectID']['input'];
 };
 
-
 export type QueryEventsArgs = {
   filter: EventFilter;
 };
-
 
 export type QueryGoalArgs = {
   goalSetId: Scalars['ObjectID']['input'];
   id: Scalars['ObjectID']['input'];
 };
 
-
 export type QueryGoalSetArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryGoalSetsArgs = {
   patientId: Scalars['ObjectID']['input'];
 };
 
-
 export type QueryInvoiceArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryInvoicesArgs = {
   filter: InvoiceFilter;
 };
 
-
 export type QueryOrganizationArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryPackagesArgs = {
   centerId?: InputMaybe<Scalars['ObjectID']['input']>;
 };
 
-
 export type QueryReportArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryReportsArgs = {
   patientId: Scalars['ObjectID']['input'];
 };
 
-
 export type QueryRoleArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryServiceArgs = {
   id: Scalars['ObjectID']['input'];
 };
 
-
 export type QueryServicePackageArgs = {
   id: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryServicesArgs = {
   centerId?: InputMaybe<Scalars['ObjectID']['input']>;
 };
 
-
 export type QueryUserArgs = {
   userId: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryUserPermissionsArgs = {
   scopeId?: InputMaybe<Scalars['ObjectID']['input']>;
   userId: Scalars['ObjectID']['input'];
 };
-
 
 export type QueryUsersArgs = {
   centerId: Scalars['ObjectID']['input'];
@@ -1575,7 +1501,7 @@ export enum RecordType {
   PatientAdvice = 'PATIENT_ADVICE',
   Plan = 'PLAN',
   Recommendation = 'RECOMMENDATION',
-  SubjectiveAssessment = 'SUBJECTIVE_ASSESSMENT'
+  SubjectiveAssessment = 'SUBJECTIVE_ASSESSMENT',
 }
 
 export type Records = {
@@ -1627,7 +1553,7 @@ export enum Resource {
   Prescription = 'PRESCRIPTION',
   Report = 'REPORT',
   Settings = 'SETTINGS',
-  Staff = 'STAFF'
+  Staff = 'STAFF',
 }
 
 /** Role based access control types */
@@ -1650,7 +1576,7 @@ export type Scope = Center | Organization;
 
 export enum ScopeType {
   Center = 'Center',
-  Organization = 'Organization'
+  Organization = 'Organization',
 }
 
 export type Service = {
@@ -1680,12 +1606,12 @@ export type Session = {
 export enum SessionFrequency {
   Daily = 'DAILY',
   Monthly = 'MONTHLY',
-  Weekly = 'WEEKLY'
+  Weekly = 'WEEKLY',
 }
 
 export enum SessionType {
   Consultation = 'CONSULTATION',
-  Therapy = 'THERAPY'
+  Therapy = 'THERAPY',
 }
 
 export type SignUpInput = {
@@ -1708,7 +1634,7 @@ export enum Specialization {
   Athlete = 'Athlete',
   Chronic = 'Chronic',
   Fitness = 'Fitness',
-  Surgical = 'Surgical'
+  Surgical = 'Surgical',
 }
 
 /** Staff type definition */
@@ -1743,7 +1669,7 @@ export type SubjectiveRecord = {
 
 export enum TransactionType {
   Credit = 'CREDIT',
-  Debit = 'DEBIT'
+  Debit = 'DEBIT',
 }
 
 export type UpdateAdvanceInput = {
@@ -1888,7 +1814,7 @@ export type UserPermissions = {
 export enum UserType {
   Consultant = 'CONSULTANT',
   Patient = 'PATIENT',
-  Staff = 'STAFF'
+  Staff = 'STAFF',
 }
 
 export type VerifyOtpInput = {
@@ -1901,15 +1827,13 @@ export type SendOtpMutationVariables = Exact<{
   phone: Scalars['String']['input'];
 }>;
 
-
-export type SendOtpMutation = { __typename?: 'Mutation', sendOTP: string };
-
+export type SendOtpMutation = { __typename?: 'Mutation'; sendOTP: string };
 
 export const SendOtpDocument = gql`
-    mutation SendOTP($phone: String!) {
-  sendOTP(phone: $phone)
-}
-    `;
+  mutation SendOTP($phone: String!) {
+    sendOTP(phone: $phone)
+  }
+`;
 export type SendOtpMutationFn = Apollo.MutationFunction<SendOtpMutation, SendOtpMutationVariables>;
 
 /**
@@ -1929,10 +1853,15 @@ export type SendOtpMutationFn = Apollo.MutationFunction<SendOtpMutation, SendOtp
  *   },
  * });
  */
-export function useSendOtpMutation(baseOptions?: Apollo.MutationHookOptions<SendOtpMutation, SendOtpMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<SendOtpMutation, SendOtpMutationVariables>(SendOtpDocument, options);
-      }
+export function useSendOtpMutation(
+  baseOptions?: Apollo.MutationHookOptions<SendOtpMutation, SendOtpMutationVariables>,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<SendOtpMutation, SendOtpMutationVariables>(SendOtpDocument, options);
+}
 export type SendOtpMutationHookResult = ReturnType<typeof useSendOtpMutation>;
 export type SendOtpMutationResult = Apollo.MutationResult<SendOtpMutation>;
-export type SendOtpMutationOptions = Apollo.BaseMutationOptions<SendOtpMutation, SendOtpMutationVariables>;
+export type SendOtpMutationOptions = Apollo.BaseMutationOptions<
+  SendOtpMutation,
+  SendOtpMutationVariables
+>;

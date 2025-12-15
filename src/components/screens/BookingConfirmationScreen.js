@@ -14,16 +14,16 @@ import { fonts } from '../../theme/fonts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const BookingConfirmationScreen = ({ navigation, route }) => {
-  const { 
-    sessionType, 
-    location, 
-    date, 
-    time, 
-    consultant, 
+  const {
+    sessionType,
+    location,
+    date,
+    time,
+    consultant,
     appointmentId,
     selectedTime,
     timeSlots = [],
-    selectedCenter
+    selectedCenter,
   } = route.params || {};
 
   const [patientDetails, setPatientDetails] = useState({
@@ -43,13 +43,13 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
   const loadBookingDetails = async () => {
     try {
       setLoading(true);
-      
+
       // Get user data
       const userDataString = await AsyncStorage.getItem('userData');
       if (userDataString) {
         const userData = JSON.parse(userDataString);
         const userId = userData.user._id;
-        
+
         // Fetch user profile
         const userProfile = await executeQuery(GET_USER_PROFILE, { userId });
         if (userProfile?.user?.profileData) {
@@ -64,11 +64,11 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
         // Use selectedCenter from route params or get from user profile
         if (selectedCenter) {
           setCenterDetails(selectedCenter);
-          
+
           // Fetch services data
           const servicesData = await executeQuery(GET_SERVICES, { centerId: [selectedCenter._id] });
           const firstVisitService = servicesData?.services?.find(
-            service => service.name === '2025 - First visit assessment'
+            (service) => service.name === '2025 - First visit assessment',
           ) || { name: 'First Visit', price: 100 };
           setServiceDetails(firstVisitService);
         } else {
@@ -76,16 +76,16 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
           const centers = userData.user?.profileData?.centers;
           if (centers && centers.length > 0) {
             const centerId = typeof centers[0] === 'string' ? centers[0] : centers[0]._id;
-            
+
             // Fetch centers data
             const centersData = await executeQuery(CENTERS_QUERY);
-            const currentCenter = centersData?.centers?.find(c => c._id === centerId);
+            const currentCenter = centersData?.centers?.find((c) => c._id === centerId);
             setCenterDetails(currentCenter);
 
             // Fetch services data
             const servicesData = await executeQuery(GET_SERVICES, { centerId: [centerId] });
             const firstVisitService = servicesData?.services?.find(
-              service => service.name === '2025 - First visit assessment'
+              (service) => service.name === '2025 - First visit assessment',
             ) || { name: 'First Visit', price: 100 };
             setServiceDetails(firstVisitService);
           }
@@ -100,20 +100,20 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
   };
 
   const selectedSlot = useMemo(() => {
-    return timeSlots.find(slot => slot.id === selectedTime);
+    return timeSlots.find((slot) => slot.id === selectedTime);
   }, [timeSlots, selectedTime]);
 
   const formatDateTime = () => {
     if (selectedSlot) {
       const startTime = new Date(selectedSlot.startTime);
       const endTime = new Date(selectedSlot.endTime);
-      
+
       const formattedDate = startTime.toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
       });
-      
+
       const formatTime = (date) => {
         const hours = date.getHours();
         const minutes = date.getMinutes();
@@ -121,7 +121,7 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
         const hour12 = hours % 12 || 12;
         return `${hour12}:${minutes.toString().padStart(2, '0')} ${period}`;
       };
-      
+
       return `${formattedDate}, ${formatTime(startTime)} - ${formatTime(endTime)}`;
     }
     return `${date}, ${time}`;
@@ -130,7 +130,7 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
   const createAppointmentMessage = () => {
     const centerName = centerDetails?.name || 'Our Center';
     const centerLocation = centerDetails?.location || 'Please contact us for directions';
-    
+
     return `Dear ${patientDetails.name}, Your appointment at ${centerName} has been booked successfully for ${formatDateTime()}\nVisit us: ${centerLocation}`;
   };
 
@@ -150,8 +150,8 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
     const message = createAppointmentMessage();
     const encodedMessage = encodeURIComponent(message);
     const whatsappURL = `https://wa.me/${formattedPhone}?text=${encodedMessage}`;
-    
-    Linking.openURL(whatsappURL).catch(err => {
+
+    Linking.openURL(whatsappURL).catch((err) => {
       console.error('Error opening WhatsApp:', err);
       Alert.alert('Error', 'Could not open WhatsApp');
     });
@@ -165,12 +165,12 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
 
     // Navigate to payment processing screen
     navigation.navigate('PaymentProcessing', {
-      amount:100,
+      amount: 100,
       patientDetails,
       sessionType,
       selectedSlot,
       centerDetails,
-      consultant
+      consultant,
     });
   };
 
@@ -188,17 +188,20 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
   return (
     <GradientLayout>
       <ScreenHeader title="Booking Confirmation" />
-      
+
       <ScrollView showsVerticalScrollIndicator={false} style={[{ paddingHorizontal: 16 }]}>
-        
         {/* Appointment Summary */}
-        <View style={[{
-          backgroundColor: colors.primary,
-          borderRadius: 16,
-          padding: 20,
-          marginBottom: 20,
-        }]}>
-          <View style={[twStyles.row, twStyles["items-center"], { marginBottom: 12 }]}>
+        <View
+          style={[
+            {
+              backgroundColor: colors.primary,
+              borderRadius: 16,
+              padding: 20,
+              marginBottom: 20,
+            },
+          ]}
+        >
+          <View style={[twStyles.row, twStyles['items-center'], { marginBottom: 12 }]}>
             <Ionicons name="calendar-outline" size={20} color="white" style={{ marginRight: 8 }} />
             <H3Text style={{ color: 'white' }}>Appointment Summary</H3Text>
           </View>
@@ -212,37 +215,41 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
 
         {/* Location Card */}
         <Card style={{ marginBottom: 16, padding: 20 }}>
-          <View style={[twStyles.row, twStyles["items-center"], { marginBottom: 12 }]}>
-            <Ionicons name="location-outline" size={18} color={colors.primary} style={{ marginRight: 8 }} />
+          <View style={[twStyles.row, twStyles['items-center'], { marginBottom: 12 }]}>
+            <Ionicons
+              name="location-outline"
+              size={18}
+              color={colors.primary}
+              style={{ marginRight: 8 }}
+            />
             <H3Text style={{ fontSize: 16 }}>Location</H3Text>
           </View>
-          
+
           <BodyText style={{ fontFamily: fonts.dmSans.bold, marginBottom: 6, fontSize: 16 }}>
             {centerDetails?.name || 'Center Name'}
           </BodyText>
-          
+
           <SmallText style={{ color: colors.tertiary, lineHeight: 20, marginBottom: 12 }}>
-            {centerDetails?.address ? 
-              `${centerDetails.address.street}, ${centerDetails.address.city}, ${centerDetails.address.state}` : 
-              'Address not available'
-            }
+            {centerDetails?.address
+              ? `${centerDetails.address.street}, ${centerDetails.address.city}, ${centerDetails.address.state}`
+              : 'Address not available'}
           </SmallText>
 
-          <View style={[twStyles.row, twStyles["justify-between"]]}>
+          <View style={[twStyles.row, twStyles['justify-between']]}>
             {centerDetails?.phone && (
-              <TouchableOpacity 
+              <TouchableOpacity
                 onPress={() => Linking.openURL(`tel:${centerDetails.phone}`)}
-                style={[twStyles.row, twStyles["items-center"]]}
+                style={[twStyles.row, twStyles['items-center']]}
               >
                 <Ionicons name="call-outline" size={14} color={colors.primary} />
                 <SmallText style={{ color: colors.primary, marginLeft: 4 }}>Call</SmallText>
               </TouchableOpacity>
             )}
-            
+
             {centerDetails?.location && (
-              <TouchableOpacity 
+              <TouchableOpacity
                 onPress={() => Linking.openURL(centerDetails.location)}
-                style={[twStyles.row, twStyles["items-center"]]}
+                style={[twStyles.row, twStyles['items-center']]}
               >
                 <Ionicons name="map-outline" size={14} color={colors.primary} />
                 <SmallText style={{ color: colors.primary, marginLeft: 4 }}>Directions</SmallText>
@@ -254,14 +261,19 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
         {/* Consultant Card */}
         {consultant && (
           <Card style={{ marginBottom: 16, padding: 20 }}>
-            <View style={[twStyles.row, twStyles["items-center"]]}>
-              <View style={[{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                backgroundColor: colors.active,
-                marginRight: 12,
-              }, twStyles.center]}>
+            <View style={[twStyles.row, twStyles['items-center']]}>
+              <View
+                style={[
+                  {
+                    width: 40,
+                    height: 40,
+                    borderRadius: 20,
+                    backgroundColor: colors.active,
+                    marginRight: 12,
+                  },
+                  twStyles.center,
+                ]}
+              >
                 <Ionicons name="person-outline" size={20} color={colors.primary} />
               </View>
               <View>
@@ -276,22 +288,34 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
 
         {/* Payment Summary */}
         <Card style={{ marginBottom: 16, padding: 20 }}>
-          <View style={[twStyles.row, twStyles["justify-between"], twStyles["items-center"], { marginBottom: 16 }]}>
+          <View
+            style={[
+              twStyles.row,
+              twStyles['justify-between'],
+              twStyles['items-center'],
+              { marginBottom: 16 },
+            ]}
+          >
             <H3Text style={{ fontSize: 16 }}>Payment Summary</H3Text>
             <H2Text style={{ fontSize: 24, fontFamily: fonts.dmSans.bold, color: colors.primary }}>
               ₹{100}
             </H2Text>
           </View>
-          
-          <View style={[{
-            backgroundColor: '#FFF7ED',
-            borderRadius: 12,
-            padding: 16,
-            borderLeftWidth: 4,
-            borderLeftColor: '#F59E0B',
-          }]}>
+
+          <View
+            style={[
+              {
+                backgroundColor: '#FFF7ED',
+                borderRadius: 12,
+                padding: 16,
+                borderLeftWidth: 4,
+                borderLeftColor: '#F59E0B',
+              },
+            ]}
+          >
             <SmallText style={{ color: '#92400E', lineHeight: 20 }}>
-              <SmallText style={{ fontFamily: fonts.dmSans.bold }}>Note:</SmallText> This advance payment will be adjusted in your final bill.
+              <SmallText style={{ fontFamily: fonts.dmSans.bold }}>Note:</SmallText> This advance
+              payment will be adjusted in your final bill.
             </SmallText>
           </View>
         </Card>
@@ -299,32 +323,48 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
         {/* Payment Method */}
         <Card style={{ marginBottom: 24, padding: 20 }}>
           <H3Text style={{ marginBottom: 16, fontSize: 16 }}>Payment Method</H3Text>
-          
-          <View style={[{
-            borderWidth: 1,
-            borderColor: colors.primary,
-            backgroundColor: colors.active,
-            borderRadius: 12,
-            padding: 16,
-          }]}>
-            <View style={[twStyles.row, twStyles["items-center"]]}>
-              <Ionicons name="card-outline" size={24} color={colors.primary} style={{ marginRight: 12 }} />
-              <View style={twStyles["flex-1"]}>
+
+          <View
+            style={[
+              {
+                borderWidth: 1,
+                borderColor: colors.primary,
+                backgroundColor: colors.active,
+                borderRadius: 12,
+                padding: 16,
+              },
+            ]}
+          >
+            <View style={[twStyles.row, twStyles['items-center']]}>
+              <Ionicons
+                name="card-outline"
+                size={24}
+                color={colors.primary}
+                style={{ marginRight: 12 }}
+              />
+              <View style={twStyles['flex-1']}>
                 <BodyText style={{ fontFamily: fonts.dmSans.medium }}>Online Payment</BodyText>
                 <SmallText style={{ color: colors.tertiary }}>UPI • Cards • Net Banking</SmallText>
               </View>
-              <View style={[{
-                width: 20,
-                height: 20,
-                borderRadius: 10,
-                backgroundColor: colors.primary,
-              }, twStyles.center]}>
-                <View style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: 3,
-                  backgroundColor: 'white',
-                }} />
+              <View
+                style={[
+                  {
+                    width: 20,
+                    height: 20,
+                    borderRadius: 10,
+                    backgroundColor: colors.primary,
+                  },
+                  twStyles.center,
+                ]}
+              >
+                <View
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: 'white',
+                  }}
+                />
               </View>
             </View>
           </View>
@@ -332,17 +372,19 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
       </ScrollView>
 
       {/* Proceed Button */}
-      <View style={[
-        twStyles["px-16"],
-        {
-          backgroundColor: '#FFFFFF',
-          paddingVertical: 8,
-          borderTopWidth: 1,
-          borderTopColor: '#E0E0E0',
-        }
-      ]}>
+      <View
+        style={[
+          twStyles['px-16'],
+          {
+            backgroundColor: '#FFFFFF',
+            paddingVertical: 8,
+            borderTopWidth: 1,
+            borderTopColor: '#E0E0E0',
+          },
+        ]}
+      >
         <PrimaryButton
-          title={isProcessing ? "Processing..." : `Pay ₹${ 100}`}
+          title={isProcessing ? 'Processing...' : `Pay ₹${100}`}
           onPress={handleProceedToPay}
           disabled={isProcessing}
         />

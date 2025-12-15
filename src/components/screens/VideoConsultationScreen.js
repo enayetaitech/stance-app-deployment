@@ -29,7 +29,7 @@ const VideoConsultationScreen = ({ navigation }) => {
       navigation.navigate('BookingConfirmation', {
         sessionType: 'video',
         date: selectedDate,
-        time: selectedTime
+        time: selectedTime,
       });
     } catch (error) {
       console.error('Error creating appointment:', error);
@@ -44,7 +44,7 @@ const VideoConsultationScreen = ({ navigation }) => {
       <ScreenHeader title="Video Consultation" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={twStyles.container}>
-          <View style={[twStyles["px-20"], twStyles["mt-32"]]}>
+          <View style={[twStyles['px-20'], twStyles['mt-32']]}>
             <SessionDetailsSelector
               location="Online Video Consultation"
               onLocationPress={() => {}}
@@ -52,7 +52,7 @@ const VideoConsultationScreen = ({ navigation }) => {
             />
           </View>
 
-          <View style={[twStyles["mt-32"]]}>
+          <View style={[twStyles['mt-32']]}>
             <VisitDetailsSelector
               onDateSelect={setSelectedDate}
               selectedTime={selectedTime}
@@ -63,17 +63,19 @@ const VideoConsultationScreen = ({ navigation }) => {
         </View>
       </ScrollView>
 
-      <View style={[
-        twStyles["px-16"],
-        {
-          backgroundColor: '#FFFFFF',
-          paddingVertical: 8,
-          borderTopWidth: 1,
-          borderTopColor: '#E0E0E0',
-        }
-      ]}>
+      <View
+        style={[
+          twStyles['px-16'],
+          {
+            backgroundColor: '#FFFFFF',
+            paddingVertical: 8,
+            borderTopWidth: 1,
+            borderTopColor: '#E0E0E0',
+          },
+        ]}
+      >
         <PrimaryButton
-          title={isSubmitting ? "Creating Appointment..." : "Proceed to Confirm"}
+          title={isSubmitting ? 'Creating Appointment...' : 'Proceed to Confirm'}
           onPress={handleConfirmBooking}
           disabled={!selectedTime || !selectedDate || isSubmitting}
         />
@@ -82,4 +84,4 @@ const VideoConsultationScreen = ({ navigation }) => {
   );
 };
 
-export default VideoConsultationScreen; 
+export default VideoConsultationScreen;

@@ -10,10 +10,14 @@
     "eas:build:android": "eas build --profile development --platform android",
     "web": "expo start --web",
     "build": "expo build",
-    "clean": "rm -rf .expo && rm -rf node_modules && rm -rf package-lock.json"
+    "clean": "rm -rf .expo && rm -rf node_modules && rm -rf package-lock.json",
+    "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
+  "lint:fix": "npm run lint -- --fix",
+  "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,md}\""
   },
   "dependencies": {
     "@apollo/client": "^3.13.5",
+    "@expo/metro-runtime": "~4.0.1",
     "@expo/vector-icons": "^14.0.4",
     "@graphql-codegen/cli": "^5.0.5",
     "@graphql-codegen/typescript": "^4.1.6",
@@ -31,20 +35,26 @@
     "expo-status-bar": "~2.0.1",
     "graphql": "^16.10.0",
     "react": "18.3.1",
+    "react-dom": "18.3.1",
     "react-native": "0.76.7",
     "react-native-chart-kit": "^6.12.0",
     "react-native-gesture-handler": "^2.24.0",
     "react-native-safe-area-context": "^5.3.0",
     "react-native-screens": "^4.9.2",
     "react-native-svg": "^15.11.2",
-    "react-native-webview": "^13.12.2",
-    "react-dom": "18.3.1",
     "react-native-web": "~0.19.13",
-    "@expo/metro-runtime": "~4.0.1"
+    "react-native-webview": "^13.12.2"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
+    "@react-native/eslint-config": "^0.83.0",
     "@types/react": "~18.3.12",
+    "@typescript-eslint/eslint-plugin": "^8.49.0",
+    "@typescript-eslint/parser": "^8.49.0",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
+    "prettier": "^3.7.4",
     "typescript": "^5.3.3"
   },
   "private": true

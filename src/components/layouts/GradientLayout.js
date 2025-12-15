@@ -17,12 +17,10 @@ const GradientLayout = ({ children }) => {
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }} // Vertical gradient (top to bottom)
       >
-        <SafeAreaView style={{ flex: 1 }}>
-          {children}
-        </SafeAreaView>
+        <SafeAreaView style={{ flex: 1 }}>{children}</SafeAreaView>
       </LinearGradient>
     </View>
   );
 };
 
-export default GradientLayout; 
+export default GradientLayout;

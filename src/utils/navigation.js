@@ -12,4 +12,4 @@ export const navigate = (name, params) => {
   } else {
     console.log('Navigation is not ready yet');
   }
-}; 
+};

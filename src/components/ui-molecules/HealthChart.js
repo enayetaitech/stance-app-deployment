@@ -14,12 +14,12 @@ const screenWidth = Dimensions.get('window').width;
  * @param {Array} props.labels - X-axis labels (months)
  * @param {String} props.title - Chart title
  */
-const HealthChart = ({ 
-  data1 = [110, 180, 140, 160, 200], 
-  data2 = [200, 140, 200, 170, 140], 
+const HealthChart = ({
+  data1 = [110, 180, 140, 160, 200],
+  data2 = [200, 140, 200, 170, 140],
   labels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
   title = 'Knee Extension: Seated (90)',
-  style = {}
+  style = {},
 }) => {
   const data = {
     labels: labels,
@@ -33,9 +33,9 @@ const HealthChart = ({
         data: data2,
         color: (opacity = 1) => `rgba(255, 165, 0, ${opacity})`, // Orange line
         strokeWidth: 2,
-      }
+      },
     ],
-    legend: ['Strength', 'Flexibility']
+    legend: ['Strength', 'Flexibility'],
   };
 
   const chartConfig = {
@@ -54,13 +54,13 @@ const HealthChart = ({
     propsForBackgroundLines: {
       strokeDasharray: '', // Solid lines
       strokeWidth: 0.5,
-      stroke: "rgba(0, 0, 0, 0.05)",
+      stroke: 'rgba(0, 0, 0, 0.05)',
     },
     propsForLabels: {
       fontSize: 10,
       fontWeight: '400',
     },
-    formatYLabel: (value) => value === '0' ? '' : value,
+    formatYLabel: (value) => (value === '0' ? '' : value),
   };
 
   // Calculate chart width accounting for container padding
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   chart: {
     marginVertical: 8,
     borderRadius: 8,
-  }
+  },
 });
 
-export default HealthChart; 
+export default HealthChart;

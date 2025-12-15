@@ -5,21 +5,10 @@ import { fonts } from '../../theme/fonts';
 /**
  * SelectionOption - Component for selectable options with image
  */
-export const SelectionOption = ({ 
-  title, 
-  image, 
-  selected, 
-  onPress, 
-  style, 
-  ...props 
-}) => {
+export const SelectionOption = ({ title, image, selected, onPress, style, ...props }) => {
   return (
     <TouchableOpacity
-      style={[
-        styles.container,
-        selected && styles.containerSelected,
-        style
-      ]}
+      style={[styles.container, selected && styles.containerSelected, style]}
       onPress={onPress}
       {...props}
     >
@@ -28,9 +17,7 @@ export const SelectionOption = ({
           <Image source={image} style={styles.image} />
         </View>
       )}
-      <BodyText style={[styles.title, selected && styles.titleSelected]}>
-        {title}
-      </BodyText>
+      <BodyText style={[styles.title, selected && styles.titleSelected]}>{title}</BodyText>
     </TouchableOpacity>
   );
 };
@@ -72,4 +59,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontFamily: fonts.dmSans.semi,
   },
-}); 
+});

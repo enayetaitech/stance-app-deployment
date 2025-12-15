@@ -33,39 +33,56 @@ const ClinicalRecordsScreen = ({ navigation }) => {
   };
 
   const visitSummaryDetails = [
-    { 
-      description: 'Consultant', 
-      title: userProfile?.profileData?.consultant?.profileData 
+    {
+      description: 'Consultant',
+      title: userProfile?.profileData?.consultant?.profileData
         ? `${userProfile.profileData.consultant.profileData.firstName} ${userProfile.profileData.consultant.profileData.lastName + ' - ' + userProfile.profileData.consultant.profileData.specialization + ' (' + userProfile.profileData.consultant.profileData.designation + ')' || ''}`
-        : 'Not assigned'
-    },
-    { 
-      description: 'Center', 
-      title: userProfile?.profileData?.centers?.[0]?.name + ' - ' + userProfile?.profileData?.centers?.[0]?.address?.street + ', ' + userProfile?.profileData?.centers?.[0]?.address?.city + ', ' + userProfile?.profileData?.centers?.[0]?.address?.state + ' - ' + userProfile?.profileData?.centers?.[0]?.address?.zip || 'Not assigned'
-    },
-    { 
-      description: 'Date', 
-      title: userProfile?.profileData?.dob 
-        ? new Date(userProfile.profileData.dob * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-        : 'Not assigned'
+        : 'Not assigned',
     },
     {
-      description: 'Treatment plan', 
-      title: userProfile?.profileData?.consultant?.profileData?.services?.[0]?.name + ': ' + userProfile?.profileData?.consultant?.profileData?.services?.[0]?.description || 'Not assigned'
-    }
+      description: 'Center',
+      title:
+        userProfile?.profileData?.centers?.[0]?.name +
+          ' - ' +
+          userProfile?.profileData?.centers?.[0]?.address?.street +
+          ', ' +
+          userProfile?.profileData?.centers?.[0]?.address?.city +
+          ', ' +
+          userProfile?.profileData?.centers?.[0]?.address?.state +
+          ' - ' +
+          userProfile?.profileData?.centers?.[0]?.address?.zip || 'Not assigned',
+    },
+    {
+      description: 'Date',
+      title: userProfile?.profileData?.dob
+        ? new Date(userProfile.profileData.dob * 1000).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })
+        : 'Not assigned',
+    },
+    {
+      description: 'Treatment plan',
+      title:
+        userProfile?.profileData?.consultant?.profileData?.services?.[0]?.name +
+          ': ' +
+          userProfile?.profileData?.consultant?.profileData?.services?.[0]?.description ||
+        'Not assigned',
+    },
   ];
 
   const clinicalFeedbackOptions = [
     {
       description: 'What information do you want to provide?',
       title: 'Choose an option',
-      onPress: () => console.log('Provide information')
+      onPress: () => console.log('Provide information'),
     },
     {
       description: 'Any further observations?',
       title: 'Tap here to provide input',
-      onPress: () => console.log('Add observations')
-    }
+      onPress: () => console.log('Add observations'),
+    },
   ];
 
   return (
@@ -77,26 +94,19 @@ const ClinicalRecordsScreen = ({ navigation }) => {
             <ActivityIndicator size="large" color={colors.primary} />
           </View>
         ) : (
-          <ScrollView 
+          <ScrollView
             style={styles.scrollView}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
             <View style={styles.section}>
               <H3Text style={styles.sectionTitle}>1st visit summary</H3Text>
-              <MultipleInfoCard 
-                inverted={true}
-                items={visitSummaryDetails}
-              />
+              <MultipleInfoCard inverted={true} items={visitSummaryDetails} />
             </View>
 
             <View style={styles.section}>
               <H3Text style={styles.sectionTitle}>Clinical feedback</H3Text>
-              <MultipleInfoCard 
-                items={clinicalFeedbackOptions}
-                touchable={true}
-                inverted={true}
-              />
+              <MultipleInfoCard items={clinicalFeedbackOptions} touchable={true} inverted={true} />
             </View>
           </ScrollView>
         )}
@@ -129,7 +139,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: colors.primary,
     marginBottom: 16,
-  }
+  },
 });
 
-export default ClinicalRecordsScreen; 
+export default ClinicalRecordsScreen;
