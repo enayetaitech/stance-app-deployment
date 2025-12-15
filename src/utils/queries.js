@@ -6,14 +6,14 @@ export const REFRESH_TOKEN_MUTATION = `
 `;
 
 export const SEND_OTP_MUTATION = `
-  mutation SendOTP($phone: String!) {
-    sendOTP(phone: $phone)
+  mutation SendEmailOTP($email: String!) {
+    sendEmailOTP(email: $email)
   }
 `;
 
 export const VERIFY_OTP_MUTATION = `
-  mutation VerifyOTP($input: VerifyOTPInput!) {
-    verifyOTP(input: $input) {
+  mutation VerifyEmailOtp($input: VerifyEmailOtpInput!) {
+    verifyEmailOTP(input: $input) {
       user {
         _id
         seqNo
@@ -261,8 +261,7 @@ export const CREATE_APPOINTMENT_MUTATION = `
   }
 `;
 
-
-export const GET_ALL_APPOINTMENTS =`
+export const GET_ALL_APPOINTMENTS = `
   query Events(
     $filter: EventFilter!
     $search: String
@@ -520,8 +519,7 @@ export const GET_USER_PROFILE = `
   }
 `;
 
-
-export const GET_CONSULTANTS =`
+export const GET_CONSULTANTS = `
   query GetUsers(
     $userType: UserType!
     $centerId: [ObjectID!]!
@@ -610,8 +608,7 @@ export const GET_CONSULTANTS =`
   }
 `;
 
-
-export const GET_AVAILABILITY_EVENTS =`
+export const GET_AVAILABILITY_EVENTS = `
   query GetAvailabilityEvents(
     $filter: EventFilter!
     $search: String
