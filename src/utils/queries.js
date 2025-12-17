@@ -1041,7 +1041,6 @@ export const GET_ADVANCES = `
               validTill
               item {
                 _id
-                name
               }
               associatedPatients {
                 amount

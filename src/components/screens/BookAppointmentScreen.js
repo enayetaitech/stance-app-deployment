@@ -308,6 +308,16 @@ const BookAppointmentScreen = ({ navigation }) => {
         });
         setCenterServices(response.services);
         console.log('✅ Center services state updated with', response.services.length, 'services');
+
+        // Dashboard behavior: Service dropdown is center-scoped only (no consultant filtering).
+        // Still keep package tagging for UI filters (PACKAGE / NON-PACKAGE).
+        const packageServiceIdsSet = new Set(userPackages || []);
+        const allCenterServices = response.services.map((service) => ({
+          ...service,
+          isPackage: packageServiceIdsSet.has(service._id),
+        }));
+        setServices(allCenterServices);
+        console.log('✅ Services state updated with all center services:', allCenterServices.length);
       } else {
         console.log('⚠️ No services found - response structure:', {
           hasResponse: !!response,
@@ -316,11 +326,13 @@ const BookAppointmentScreen = ({ navigation }) => {
           length: response?.services?.length,
         });
         setCenterServices([]);
+        setServices([]);
       }
     } catch (error) {
       console.error('❌ Error fetching center services:', error);
       console.error('❌ Error details:', JSON.stringify(error, null, 2));
       setCenterServices([]);
+      setServices([]);
     }
   };
 
@@ -538,53 +550,15 @@ const BookAppointmentScreen = ({ navigation }) => {
 
   const fetchConsultantServicesWithPackageIds = async (consultantId, packageServiceIds) => {
     try {
-      console.log('👨⚕️ === FILTERING CONSULTANT SERVICES ===');
-      console.log('👨⚕️ Target consultant ID:', consultantId);
-      console.log('🏥 Center services available:', centerServices.length);
-
-      // Find the selected consultant from our consultants array
-      const consultant = consultants.find((c) => c._id === consultantId);
-
-      if (
-        !consultant ||
-        !consultant.profileData?.services ||
-        consultant.profileData.services.length === 0
-      ) {
-        console.log('⚠️ No services found for this consultant, showing all center services');
-        // Show all center services with package tagging
-        const packageServiceIdsSet = new Set(packageServiceIds);
-        const allCenterServices = centerServices.map((service) => ({
-          ...service,
-          isPackage: packageServiceIdsSet.has(service._id),
-        }));
-        setServices(allCenterServices);
-        return;
-      }
-
-      // Get consultant service IDs
-      const consultantServiceIds = new Set(consultant.profileData.services.map((s) => s._id));
-      console.log('👨⚕️ Consultant service IDs:', Array.from(consultantServiceIds));
-
-      // Filter center services to only show consultant's services
-      const consultantAvailableServices = centerServices.filter((service) =>
-        consultantServiceIds.has(service._id),
-      );
-
-      console.log('👨⚕️ Filtered consultant services:', consultantAvailableServices.length);
-
-      // Use filtered services or fallback to all center services
-      const servicesToShow =
-        consultantAvailableServices.length > 0 ? consultantAvailableServices : centerServices;
-
-      // Tag services with package status
-      const packageServiceIdsSet = new Set(packageServiceIds);
-      const taggedServices = servicesToShow.map((service) => ({
+      // Dashboard behavior: do NOT filter services by consultant.
+      // Always show all center services (optionally tagged by package status).
+      const packageServiceIdsSet = new Set(packageServiceIds || []);
+      const allCenterServices = centerServices.map((service) => ({
         ...service,
         isPackage: packageServiceIdsSet.has(service._id),
       }));
-
-      console.log('👨⚕️ Final tagged services:', taggedServices.length);
-      setServices(taggedServices);
+      console.log('👨⚕️ Dashboard-mode services (all center services):', allCenterServices.length);
+      setServices(allCenterServices);
     } catch (error) {
       console.error('❌ Error filtering consultant services:', error);
       setServices([]);
@@ -593,48 +567,13 @@ const BookAppointmentScreen = ({ navigation }) => {
 
   const fetchConsultantServices = async (consultantId) => {
     try {
-      console.log('👨⚕️ === FILTERING CONSULTANT SERVICES ===');
-      console.log('👨⚕️ Target consultant ID:', consultantId);
-      console.log('🏥 Center services available:', centerServices.length);
-
-      const consultant = consultants.find((c) => c._id === consultantId);
-
-      if (!consultant) {
-        console.log('❌ Consultant not found');
-        setServices([]);
-        return;
-      }
-
-      console.log('👨⚕️ Consultant services:', consultant.profileData?.services?.length || 0);
-
-      const packageServiceIds = new Set(userPackages);
-
-      if (!consultant.profileData?.services || consultant.profileData.services.length === 0) {
-        console.log('⚠️ No specific services for consultant, showing all center services');
-        const taggedServices = centerServices.map((service) => ({
-          ...service,
-          isPackage: packageServiceIds.has(service._id),
-        }));
-        console.log('✅ Setting all center services:', taggedServices.length);
-        setServices(taggedServices);
-        return;
-      }
-
-      const consultantServiceIds = new Set(consultant.profileData.services.map((s) => s._id));
-      console.log('👨⚕️ Consultant service IDs:', Array.from(consultantServiceIds));
-
-      const consultantAvailableServices = centerServices.filter((service) =>
-        consultantServiceIds.has(service._id),
-      );
-
-      console.log('👨⚕️ Filtered services:', consultantAvailableServices.length);
-
-      const taggedServices = consultantAvailableServices.map((service) => ({
+      // Dashboard behavior: do NOT filter services by consultant.
+      const packageServiceIds = new Set(userPackages || []);
+      const taggedServices = centerServices.map((service) => ({
         ...service,
         isPackage: packageServiceIds.has(service._id),
       }));
-
-      console.log('✅ Final services to show:', taggedServices.length);
+      console.log('👨⚕️ Dashboard-mode services (all center services):', taggedServices.length);
       setServices(taggedServices);
     } catch (error) {
       console.error('❌ Error filtering consultant services:', error);
@@ -722,13 +661,6 @@ const BookAppointmentScreen = ({ navigation }) => {
       return;
     }
 
-    // Filter center services to show only consultant's services
-    const consultantServiceIds = new Set(consultant.profileData?.services?.map((s) => s._id) || []);
-
-    const consultantFilteredServices = currentCenterServices.filter((service) =>
-      consultantServiceIds.has(service._id),
-    );
-
     // Ensure we have fresh user packages
     let currentUserPackages = userPackages;
     if (currentUserPackages.length === 0) {
@@ -742,7 +674,8 @@ const BookAppointmentScreen = ({ navigation }) => {
     console.log('📦 Package service IDs for tagging:', Array.from(packageServiceIds));
     console.log('📦 Total package service IDs:', packageServiceIds.size);
 
-    const taggedServices = consultantFilteredServices.map((service) => {
+    // Dashboard behavior: show all center services, regardless of consultant selection.
+    const taggedServices = currentCenterServices.map((service) => {
       const isPackage = packageServiceIds.has(service._id);
       console.log(`🏷️ Service "${service.name}"`);
       console.log(`   🆔 Service ID: ${service._id}`);
@@ -753,11 +686,10 @@ const BookAppointmentScreen = ({ navigation }) => {
       };
     });
 
-    console.log('✅ === CONSULTANT FILTERED SERVICES ===');
-    console.log('✅ Consultant service IDs:', Array.from(consultantServiceIds));
-    console.log('✅ Filtered services count:', taggedServices.length);
+    console.log('✅ === DASHBOARD-MODE SERVICES (CENTER ONLY) ===');
+    console.log('✅ Services count:', taggedServices.length);
     if (taggedServices.length > 0) {
-      console.log('✅ Consultant services:');
+      console.log('✅ Center services:');
       taggedServices.forEach((service, index) => {
         console.log(
           `✅ ${index + 1}. ${service.name} - ${service.isPackage ? 'PACKAGE' : 'NON-PACKAGE'}`,
