@@ -32,25 +32,44 @@ const ClinicalRecordsScreen = ({ navigation }) => {
     }
   };
 
+  const center = userProfile?.profileData?.centers?.[0];
+  const centerAddressLine = [
+    center?.address?.street,
+    center?.address?.city,
+    center?.address?.state,
+    center?.address?.zip,
+  ]
+    .filter((v) => typeof v === 'string' && v.trim().length > 0)
+    .join(', ');
+
+  const consultantProfile = userProfile?.profileData?.consultant?.profileData;
+  const consultantTitle = consultantProfile
+    ? [
+        `${consultantProfile.firstName || ''} ${consultantProfile.lastName || ''}`.trim(),
+        consultantProfile.specialization,
+        consultantProfile.designation ? `(${consultantProfile.designation})` : null,
+      ]
+        .filter((v) => typeof v === 'string' && v.trim().length > 0)
+        .join(' ')
+    : null;
+
+  const treatmentService = consultantProfile?.services?.[0];
+  const treatmentTitle =
+    treatmentService?.name && treatmentService?.description
+      ? `${treatmentService.name}: ${treatmentService.description}`
+      : treatmentService?.name || 'Not assigned';
+
   const visitSummaryDetails = [
     {
       description: 'Consultant',
-      title: userProfile?.profileData?.consultant?.profileData
-        ? `${userProfile.profileData.consultant.profileData.firstName} ${userProfile.profileData.consultant.profileData.lastName + ' - ' + userProfile.profileData.consultant.profileData.specialization + ' (' + userProfile.profileData.consultant.profileData.designation + ')' || ''}`
-        : 'Not assigned',
+      title: consultantTitle || 'Not assigned',
     },
     {
       description: 'Center',
       title:
-        userProfile?.profileData?.centers?.[0]?.name +
-          ' - ' +
-          userProfile?.profileData?.centers?.[0]?.address?.street +
-          ', ' +
-          userProfile?.profileData?.centers?.[0]?.address?.city +
-          ', ' +
-          userProfile?.profileData?.centers?.[0]?.address?.state +
-          ' - ' +
-          userProfile?.profileData?.centers?.[0]?.address?.zip || 'Not assigned',
+        center?.name && centerAddressLine
+          ? `${center.name} - ${centerAddressLine}`
+          : center?.name || 'Not assigned',
     },
     {
       description: 'Date',
@@ -64,11 +83,7 @@ const ClinicalRecordsScreen = ({ navigation }) => {
     },
     {
       description: 'Treatment plan',
-      title:
-        userProfile?.profileData?.consultant?.profileData?.services?.[0]?.name +
-          ': ' +
-          userProfile?.profileData?.consultant?.profileData?.services?.[0]?.description ||
-        'Not assigned',
+      title: treatmentTitle,
     },
   ];
 
