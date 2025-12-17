@@ -12,7 +12,7 @@ export const SEND_OTP_MUTATION = `
 `;
 
 export const VERIFY_OTP_MUTATION = `
-  mutation VerifyEmailOtp($input: VerifyEmailOtpInput!) {
+  mutation VerifyEmailOTP($input: VerifyEmailOTPInput!) {
     verifyEmailOTP(input: $input) {
       user {
         _id

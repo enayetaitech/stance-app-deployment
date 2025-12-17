@@ -21,7 +21,7 @@ const LoginScreen = ({ onSubmit, navigation }) => {
       }
       navigation.navigate('OTP', {
         email,
-        token: response.sendEmailOTP || response.sendOTP,
+        token: response.sendEmailOTP,
       });
     } catch (error) {
       Alert.alert('Error', 'Failed to send OTP. Please try again.');

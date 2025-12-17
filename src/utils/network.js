@@ -223,7 +223,7 @@ export const executeQuery = async (query, variables = {}, options = {}) => {
   }
 };
 
-// Login specific mutations (now email-based)
+// Login specific mutations (email OTP)
 export const sendOTP = async (email) => {
   return executeMutation(SEND_OTP_MUTATION, { email });
 };

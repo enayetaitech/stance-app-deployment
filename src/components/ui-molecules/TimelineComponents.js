@@ -65,6 +65,7 @@ const getAppointmentTitle = (appointment) => {
 
 export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm = '' }) => {
   const appointment = event.appointment;
+  const appointmentDateMs = event?.startTime ?? appointment?.event?.startTime ?? event?.createdAt;
   return (
     <TouchableOpacity
       style={[styles.appointmentCard, getStatusStyles(appointment.status)]}
@@ -72,7 +73,7 @@ export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm =
     >
       {showDate && (
         <SmallText style={styles.date}>
-          {new Date(event.createdAt).toLocaleDateString('en-US', {
+          {new Date(appointmentDateMs).toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
           })}
@@ -298,11 +299,13 @@ export const RPEScale = ({ value = 4 }) => {
 };
 
 export const TimelineItem = ({ event, onPress, isLastItem, searchTerm = '' }) => {
+  const appointmentDateMs =
+    event?.startTime ?? event?.appointment?.event?.startTime ?? event?.createdAt;
   return (
     <View style={styles.timelineItem}>
       <View style={styles.dateColumn}>
         <SmallText style={styles.date}>
-          {new Date(event.createdAt).toLocaleDateString('en-US', {
+          {new Date(appointmentDateMs).toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
           })}

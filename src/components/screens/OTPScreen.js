@@ -72,7 +72,7 @@ const OTPScreen = ({ onBack, onSubmit }) => {
       console.log('Resending OTP to email:', email);
       const response = await sendOTP(email);
       console.log('Resend OTP Response:', response);
-      setToken(response.sendOTP);
+      setToken(response.sendEmailOTP);
       setOtpCode('');
       setCountdown(45);
     } catch (error) {
@@ -98,8 +98,7 @@ const OTPScreen = ({ onBack, onSubmit }) => {
       setIsLoading(true);
       setError(null);
       const response = await verifyOTP(email, otpCode, token);
-      // Support both old phone-OTP and new email-OTP shapes
-      const session = response.verifyEmailOTP || response.verifyOTP;
+      const session = response.verifyEmailOTP;
 
       // Store user data and tokens
       await AsyncStorage.setItem('userData', JSON.stringify(session));
