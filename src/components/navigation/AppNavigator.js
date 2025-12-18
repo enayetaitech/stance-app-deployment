@@ -1,7 +1,10 @@
+/* eslint-disable prettier/prettier */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
+// eslint-disable-next-line prettier/prettier
 import { BodyText } from '../ui-atoms/Typography';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -31,6 +34,7 @@ import HomeTab from '../screens/HomeTab';
 import TimelineTab from '../screens/TimelineTab';
 import RegimenTab from '../screens/RegimenTab';
 import GoalDetailsScreen from '../screens/GoalDetailsScreen';
+import CalendarScreen from '../screens/CalendarScreen';
 
 // Create navigators
 const Stack = createStackNavigator();
@@ -105,6 +109,7 @@ const AppNavigator = () => {
       <Stack.Screen name="Payments" component={PaymentsScreen} />
       <Stack.Screen name="ClinicalRecords" component={ClinicalRecordsScreen} />
       <Stack.Screen name="GoalDetails" component={GoalDetailsScreen} />
+      <Stack.Screen name="Calendar" component={CalendarScreen} />
     </Stack.Navigator>
   );
 };

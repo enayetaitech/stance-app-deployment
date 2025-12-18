@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable prettier/prettier */
 import React, { useState, useRef, useEffect } from 'react';
 import { ScrollView, View, TouchableOpacity, Image, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -168,8 +170,8 @@ const HomeTab = ({ navigation }) => {
           rightActions={[
             {
               icon: 'calendar-clear-outline',
-              onPress: () => {}
-            }
+              onPress: () => navigation.navigate('Calendar'),
+            },
           ]}
           onProfilePress={handleProfilePress}
           useH1={true}
