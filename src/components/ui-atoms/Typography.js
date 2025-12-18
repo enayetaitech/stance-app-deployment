@@ -60,7 +60,7 @@ export const H3Text = ({ children, style, ...props }) => {
     textContent = 'Error';
   }
   
-  console.log('🔍 H3Text final text:', textContent);
+ 
   
   // Render with minimal safe props
   return (
