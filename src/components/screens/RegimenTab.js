@@ -11,14 +11,12 @@ import { SAMPLE_REGIMEN_DATA } from '../../utils/constants';
 import { colors } from '../../theme/colors';
 
 const StatusFilter = ({ title, active, onPress, onLayout }) => (
-  <TouchableOpacity 
-    style={[styles.filterButton, active && styles.filterButtonActive]} 
+  <TouchableOpacity
+    style={[styles.filterButton, active && styles.filterButtonActive]}
     onPress={onPress}
     onLayout={onLayout}
   >
-    <BodyText style={[styles.filterText, active && styles.filterTextActive]}>
-      {title}
-    </BodyText>
+    <BodyText style={[styles.filterText, active && styles.filterTextActive]}>{title}</BodyText>
   </TouchableOpacity>
 );
 
@@ -32,14 +30,11 @@ const ExerciseItem = ({ name, completed }) => (
 );
 
 const RegimenCard = ({ regimen, onPress }) => (
-  <TouchableOpacity 
-    style={styles.regimenCard}
-    onPress={onPress}
-  >
+  <TouchableOpacity style={styles.regimenCard} onPress={onPress}>
     <View style={styles.regimenHeader}>
       <View style={styles.regimenHeaderText}>
         <BodyText style={{ fontFamily: fonts.dmSans.medium }}>{regimen.title}</BodyText>
-        <SmallText style={styles.durationText}> 
+        <SmallText style={styles.durationText}>
           <Ionicons name="time" size={12} color="#6B6B6B" /> {regimen.duration}
         </SmallText>
       </View>
@@ -47,10 +42,10 @@ const RegimenCard = ({ regimen, onPress }) => (
     </View>
     <View style={styles.exerciseList}>
       {regimen.exercises.map((exercise, index) => (
-        <ExerciseItem 
+        <ExerciseItem
           key={`${regimen.id}-${index}`}
-          name={exercise.name} 
-          completed={exercise.completed} 
+          name={exercise.name}
+          completed={exercise.completed}
         />
       ))}
     </View>
@@ -65,13 +60,13 @@ const RegimenTab = ({ navigation }) => {
 
   const handleFilterPress = (filter) => {
     if (filter === activeFilter) return;
-    
+
     setActiveFilter(filter);
     // Scroll to the position of the selected filter
     if (filterScrollRef.current && filterPositions[filter] !== undefined) {
       filterScrollRef.current.scrollTo({
         x: Math.max(0, filterPositions[filter]),
-        animated: true
+        animated: true,
       });
     }
   };
@@ -96,9 +91,9 @@ const RegimenTab = ({ navigation }) => {
     return (
       <View style={styles.section}>
         <H3Text>{title}</H3Text>
-        {regimens.map(regimen => (
-          <RegimenCard 
-            key={regimen.id} 
+        {regimens.map((regimen) => (
+          <RegimenCard
+            key={regimen.id}
             regimen={regimen}
             onPress={() => handleRegimenPress(regimen)}
           />
@@ -109,7 +104,7 @@ const RegimenTab = ({ navigation }) => {
 
   const getFilteredRegimens = () => {
     if (!SAMPLE_REGIMEN_DATA) return {};
-    
+
     switch (activeFilter) {
       case 'notStarted':
         return { notStarted: SAMPLE_REGIMEN_DATA.notStarted || [] };
@@ -121,7 +116,7 @@ const RegimenTab = ({ navigation }) => {
         return {
           inProgress: SAMPLE_REGIMEN_DATA.inProgress || [],
           completed: SAMPLE_REGIMEN_DATA.completed || [],
-          notStarted: SAMPLE_REGIMEN_DATA.notStarted || []
+          notStarted: SAMPLE_REGIMEN_DATA.notStarted || [],
         };
     }
   };
@@ -135,46 +130,43 @@ const RegimenTab = ({ navigation }) => {
           onProfilePress={() => navigation.navigate('Profile')}
         />
 
-        <ScrollView 
-          style={styles.scrollView}
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
           <View style={styles.filterWrapper}>
-            <ScrollView 
+            <ScrollView
               ref={filterScrollRef}
-              horizontal 
+              horizontal
               showsHorizontalScrollIndicator={false}
               style={styles.filterScroll}
               contentContainerStyle={styles.filterContainer}
             >
               <View style={styles.filterItem}>
-                <StatusFilter 
-                  title="All" 
-                  active={activeFilter === 'all'} 
+                <StatusFilter
+                  title="All"
+                  active={activeFilter === 'all'}
                   onPress={() => handleFilterPress('all')}
                   onLayout={(event) => handleFilterLayout('all', event)}
                 />
               </View>
               <View style={styles.filterItem}>
-                <StatusFilter 
-                  title="Not Started" 
-                  active={activeFilter === 'notStarted'} 
+                <StatusFilter
+                  title="Not Started"
+                  active={activeFilter === 'notStarted'}
                   onPress={() => handleFilterPress('notStarted')}
                   onLayout={(event) => handleFilterLayout('notStarted', event)}
                 />
               </View>
               <View style={styles.filterItem}>
-                <StatusFilter 
-                  title="Completed" 
-                  active={activeFilter === 'completed'} 
+                <StatusFilter
+                  title="Completed"
+                  active={activeFilter === 'completed'}
                   onPress={() => handleFilterPress('completed')}
                   onLayout={(event) => handleFilterLayout('completed', event)}
                 />
               </View>
               <View style={styles.filterItem}>
-                <StatusFilter 
-                  title="In-Progress" 
-                  active={activeFilter === 'inProgress'} 
+                <StatusFilter
+                  title="In-Progress"
+                  active={activeFilter === 'inProgress'}
                   onPress={() => handleFilterPress('inProgress')}
                   onLayout={(event) => handleFilterLayout('inProgress', event)}
                 />
@@ -237,9 +229,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 10,
     backgroundColor: '#F0F0F0',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
   },
   filterButtonActive: {
-    backgroundColor: '#2F2F32',
+    backgroundColor: colors.primaryButtonGradient.start,
+    borderColor: colors.primary,
   },
   filterText: {
     color: '#6B6B6B',
@@ -247,7 +242,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
   },
   filterTextActive: {
-    color: '#FFFFFF',
+    color: colors.primary,
     fontFamily: fonts.dmSans.medium,
     fontWeight: '500',
   },
@@ -316,4 +311,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RegimenTab; 
+export default RegimenTab;

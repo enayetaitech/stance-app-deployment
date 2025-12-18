@@ -2,7 +2,12 @@ import React from 'react';
 import { View } from 'react-native';
 import { twStyles } from '../../theme/utils';
 import DashedDivider from '../ui-atoms/Divider';
-import { AppointmentHeader, AppointmentDetails, AppointmentExercises, RPEScale } from './TimelineComponents';
+import {
+  AppointmentHeader,
+  AppointmentDetails,
+  AppointmentExercises,
+  RPEScale,
+} from './TimelineComponents';
 
 const AppointmentDetailsSheet = ({ event, onClose, searchTerm = '' }) => {
   const { appointment } = event;
@@ -16,10 +21,10 @@ const AppointmentDetailsSheet = ({ event, onClose, searchTerm = '' }) => {
   };
 
   return (
-    <View style={[twStyles["p-20"]]}>
+    <View style={[twStyles['p-20']]}>
       <AppointmentHeader appointment={appointment} event={event} searchTerm={searchTerm} />
 
-      <DashedDivider style={[twStyles["mb-8"], twStyles["mt-12"]]} />
+      <DashedDivider style={[twStyles['mb-8'], twStyles['mt-12']]} />
 
       <RPEScale value={appointment?.rpe ?? 4} />
 
@@ -27,11 +32,11 @@ const AppointmentDetailsSheet = ({ event, onClose, searchTerm = '' }) => {
 
       <AppointmentDetails appointment={appointment} searchTerm={searchTerm} />
 
-      <DashedDivider style={[twStyles["mb-12"]]} />
+      <DashedDivider style={[twStyles['mb-12']]} />
 
       <AppointmentExercises searchTerm={searchTerm} />
     </View>
   );
 };
 
-export default AppointmentDetailsSheet; 
+export default AppointmentDetailsSheet;

@@ -23,19 +23,19 @@ const PreviousTicketsScreen = ({ navigation }) => {
   const tickets = [
     {
       id: 1,
-      title: "Scheduling Physiotherapy session",
-      description: "Physiotherapy, preferably with Dr. Arjun"
+      title: 'Scheduling Physiotherapy session',
+      description: 'Physiotherapy, preferably with Dr. Arjun',
     },
     {
       id: 2,
-      title: "Cancelling appointment",
-      description: "thank you so much and apologies for the last minute update."
+      title: 'Cancelling appointment',
+      description: 'thank you so much and apologies for the last minute update.',
     },
     {
       id: 3,
-      title: "Tips for regimen exercises",
-      description: "Physiotherapy, preferably with Dr. Arjun"
-    }
+      title: 'Tips for regimen exercises',
+      description: 'Physiotherapy, preferably with Dr. Arjun',
+    },
   ];
 
   const handleTicketPress = (ticket) => {
@@ -54,12 +54,9 @@ const PreviousTicketsScreen = ({ navigation }) => {
     <GradientLayout>
       <ScreenHeader title="Previous tickets" />
       <View style={styles.container}>
-        <ScrollView 
-          style={styles.ticketsContainer}
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView style={styles.ticketsContainer} showsVerticalScrollIndicator={false}>
           <ContentContainer style={styles.ticketsContent}>
-            {tickets.map(ticket => (
+            {tickets.map((ticket) => (
               <TicketCard
                 key={ticket.id}
                 title={ticket.title}
@@ -69,7 +66,6 @@ const PreviousTicketsScreen = ({ navigation }) => {
             ))}
           </ContentContainer>
         </ScrollView>
-
       </View>
     </GradientLayout>
   );
@@ -134,4 +130,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PreviousTicketsScreen; 
+export default PreviousTicketsScreen;

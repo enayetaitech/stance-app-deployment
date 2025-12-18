@@ -8,13 +8,15 @@ const RazorLoader = ({ message = 'Initiating your payment...' }) => {
   return (
     <View style={[twStyles.center, { minHeight: 150 }]}>
       <ActivityIndicator size="large" color={colors.primary} />
-      <BodyText style={{ 
-        textAlign: 'center', 
-        color: colors.primary,
-        fontSize: 16,
-        fontWeight: '500',
-        marginTop: 16
-      }}>
+      <BodyText
+        style={{
+          textAlign: 'center',
+          color: colors.primary,
+          fontSize: 16,
+          fontWeight: '500',
+          marginTop: 16,
+        }}
+      >
         {message}
       </BodyText>
     </View>

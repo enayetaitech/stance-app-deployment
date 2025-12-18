@@ -48,7 +48,7 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
           openSheet();
         }
       },
-    })
+    }),
   ).current;
 
   const openSheet = () => {
@@ -98,18 +98,15 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
       statusBarTranslucent
     >
       <View style={styles.modalContainer}>
-        <Animated.View 
+        <Animated.View
           style={[
             styles.overlay,
             {
               opacity: opacity,
-            }
+            },
           ]}
         >
-          <Pressable
-            style={styles.backgroundDismiss}
-            onPress={closeSheet}
-          />
+          <Pressable style={styles.backgroundDismiss} onPress={closeSheet} />
         </Animated.View>
         <Animated.View
           style={[
@@ -122,10 +119,7 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
         >
           <LinearGradient
             colors={[colors.backgroundGradient.start, colors.backgroundGradient.end]}
-            style={[
-              styles.gradient,
-              isFullExpanded && { height: BOTTOM_SHEET_MAX_HEIGHT }
-            ]}
+            style={[styles.gradient, isFullExpanded && { height: BOTTOM_SHEET_MAX_HEIGHT }]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
           >
@@ -141,9 +135,7 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
                 </>
               )}
             </View>
-            <View style={{ height: 400, paddingBottom: 20 }}>
-              {children}
-            </View>
+            <View style={{ height: 400, paddingBottom: 20 }}>{children}</View>
           </LinearGradient>
         </Animated.View>
       </View>
@@ -195,4 +187,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default BottomSheet; 
+export default BottomSheet;

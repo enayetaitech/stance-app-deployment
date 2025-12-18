@@ -53,20 +53,20 @@ const SupportTab = ({ navigation }) => {
       title: 'Chat with us',
       description: 'start a conversation with our support team',
       leftElement: <IconContainer name="chatbubble-outline" />,
-      onPress: () => handleOptionPress('chat')
+      onPress: () => handleOptionPress('chat'),
     },
     {
       title: 'Video consultation',
       description: 'Set up a video call with our healthcare consultant',
       leftElement: <IconContainer name="videocam-outline" />,
-      onPress: () => handleOptionPress('video')
+      onPress: () => handleOptionPress('video'),
     },
     {
       title: 'Previous tickets',
       description: 'review your past support requests with us',
       leftElement: <IconContainer name="document-text-outline" />,
-      onPress: () => handleOptionPress('tickets')
-    }
+      onPress: () => handleOptionPress('tickets'),
+    },
   ];
 
   return (
@@ -78,16 +78,10 @@ const SupportTab = ({ navigation }) => {
           onProfilePress={() => navigation.navigate('Profile')}
         />
 
-        <ScrollView 
-          style={styles.scrollView}
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
           <View style={styles.section}>
             <H3Text style={styles.sectionTitle}>Support options</H3Text>
-            <MultipleInfoCard 
-              items={supportOptions}
-              touchable={true}
-            />
+            <MultipleInfoCard items={supportOptions} touchable={true} />
           </View>
         </ScrollView>
       </View>
@@ -118,7 +112,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-  }
+  },
 });
 
-export default SupportTab; 
+export default SupportTab;

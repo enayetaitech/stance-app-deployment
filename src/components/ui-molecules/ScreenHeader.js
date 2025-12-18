@@ -7,12 +7,7 @@ import { fonts } from '../../theme/fonts';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { twStyles } from '../../theme/utils';
 
-const ScreenHeader = ({ 
-  title, 
-  onBack, 
-  actionItems,
-  style,
-}) => {
+const ScreenHeader = ({ title, onBack, actionItems, style }) => {
   const navigation = useNavigation();
 
   const handleBack = () => {
@@ -28,16 +23,12 @@ const ScreenHeader = ({
       <View style={[twStyles.row]}>
         {(onBack || navigation.canGoBack()) && (
           <View style={styles.backButton}>
-            <PrimaryButton icon="chevron-back" fullWidth={false} onPress={handleBack}/>
+            <PrimaryButton icon="chevron-back" fullWidth={false} onPress={handleBack} />
           </View>
         )}
         <H2Text style={{ lineHeight: 24, letterSpacing: -0.5 }}>{title}</H2Text>
       </View>
-      {actionItems && (
-        <View style={styles.actionItems}>
-          {actionItems}
-        </View>
-      )}
+      {actionItems && <View style={styles.actionItems}>{actionItems}</View>}
     </View>
   );
 };
@@ -60,4 +51,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ScreenHeader; 
+export default ScreenHeader;

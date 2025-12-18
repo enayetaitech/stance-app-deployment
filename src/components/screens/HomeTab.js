@@ -168,6 +168,14 @@ const HomeTab = ({ navigation }) => {
   const flexibilityData = [200, 140, 200, 170, 140];
   const monthLabels = ["Nov", "Dec", "Jan", "Feb", "Mar"];
 
+  // Build full name from first + last and clean to avoid duplicated punctuation
+  const rawFullName = `${userData?.user?.profileData?.firstName || ''} ${
+    userData?.user?.profileData?.lastName || ''
+  }`;
+  const displayName = rawFullName.replace(/^[\s,.;:-]+/, '').trim() || 'User';
+  // Extra guard: strip any commas/dots anywhere before rendering
+  const safeDisplayName = displayName.replace(/[,.]+/g, '').trim() || 'User';
+
   if (isLoading) {
     return (
       <GradientLayout>
@@ -254,11 +262,11 @@ const HomeTab = ({ navigation }) => {
                     title="No Active Goals"
                     subtitle="You don't have any active goals at the moment."
                     icon={{
-                      name: "list-outline",
+                      name: 'list-outline',
                       size: 48,
                       color: "#FF6B6B",
                     }}
-                    style={twStyles["mt-12"]}
+                    style={twStyles['mt-12']}
                   />
                 ))}
 
@@ -268,7 +276,7 @@ const HomeTab = ({ navigation }) => {
                     <React.Fragment key={goalSet._id}>
                       <GoalCard
                         {...transformGoalSet(goalSet)}
-                        onGoalPress={handleGoalPress}
+                        onGoalPress={() => handleGoalPress(goalSet)}
                       />
                       {index < completedGoalSets.length - 1 && (
                         <View style={{ height: 16 }} />
@@ -280,11 +288,11 @@ const HomeTab = ({ navigation }) => {
                     title="No Completed Goals"
                     subtitle="You haven't completed any goals yet."
                     icon={{
-                      name: "checkmark-circle-outline",
+                      name: 'checkmark-circle-outline',
                       size: 48,
                       color: "#FF6B6B",
                     }}
-                    style={twStyles["mt-12"]}
+                    style={twStyles['mt-12']}
                   />
                 ))}
             </>
@@ -295,7 +303,7 @@ const HomeTab = ({ navigation }) => {
             data2={flexibilityData}
             labels={monthLabels}
             title="Knee Extension: Seated (90)"
-            style={twStyles["mt-20"]}
+            style={twStyles['mt-20']}
           />
         </ScrollView>
       </View>

@@ -10,10 +10,7 @@ import ScreenHeader from '../ui-molecules/ScreenHeader';
 import { EXERCISE_IMAGES } from '../../utils/constants';
 import { colors } from '../../theme/colors';
 const ExerciseImage = ({ name }) => (
-  <Image 
-    source={{ uri: EXERCISE_IMAGES[name] }} 
-    style={styles.exerciseImage}
-  />
+  <Image source={{ uri: EXERCISE_IMAGES[name] }} style={styles.exerciseImage} />
 );
 
 const SectionHeader = ({ icon, title }) => (
@@ -25,7 +22,7 @@ const SectionHeader = ({ icon, title }) => (
 
 const RegimenDetailsScreen = ({ navigation, route }) => {
   const { regimenId, regimen } = route.params || {};
-  
+
   // Use passed regimen data or fallback to sample data
   const regimenData = regimen || {
     id: regimenId || 1,
@@ -33,13 +30,13 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
     description: 'some details about Regimen 1 will come here to describe it and explain remedies.',
     completedExercises: [
       { name: 'High Knees', reps: 5 },
-      { name: 'Glute bridges', reps: 5 }
+      { name: 'Glute bridges', reps: 5 },
     ],
     pendingExercises: [
       { name: 'Step Ups', reps: 20 },
       { name: 'Hip thrusts', reps: 6 },
-      { name: 'Donkey kicks', reps: 15 }
-    ]
+      { name: 'Donkey kicks', reps: 15 },
+    ],
   };
 
   const handleProceedToExercise = () => {
@@ -63,47 +60,34 @@ const RegimenDetailsScreen = ({ navigation, route }) => {
 
   const formatExercises = (exercises, isPending = false) => {
     if (!Array.isArray(exercises)) return [];
-    
+
     return exercises.map((exercise, index) => ({
       title: exercise.name || 'Unknown Exercise',
       description: `Reps: ${exercise.reps || 0}`,
       leftElement: <ExerciseImage name={exercise.name} />,
       onPress: isPending ? () => handleExercisePress(exercise) : undefined,
-      key: `${exercise.name}-${index}`
+      key: `${exercise.name}-${index}`,
     }));
   };
 
   return (
     <GradientLayout>
-      <ScrollView 
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={regimenData.title} />
         <ContentContainer style={styles.container}>
-          <BodyText style={styles.description}>
-            {regimenData.description}
-          </BodyText>
+          <BodyText style={styles.description}>{regimenData.description}</BodyText>
 
           {regimenData.completedExercises?.length > 0 && (
             <View style={styles.section}>
-              <SectionHeader 
-                icon="checkmark-circle" 
-                title="Completed exercises" 
-              />
-              <MultipleInfoCard 
-                items={formatExercises(regimenData.completedExercises)}
-              />
+              <SectionHeader icon="checkmark-circle" title="Completed exercises" />
+              <MultipleInfoCard items={formatExercises(regimenData.completedExercises)} />
             </View>
           )}
 
           {regimenData.pendingExercises?.length > 0 && (
             <View style={styles.section}>
-              <SectionHeader 
-                icon="time" 
-                title="Pending exercises" 
-              />
-              <MultipleInfoCard 
+              <SectionHeader icon="time" title="Pending exercises" />
+              <MultipleInfoCard
                 items={formatExercises(regimenData.pendingExercises, true)}
                 touchable={true}
               />
@@ -168,4 +152,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RegimenDetailsScreen; 
+export default RegimenDetailsScreen;

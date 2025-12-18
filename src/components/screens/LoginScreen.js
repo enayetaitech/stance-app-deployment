@@ -9,19 +9,19 @@ import { twStyles } from '../../theme/utils';
 import GradientLayout from '../layouts/GradientLayout';
 
 const LoginScreen = ({ onSubmit, navigation }) => {
-  const [phoneNumber, setPhoneNumber] = useState('');
+  const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSendOTP = async () => {
     try {
       setIsLoading(true);
-      const response = await sendOTP(`${phoneNumber}`);
+      const response = await sendOTP(`${email}`);
       if (onSubmit) {
-        onSubmit(phoneNumber);
+        onSubmit(email);
       }
-      navigation.navigate('OTP', { 
-        phoneNumber,
-        token: response.sendOTP 
+      navigation.navigate('OTP', {
+        email,
+        token: response.sendEmailOTP,
       });
     } catch (error) {
       Alert.alert('Error', 'Failed to send OTP. Please try again.');
@@ -32,42 +32,41 @@ const LoginScreen = ({ onSubmit, navigation }) => {
 
   return (
     <GradientLayout>
-      <KeyboardAvoidingView 
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={[twStyles["container"], { flex: 1 }]}
+        style={[twStyles.container, { flex: 1 }]}
       >
-        <ScrollView 
-          contentContainerStyle={[twStyles["scrollContent"], { flexGrow: 1 }]}
+        <ScrollView
+          contentContainerStyle={[twStyles.scrollContent, { flexGrow: 1 }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           <View>
             <LogoWithText />
           </View>
-          
-          <View style={[twStyles["w-full"], twStyles["mt-75"]]}>
-            <H1Text>Verify your phone number with code</H1Text>
-            <SmallText style={[twStyles["mt-10"]]}>
+
+          <View style={[twStyles['w-full'], twStyles['mt-75']]}>
+            <H1Text>Verify your email with code</H1Text>
+            <SmallText style={[twStyles['mt-10']]}>
               We'll send you a code. It helps us keep your account safe and secure.
             </SmallText>
-            
+
             <TextInputField
-              label="Phone number"
-              value={phoneNumber}
-              onChangeText={setPhoneNumber}
-              placeholder="Enter your phone number"
-              keyboardType="phone-pad"
-              maxLength={10}
-              style={[twStyles["mt-40"]]}
+              label="Email"
+              value={email}
+              onChangeText={setEmail}
+              placeholder="Enter your email address"
+              keyboardType="email-address"
+              style={[twStyles['mt-40']]}
             />
           </View>
         </ScrollView>
 
-        <View style={[twStyles["w-full"], { padding: 20 }]}>
-          <PrimaryButton 
-            title={isLoading ? "Sending OTP..." : "Send OTP"}
+        <View style={[twStyles['w-full'], { padding: 20 }]}>
+          <PrimaryButton
+            title={isLoading ? 'Sending OTP...' : 'Send OTP'}
             onPress={handleSendOTP}
-            disabled={isLoading || !phoneNumber}
+            disabled={isLoading || !email}
           />
         </View>
       </KeyboardAvoidingView>
@@ -75,4 +74,4 @@ const LoginScreen = ({ onSubmit, navigation }) => {
   );
 };
 
-export default LoginScreen; 
+export default LoginScreen;

@@ -8,17 +8,9 @@ import { createAppointment } from '../../utils/network';
 import { twStyles } from '../../theme/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-
-
 const PaymentProcessingScreen = ({ navigation, route }) => {
-  const {
-    amount,
-    patientDetails,
-    sessionType,
-    selectedSlot,
-    centerDetails,
-    consultant
-  } = route.params || {};
+  const { amount, patientDetails, sessionType, selectedSlot, centerDetails, consultant } =
+    route.params || {};
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentCompleted, setPaymentCompleted] = useState(false);
@@ -26,18 +18,16 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
   const [isLoadingPatient, setIsLoadingPatient] = useState(true);
 
   useEffect(() => {
-    getUserData().then(userData => {
-      setPatientId(userData.user._id);
-      setIsLoadingPatient(false);
-    }).catch(error => {
-      console.error('Error getting user data:', error);
-      setIsLoadingPatient(false);
-    });
+    getUserData()
+      .then((userData) => {
+        setPatientId(userData.user._id);
+        setIsLoadingPatient(false);
+      })
+      .catch((error) => {
+        console.error('Error getting user data:', error);
+        setIsLoadingPatient(false);
+      });
   }, []);
-
-
-
-
 
   const handlePaymentSuccess = async (paymentId) => {
     if (paymentCompleted) {
@@ -50,7 +40,7 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
     try {
       const userDataString = await AsyncStorage.getItem('userData');
       const userData = JSON.parse(userDataString);
-      
+
       const appointmentInput = {
         patient: userData.user._id,
         medium: sessionType === 'in-person' ? 'IN_PERSON' : 'ONLINE',
@@ -58,20 +48,19 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
         consultant: consultant?.id,
         event: {
           startTime: new Date(selectedSlot.startTime).toISOString(),
-          endTime: new Date(selectedSlot.endTime).toISOString()
-        }
+          endTime: new Date(selectedSlot.endTime).toISOString(),
+        },
       };
 
       await createAppointment(appointmentInput);
-      
+
       // Navigate to success screen
       navigation.navigate('PaymentSuccess', {
         patientDetails,
         centerDetails,
         selectedSlot,
-        amount
+        amount,
       });
-      
     } catch (error) {
       console.error('Error creating appointment:', error);
       Alert.alert(
@@ -80,37 +69,34 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
         [
           {
             text: 'OK',
-            onPress: () => navigation.navigate('MainTabs')
-          }
-        ]
+            onPress: () => navigation.navigate('MainTabs'),
+          },
+        ],
       );
     }
   };
 
   const handlePaymentFailure = (error) => {
     setIsProcessing(false);
-    
-    const errorMsg = typeof error === 'string' 
-      ? error 
-      : error?.description || error?.message || 'Payment process failed';
 
-    Alert.alert(
-      'Payment Failed',
-      errorMsg,
-      [
-        {
-          text: 'Retry',
-          onPress: () => {
-            setPaymentCompleted(false);
-            setIsProcessing(false);
-          }
+    const errorMsg =
+      typeof error === 'string'
+        ? error
+        : error?.description || error?.message || 'Payment process failed';
+
+    Alert.alert('Payment Failed', errorMsg, [
+      {
+        text: 'Retry',
+        onPress: () => {
+          setPaymentCompleted(false);
+          setIsProcessing(false);
         },
-        {
-          text: 'Cancel',
-          onPress: () => navigation.goBack()
-        }
-      ]
-    );
+      },
+      {
+        text: 'Cancel',
+        onPress: () => navigation.goBack(),
+      },
+    ]);
   };
 
   const getUserData = async () => {

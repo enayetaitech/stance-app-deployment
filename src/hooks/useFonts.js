@@ -28,4 +28,4 @@ export const useFonts = () => {
   }, []);
 
   return fontsLoaded;
-}; 
+};

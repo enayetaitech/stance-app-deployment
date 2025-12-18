@@ -1,32 +1,30 @@
 import { useState, useEffect, useMemo } from 'react';
 import { executeQuery } from '../utils/network';
-import { 
-  GET_CONSULTANTS, 
-  GET_AVAILABILITY_EVENTS, 
-  GET_APPOINTMENTS_SAFE 
-} from '../utils/queries';
+import { GET_CONSULTANTS, GET_AVAILABILITY_EVENTS, GET_APPOINTMENTS_SAFE } from '../utils/queries';
 
 // Helper functions
 function roundToNext15Minutes(timestamp) {
   const date = new Date(timestamp);
   const minutes = date.getMinutes();
   const roundedMinutes = Math.ceil(minutes / 15) * 15;
-  
+
   if (roundedMinutes >= 60) {
     date.setHours(date.getHours() + 1, 0, 0, 0);
   } else {
     date.setMinutes(roundedMinutes, 0, 0);
   }
-  
+
   return date.getTime();
 }
 
 function roundTimeSlots(slots) {
-  return slots.map(slot => ({
-    ...slot,
-    startTime: roundToNext15Minutes(slot.startTime),
-    endTime: roundToNext15Minutes(slot.endTime)
-  })).filter(slot => slot.startTime < slot.endTime);
+  return slots
+    .map((slot) => ({
+      ...slot,
+      startTime: roundToNext15Minutes(slot.startTime),
+      endTime: roundToNext15Minutes(slot.endTime),
+    }))
+    .filter((slot) => slot.startTime < slot.endTime);
 }
 
 function hhmmToTimestamp(hhmm, baseDate) {
@@ -67,23 +65,23 @@ function isDateInRecurrenceRule(date, recurrenceRule) {
 
 function processAvailabilityEvents(events, date, targetStatusType) {
   return events
-    .filter(event => {
+    .filter((event) => {
       const isActive = event.isActive;
       let hasTargetStatus;
 
       if (targetStatusType === 'POSITIVE') {
         hasTargetStatus = event.availabilityStatus === 'AVAILABLE' && event.isAvailable === true;
       } else {
-        hasTargetStatus = (
-          ['UNAVAILABLE', 'HOLIDAY', 'MEETING', 'LEAVE', 'INTERVIEW'].includes(event.availabilityStatus) ||
-          event.isAvailable === false
-        );
+        hasTargetStatus =
+          ['UNAVAILABLE', 'HOLIDAY', 'MEETING', 'LEAVE', 'INTERVIEW'].includes(
+            event.availabilityStatus,
+          ) || event.isAvailable === false;
       }
       const matchesRecurrence = isDateInRecurrenceRule(date, event.recurrenceRule);
 
       return isActive && hasTargetStatus && matchesRecurrence;
     })
-    .map(event => {
+    .map((event) => {
       const slotEventStartTime = hhmmToTimestamp(event.startTime, date);
       const slotEventEndTime = hhmmToTimestamp(event.endTime, date);
 
@@ -98,9 +96,10 @@ function processAvailabilityEvents(events, date, targetStatusType) {
       return {
         startTime: slotEventStartTime,
         endTime: slotEventEndTime,
-        consultantId: ''
+        consultantId: '',
       };
-    }).filter(Boolean);
+    })
+    .filter(Boolean);
 }
 
 export const useAvailableSlots = ({
@@ -108,7 +107,7 @@ export const useAvailableSlots = ({
   date,
   serviceDurationInMinutes = 75,
   consultantId = null,
-  isReturningUser = false
+  isReturningUser = false,
 }) => {
   const [availableSlots, setAvailableSlots] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -137,7 +136,7 @@ export const useAvailableSlots = ({
 
     // Create cache key
     const cacheKey = `${centerId}-${date.toDateString()}-${consultantId || 'all'}-${serviceDurationInMinutes}`;
-    
+
     // Check cache first
     if (cache.has(cacheKey)) {
       console.log('💾 Using cached slot data for:', cacheKey);
@@ -160,9 +159,9 @@ export const useAvailableSlots = ({
             endDate: endOfDayTime.getTime(),
             eventType: 'APPOINTMENT',
             host: consultantId,
-            hostType: 'USER'
+            hostType: 'USER',
           },
-          pagination: { limit: 1000, direction: 'FORWARD' }
+          pagination: { limit: 1000, direction: 'FORWARD' },
         });
       } else {
         console.log('🏥 Fetching appointments for entire center:', centerId);
@@ -172,9 +171,9 @@ export const useAvailableSlots = ({
             endDate: endOfDayTime.getTime(),
             eventType: 'APPOINTMENT',
             host: centerId,
-            hostType: 'CENTER'
+            hostType: 'CENTER',
           },
-          pagination: { limit: 1000, direction: 'FORWARD' }
+          pagination: { limit: 1000, direction: 'FORWARD' },
         });
       }
 
@@ -183,9 +182,9 @@ export const useAvailableSlots = ({
         filter: {
           eventType: 'AVAILABILITY',
           host: centerId,
-          hostType: 'CENTER'
+          hostType: 'CENTER',
         },
-        pagination: { limit: 1000, direction: 'FORWARD' }
+        pagination: { limit: 1000, direction: 'FORWARD' },
       });
 
       // Fetch consultants for the center
@@ -193,38 +192,41 @@ export const useAvailableSlots = ({
         userType: 'CONSULTANT',
         centerId: [centerId],
         filter: {
-          designation: 'Physiotherapist'
+          designation: 'Physiotherapist',
         },
-        pagination: { limit: 100, direction: 'FORWARD' }
+        pagination: { limit: 100, direction: 'FORWARD' },
       });
 
       const allConsultants = consultantsData.users?.data || [];
-      let centerConsultants = allConsultants.filter(c => 
-        c.isActive === true && c.profileData?.designation === 'Physiotherapist'
+      let centerConsultants = allConsultants.filter(
+        (c) => c.isActive === true && c.profileData?.designation === 'Physiotherapist',
       );
-      
+
       // If specific consultant is selected, filter to only that consultant
       if (consultantId) {
-        centerConsultants = centerConsultants.filter(c => c._id === consultantId);
-        console.log('🎯 SELECTED CONSULTANT:', centerConsultants.length ? centerConsultants[0].profileData?.firstName : 'Not found');
+        centerConsultants = centerConsultants.filter((c) => c._id === consultantId);
+        console.log(
+          '🎯 SELECTED CONSULTANT:',
+          centerConsultants.length ? centerConsultants[0].profileData?.firstName : 'Not found',
+        );
       } else {
         console.log('👥 ALL PHYSIOTHERAPISTS:', centerConsultants.length);
       }
-      
+
       // Process center availability
       const centerEvents = centerAvailabilityData.events?.data || [];
-      
+
       const positiveCenterSlots = processAvailabilityEvents(
-        centerEvents, 
-        startOfDayTime, 
-        'POSITIVE'
+        centerEvents,
+        startOfDayTime,
+        'POSITIVE',
       );
       const negativeCenterSlots = processAvailabilityEvents(
-        centerEvents, 
-        startOfDayTime, 
-        'NEGATIVE'
+        centerEvents,
+        startOfDayTime,
+        'NEGATIVE',
       );
-      
+
       console.log('🟢 CENTER AVAILABLE TIMES:', positiveCenterSlots.length);
       console.log('🔴 CENTER BLOCKED TIMES:', negativeCenterSlots.length);
 
@@ -242,25 +244,27 @@ export const useAvailableSlots = ({
         // For new users, generate slots for each consultant
         for (const consultant of centerConsultants) {
           const consultantName = `${consultant.profileData?.firstName} ${consultant.profileData?.lastName}`;
-          
+
           // Get consultant-specific appointments
           const rawBookedEvents = appointmentsData.events?.data || [];
           let consultantAppointments;
-          
+
           if (consultantId) {
             // If specific consultant selected, all appointments are for this consultant
             consultantAppointments = rawBookedEvents;
           } else {
             // If no specific consultant, filter appointments for this consultant
-            consultantAppointments = rawBookedEvents.filter(event => {
-              const isAttendee = event.attendees?.some(attendee => attendee._id === consultant._id);
+            consultantAppointments = rawBookedEvents.filter((event) => {
+              const isAttendee = event.attendees?.some(
+                (attendee) => attendee._id === consultant._id,
+              );
               const isHost = event.host === consultant._id;
               return isAttendee || isHost;
             });
           }
-          
+
           console.log(`📅 ${consultantName} appointments:`, consultantAppointments.length);
-          
+
           const consultantBookedSlots = [];
           const uniqueConsultantSlotsMap = new Map();
           for (const event of consultantAppointments) {
@@ -269,7 +273,7 @@ export const useAvailableSlots = ({
               if (!uniqueConsultantSlotsMap.has(key)) {
                 const slot = {
                   startTime: event.startTime,
-                  endTime: event.endTime
+                  endTime: event.endTime,
                 };
                 uniqueConsultantSlotsMap.set(key, slot);
               }
@@ -282,35 +286,43 @@ export const useAvailableSlots = ({
             filter: {
               eventType: 'AVAILABILITY',
               host: consultant._id,
-              hostType: 'USER'
+              hostType: 'USER',
             },
-            pagination: { limit: 1000, direction: 'FORWARD' }
+            pagination: { limit: 1000, direction: 'FORWARD' },
           });
 
           const consultantEvents = consultantAvailabilityData.events?.data || [];
-          const consultantPositiveSlots = processAvailabilityEvents(consultantEvents, startOfDayTime, 'POSITIVE');
-          const consultantNegativeSlots = processAvailabilityEvents(consultantEvents, startOfDayTime, 'NEGATIVE');
+          const consultantPositiveSlots = processAvailabilityEvents(
+            consultantEvents,
+            startOfDayTime,
+            'POSITIVE',
+          );
+          const consultantNegativeSlots = processAvailabilityEvents(
+            consultantEvents,
+            startOfDayTime,
+            'NEGATIVE',
+          );
 
           // Only generate slots if consultant has positive availability
           if (consultantPositiveSlots.length === 0) {
             console.log(`❌ SKIPPING ${consultantName} - No positive availability`);
             continue;
           }
-          
+
           console.log(`✅ GENERATING SLOTS FOR ${consultantName}`);
 
           // Find overlapping availability windows between center and consultant
           for (const centerSlot of positiveCenterSlots) {
             for (const consultantSlot of consultantPositiveSlots) {
               const windowStart = Math.max(
-                centerSlot.startTime, 
+                centerSlot.startTime,
                 consultantSlot.startTime,
-                dayStart.getTime()
+                dayStart.getTime(),
               );
               const windowEnd = Math.min(
-                centerSlot.endTime, 
+                centerSlot.endTime,
                 consultantSlot.endTime,
-                dayEnd.getTime()
+                dayEnd.getTime(),
               );
 
               if (windowStart < windowEnd) {
@@ -319,7 +331,9 @@ export const useAvailableSlots = ({
 
                 while (currentSlotStart.getTime() < availabilityWindowEnd.getTime()) {
                   const slotCandidateStart = new Date(currentSlotStart);
-                  const slotCandidateEnd = new Date(slotCandidateStart.getTime() + (slotDurationMinutes * 60 * 1000));
+                  const slotCandidateEnd = new Date(
+                    slotCandidateStart.getTime() + slotDurationMinutes * 60 * 1000,
+                  );
 
                   if (slotCandidateEnd.getTime() > availabilityWindowEnd.getTime()) {
                     break;
@@ -330,39 +344,58 @@ export const useAvailableSlots = ({
 
                   // Check overlaps with consultant-specific booked slots
                   for (const bookedSlot of consultantBookedSlots) {
-                    if (slotCandidateStart.getTime() < bookedSlot.endTime && slotCandidateEnd.getTime() > bookedSlot.startTime) {
+                    if (
+                      slotCandidateStart.getTime() < bookedSlot.endTime &&
+                      slotCandidateEnd.getTime() > bookedSlot.startTime
+                    ) {
                       isSkipped = true;
-                      maxOverlappingBlockEndTime = Math.max(maxOverlappingBlockEndTime, bookedSlot.endTime);
+                      maxOverlappingBlockEndTime = Math.max(
+                        maxOverlappingBlockEndTime,
+                        bookedSlot.endTime,
+                      );
                     }
                   }
 
                   // Check overlaps with negative center slots
                   for (const blockedSlot of negativeCenterSlots) {
-                    if (slotCandidateStart.getTime() < blockedSlot.endTime && slotCandidateEnd.getTime() > blockedSlot.startTime) {
+                    if (
+                      slotCandidateStart.getTime() < blockedSlot.endTime &&
+                      slotCandidateEnd.getTime() > blockedSlot.startTime
+                    ) {
                       isSkipped = true;
-                      maxOverlappingBlockEndTime = Math.max(maxOverlappingBlockEndTime, blockedSlot.endTime);
+                      maxOverlappingBlockEndTime = Math.max(
+                        maxOverlappingBlockEndTime,
+                        blockedSlot.endTime,
+                      );
                     }
                   }
 
                   // Check overlaps with consultant's negative slots
                   for (const blockedSlot of consultantNegativeSlots) {
-                    if (slotCandidateStart.getTime() < blockedSlot.endTime && slotCandidateEnd.getTime() > blockedSlot.startTime) {
+                    if (
+                      slotCandidateStart.getTime() < blockedSlot.endTime &&
+                      slotCandidateEnd.getTime() > blockedSlot.startTime
+                    ) {
                       isSkipped = true;
-                      maxOverlappingBlockEndTime = Math.max(maxOverlappingBlockEndTime, blockedSlot.endTime);
+                      maxOverlappingBlockEndTime = Math.max(
+                        maxOverlappingBlockEndTime,
+                        blockedSlot.endTime,
+                      );
                     }
                   }
 
                   // Check if slot is in the past
                   const currentTime = new Date();
-                  const isPastSlot = currentTime.toDateString() === date.toDateString() && 
-                                   currentTime.getTime() > slotCandidateStart.getTime();
-                  
+                  const isPastSlot =
+                    currentTime.toDateString() === date.toDateString() &&
+                    currentTime.getTime() > slotCandidateStart.getTime();
+
                   if (!isSkipped && !isPastSlot) {
                     const newSlot = {
                       startTime: slotCandidateStart.getTime(),
                       endTime: slotCandidateEnd.getTime(),
                       consultantId: consultant._id,
-                      consultantName: consultantName
+                      consultantName: consultantName,
                     };
                     slots.push(newSlot);
                     currentSlotStart = new Date(slotCandidateEnd.getTime());
@@ -382,18 +415,24 @@ export const useAvailableSlots = ({
 
       // Round slots to 15-minute intervals and remove duplicates
       const roundedSlots = roundTimeSlots(slots);
-      const uniqueSlots = roundedSlots.filter((slot, index, arr) => 
-        arr.findIndex(s => s.startTime === slot.startTime && s.endTime === slot.endTime && s.consultantId === slot.consultantId) === index
+      const uniqueSlots = roundedSlots.filter(
+        (slot, index, arr) =>
+          arr.findIndex(
+            (s) =>
+              s.startTime === slot.startTime &&
+              s.endTime === slot.endTime &&
+              s.consultantId === slot.consultantId,
+          ) === index,
       );
-      
+
       console.log('🎯 FINAL SLOT RESULTS:', uniqueSlots.length);
-      
+
       // Cache the results
       const newCache = new Map(cache);
       newCache.set(cacheKey, uniqueSlots);
       setCache(newCache);
       console.log('💾 Cached slot data for:', cacheKey);
-      
+
       // Set results
       setAvailableSlots(uniqueSlots);
     } catch (err) {
@@ -419,6 +458,6 @@ export const useAvailableSlots = ({
     },
     clearCache: () => {
       setCache(new Map());
-    }
+    },
   };
 };

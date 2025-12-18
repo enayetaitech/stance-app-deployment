@@ -6,25 +6,21 @@ import { colors } from '../../theme/colors';
 /**
  * TextInputField - Standard text input field
  */
-export const TextInputField = ({ 
-  label, 
-  value, 
-  onChangeText, 
-  placeholder, 
-  style, 
+export const TextInputField = ({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  style,
   inputStyle,
   error,
-  ...props 
+  ...props
 }) => {
   return (
     <View style={[styles.inputContainer, style]}>
       {label && <BodyText style={styles.inputLabel}>{label}</BodyText>}
       <TextInput
-        style={[
-          styles.input, 
-          error && styles.inputError,
-          inputStyle
-        ]}
+        style={[styles.input, error && styles.inputError, inputStyle]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -39,92 +35,82 @@ export const TextInputField = ({
 /**
  * OTPInput - Input for one-time password digits
  */
-export const OTPInput = React.forwardRef(({ 
-  codeLength = 6, 
-  value = '', 
-  onChangeText,
-  ...props 
-}, ref) => {
-  // Create a ref for the TextInput
-  const inputRef = useRef(null);
-  
-  // Forward the ref while maintaining internal ref functionality
-  React.useImperativeHandle(ref, () => ({
-    focus: () => {
-      inputRef.current?.focus();
-    },
-  }));
-  
-  // Split the value into an array of characters
-  const codeArray = value.split('').concat(Array(codeLength - value.length).fill(''));
-  
-  // Function to focus the input
-  const focusInput = () => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
-  };
-  
-  return (
-    <TouchableWithoutFeedback onPress={focusInput}>
-      <View style={styles.otpContainer}>
-        {codeArray.map((digit, index) => (
-          <View 
-            key={index} 
-            style={[
-              styles.otpDigitContainer,
-              digit ? styles.otpDigitFilled : {}
-            ]}
-          >
-            <SmallText style={styles.otpDigit}>{digit}</SmallText>
-          </View>
-        ))}
-        <TextInput
-          ref={inputRef}
-          style={styles.hiddenInput}
-          value={value}
-          onChangeText={(text) => {
-            // Only allow digits and limit to codeLength
-            const cleanedText = text.replace(/[^0-9]/g, '').slice(0, codeLength);
-            onChangeText(cleanedText);
-          }}
-          keyboardType="number-pad"
-          maxLength={codeLength}
-          {...props}
-        />
-      </View>
-    </TouchableWithoutFeedback>
-  );
-});
+export const OTPInput = React.forwardRef(
+  ({ codeLength = 6, value = '', onChangeText, ...props }, ref) => {
+    // Create a ref for the TextInput
+    const inputRef = useRef(null);
+
+    // Forward the ref while maintaining internal ref functionality
+    React.useImperativeHandle(ref, () => ({
+      focus: () => {
+        inputRef.current?.focus();
+      },
+    }));
+
+    // Split the value into an array of characters
+    const codeArray = value.split('').concat(Array(codeLength - value.length).fill(''));
+
+    // Function to focus the input
+    const focusInput = () => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    };
+
+    return (
+      <TouchableWithoutFeedback onPress={focusInput}>
+        <View style={styles.otpContainer}>
+          {codeArray.map((digit, index) => (
+            <View
+              key={index}
+              style={[styles.otpDigitContainer, digit ? styles.otpDigitFilled : {}]}
+            >
+              <SmallText style={styles.otpDigit}>{digit}</SmallText>
+            </View>
+          ))}
+          <TextInput
+            ref={inputRef}
+            style={styles.hiddenInput}
+            value={value}
+            onChangeText={(text) => {
+              // Only allow digits and limit to codeLength
+              const cleanedText = text.replace(/[^0-9]/g, '').slice(0, codeLength);
+              onChangeText(cleanedText);
+            }}
+            keyboardType="number-pad"
+            maxLength={codeLength}
+            {...props}
+          />
+        </View>
+      </TouchableWithoutFeedback>
+    );
+  },
+);
 
 /**
  * DateInput - Input field for date selection
  */
-export const DateInput = ({ 
-  label, 
-  value, 
-  onChangeText, 
+export const DateInput = ({
+  label,
+  value,
+  onChangeText,
   placeholder = 'DD-MM-YYYY',
   style,
   inputStyle,
   error,
-  ...props 
+  ...props
 }) => {
   return (
     <View style={[styles.inputContainer, style]}>
       {label && <SmallText style={styles.label}>{label}</SmallText>}
       <TextInput
-        style={[
-          styles.input, 
-          error && styles.inputError,
-          inputStyle
-        ]}
+        style={[styles.input, error && styles.inputError, inputStyle]}
         value={value}
         onChangeText={(text) => {
           // Format as DD-MM-YYYY
           const cleaned = text.replace(/[^0-9]/g, '');
           let formatted = '';
-          
+
           if (cleaned.length > 0) {
             formatted = cleaned.slice(0, 2);
             if (cleaned.length > 2) {
@@ -134,7 +120,7 @@ export const DateInput = ({
               }
             }
           }
-          
+
           onChangeText(formatted);
         }}
         placeholder={placeholder}
@@ -209,4 +195,4 @@ const styles = StyleSheet.create({
     height: '100%',
     opacity: 0,
   },
-}); 
+});

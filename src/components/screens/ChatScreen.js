@@ -11,17 +11,18 @@ import { colors } from '../../theme/colors';
 import DashedDivider from '../ui-atoms/Divider';
 
 const ChatCard = ({ chat, onPress }) => (
-  <TouchableOpacity 
-    onPress={onPress}
-  >
-    <View style={[ twStyles.row ]} >
-      <Image source={{ uri: chat.image }} style={{ width: 40, height: 40, borderRadius: 4, marginRight: 12 }} />
-      <View style={[twStyles.container, twStyles["mb-4"]]}>
-        <BodyText style={[twStyles["mb-4"]]}>{chat.lastMessage}</BodyText>
+  <TouchableOpacity onPress={onPress}>
+    <View style={[twStyles.row]}>
+      <Image
+        source={{ uri: chat.image }}
+        style={{ width: 40, height: 40, borderRadius: 4, marginRight: 12 }}
+      />
+      <View style={[twStyles.container, twStyles['mb-4']]}>
+        <BodyText style={[twStyles['mb-4']]}>{chat.lastMessage}</BodyText>
         <SmallText>{chat.timestamp}</SmallText>
       </View>
     </View>
-    <DashedDivider style={[twStyles["my-12"]]} />
+    <DashedDivider style={[twStyles['my-12']]} />
   </TouchableOpacity>
 );
 
@@ -36,32 +37,26 @@ const ChatScreen = ({ navigation }) => {
         title="Chat with us"
         actionItems={
           <>
-            <TouchableOpacity style={[twStyles["p-8"]]}>
+            <TouchableOpacity style={[twStyles['p-8']]}>
               <Ionicons name="search" size={24} color={colors.primary} />
             </TouchableOpacity>
-            <TouchableOpacity style={[twStyles["p-8"]]}>
+            <TouchableOpacity style={[twStyles['p-8']]}>
               <Ionicons name="ellipsis-vertical" size={24} color={colors.primary} />
             </TouchableOpacity>
           </>
         }
       />
-      <ScrollView 
-        showsVerticalScrollIndicator={false}
-      >
-        <ContentContainer style={[twStyles.container, twStyles["p-16"]]}>
-          <View style={[twStyles["mb-12"], twStyles["mt-20"]]}>
-            {SAMPLE_CHAT_DATA.map(chat => (
-              <ChatCard
-                key={chat.id}
-                chat={chat}
-                onPress={() => handleChatPress(chat)}
-              />
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <ContentContainer style={[twStyles.container, twStyles['p-16']]}>
+          <View style={[twStyles['mb-12'], twStyles['mt-20']]}>
+            {SAMPLE_CHAT_DATA.map((chat) => (
+              <ChatCard key={chat.id} chat={chat} onPress={() => handleChatPress(chat)} />
             ))}
           </View>
         </ContentContainer>
       </ScrollView>
 
-      <TouchableOpacity 
+      <TouchableOpacity
         style={[
           {
             position: 'absolute',
@@ -81,7 +76,7 @@ const ChatScreen = ({ navigation }) => {
             },
             shadowOpacity: 0.25,
             shadowRadius: 4,
-          }
+          },
         ]}
         onPress={() => handleChatPress({ id: 'new', title: 'New Chat' })}
       >
@@ -91,4 +86,4 @@ const ChatScreen = ({ navigation }) => {
   );
 };
 
-export default ChatScreen; 
+export default ChatScreen;

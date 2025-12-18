@@ -35,11 +35,21 @@ const BookingDetailsScreen = ({ navigation, route }) => {
   }, [appointmentId]);
 
   useEffect(() => {
-    setSessionDetails(appointment ? [
-      { title: 'Session type', description: appointment.medium === 'IN_PERSON' ? 'In Person' : 'Online' },
-      { title: 'Location', description: appointment.center?.name || 'Stance' },
-      { title: 'Date & time', description: `${formatDate(appointment?.event?.startTime)} - ${formatDate(appointment?.event?.endTime).split('from')[1].trim()}` },
-    ] : []);
+    setSessionDetails(
+      appointment
+        ? [
+            {
+              title: 'Session type',
+              description: appointment.medium === 'IN_PERSON' ? 'In Person' : 'Online',
+            },
+            { title: 'Location', description: appointment.center?.name || 'Stance' },
+            {
+              title: 'Date & time',
+              description: `${formatDate(appointment?.event?.startTime)} - ${formatDate(appointment?.event?.endTime).split('from')[1].trim()}`,
+            },
+          ]
+        : [],
+    );
   }, [appointment]);
 
   const handleConcern = () => {
@@ -47,17 +57,33 @@ const BookingDetailsScreen = ({ navigation, route }) => {
   };
 
   const thingsToBring = [
-    { title: '', description: 'Workout clothes', leftElement: <Ionicons name="shirt-outline" size={14} color={colors.primary} />  },
-    { title: '', description: 'Water bottle', leftElement: <Ionicons name="water-outline" size={14} color={colors.primary} /> },
-    { title: '', description: 'Towel', leftElement: <Ionicons name="copy-outline" size={14} color={colors.primary} /> },
-    { title: '', description: 'Yoga Mat', leftElement: <Ionicons name="bicycle-outline" size={14} color={colors.primary} /> },
+    {
+      title: '',
+      description: 'Workout clothes',
+      leftElement: <Ionicons name="shirt-outline" size={14} color={colors.primary} />,
+    },
+    {
+      title: '',
+      description: 'Water bottle',
+      leftElement: <Ionicons name="water-outline" size={14} color={colors.primary} />,
+    },
+    {
+      title: '',
+      description: 'Towel',
+      leftElement: <Ionicons name="copy-outline" size={14} color={colors.primary} />,
+    },
+    {
+      title: '',
+      description: 'Yoga Mat',
+      leftElement: <Ionicons name="bicycle-outline" size={14} color={colors.primary} />,
+    },
   ];
 
   if (loading) {
     return (
       <GradientLayout>
         <ScreenHeader title="Booking Details" />
-        <View style={twStyles["flex-1 justify-center items-center"]}>
+        <View style={twStyles['flex-1 justify-center items-center']}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       </GradientLayout>
@@ -68,63 +94,74 @@ const BookingDetailsScreen = ({ navigation, route }) => {
     <GradientLayout>
       <ScreenHeader title="Booking Confirmed" onBackPress={() => navigation.navigate('MainTabs')} />
 
-      <ScrollView
-        style={[twStyles["scrollContent"]]}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={[twStyles.scrollContent]} showsVerticalScrollIndicator={false}>
         <View>
-          <View style={[
-            twStyles.row,
-            twStyles["p-12"],
-            twStyles["mb-40"],
-            {
-              backgroundColor: colors.active,
-              borderRadius: 16,
-              alignItems: 'center',
-              borderWidth: 1,
-              borderColor: colors.borderGradient.start,
-            }
-          ]}>
-            <View style={[
-              twStyles.center,
+          <View
+            style={[
+              twStyles.row,
+              twStyles['p-12'],
+              twStyles['mb-40'],
               {
-                width: 24,
-                height: 24,
+                backgroundColor: colors.active,
                 borderRadius: 16,
-                backgroundColor: colors.white,
-                marginRight: 12,
-              }
-            ]}>
-              <SmallText style={{ color: colors.primary, fontSize: 18, fontWeight: 'bold' }}>₹</SmallText>
+                alignItems: 'center',
+                borderWidth: 1,
+                borderColor: colors.borderGradient.start,
+              },
+            ]}
+          >
+            <View
+              style={[
+                twStyles.center,
+                {
+                  width: 24,
+                  height: 24,
+                  borderRadius: 16,
+                  backgroundColor: colors.white,
+                  marginRight: 12,
+                },
+              ]}
+            >
+              <SmallText style={{ color: colors.primary, fontSize: 18, fontWeight: 'bold' }}>
+                ₹
+              </SmallText>
             </View>
-            <View style={twStyles["flex-1"]}>
+            <View style={twStyles['flex-1']}>
               <SmallText style={{ color: colors.primary }}>
-                Your <SmallText style={{ fontFamily: fonts.dmSans.bold, color: colors.primary }}>booking is confirmed. </SmallText> Below are the details of your upcoming Physio session.
+                Your{' '}
+                <SmallText style={{ fontFamily: fonts.dmSans.bold, color: colors.primary }}>
+                  booking is confirmed.{' '}
+                </SmallText>{' '}
+                Below are the details of your upcoming Physio session.
               </SmallText>
             </View>
           </View>
 
-          <MultipleInfoCard
-            title="Session details"
-            items={sessionDetails}
-          />
+          <MultipleInfoCard title="Session details" items={sessionDetails} />
 
-          <MultipleInfoCard
-            title="Things to bring"
-            items={thingsToBring}
-          />
+          <MultipleInfoCard title="Things to bring" items={thingsToBring} />
         </View>
       </ScrollView>
 
-      <View style={[twStyles["px-20"], twStyles["py-12"], { backgroundColor: colors.white, borderTopWidth: 1, borderColor: colors.borderGradient.start }]}>
-        <View style={[twStyles["row"]]}>
+      <View
+        style={[
+          twStyles['px-20'],
+          twStyles['py-12'],
+          {
+            backgroundColor: colors.white,
+            borderTopWidth: 1,
+            borderColor: colors.borderGradient.start,
+          },
+        ]}
+      >
+        <View style={[twStyles.row]}>
           <PrimaryButton
-            style={[twStyles["basis-2/3"], { marginRight: 6 }]}
+            style={[twStyles['basis-2/3'], { marginRight: 6 }]}
             title="Tell us your concern"
             onPress={handleConcern}
           />
           <SecondaryButton
-            style={twStyles["basis-1/3"]}
+            style={twStyles['basis-1/3']}
             title="DONE"
             onPress={() => navigation.navigate('MainTabs')}
           />
@@ -134,4 +171,4 @@ const BookingDetailsScreen = ({ navigation, route }) => {
   );
 };
 
-export default BookingDetailsScreen; 
+export default BookingDetailsScreen;

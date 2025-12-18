@@ -36,14 +36,14 @@ const PublicRazorpayPayment = ({
   patientDetails,
   patientId,
   centerId,
-  centerName
+  centerName,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [paymentProcessed, setPaymentProcessed] = useState(false);
   const [loaderMessage, setLoaderMessage] = useState(null);
   const [paymentUrl, setPaymentUrl] = useState(null);
   const [currentOrderData, setCurrentOrderData] = useState(null);
-  
+
   const pollingIntervalRef = useRef(null);
   const maxPollAttempts = 200; // 10 minutes
   const pollAttemptsRef = useRef(0);
@@ -63,7 +63,7 @@ const PublicRazorpayPayment = ({
 
   const getPackageIdForCenter = (centerName) => {
     const name = centerName?.toLowerCase() || '';
-    
+
     if (name.includes('indiranagar')) {
       return '68d64545bd448a9f282aa3b3';
     }
@@ -76,88 +76,99 @@ const PublicRazorpayPayment = ({
     return '68d64545bd448a9f282aa3b3';
   };
 
-  const pollPaymentStatus = useCallback(async (orderDbId) => {
-    if (isPollingRef.current) {
-      console.log('🔄 Polling already in progress');
-      return;
-    }
-
-    console.log('🔍 Starting payment status polling for order:', orderDbId);
-    isPollingRef.current = true;
-
-    // First check immediately
-    try {
-      setLoaderMessage("Completing your Payment...");
-      
-      const data = await executeMutation(UPDATE_ORDER_MUTATION, { orderId: orderDbId });
-
-      console.log('📊 Initial status check response:', data);
-
-      if (data?.updateOrder?.status === 'PAID') {
-        console.log('✅ Payment successful on first check!');
-        isPollingRef.current = false;
-        setPaymentProcessed(true);
-        onPaymentSuccess(data.updateOrder.payment?.razorpayPaymentId || 'payment_success');
-        return;
-      } else if (data?.updateOrder?.status === 'ATTEMPTED') {
-        console.log('❌ Payment failed on first check');
-        isPollingRef.current = false;
-        setPaymentProcessed(true);
-        onPaymentFailure('Payment failed');
+  const pollPaymentStatus = useCallback(
+    async (orderDbId) => {
+      if (isPollingRef.current) {
+        console.log('🔄 Polling already in progress');
         return;
       }
-    } catch (error) {
-      console.error('❌ Initial status check failed:', error);
-      // Check if error indicates payment is already processed
-      if (error.message && (error.message.includes('Invoice is already paid') || error.message.includes('already paid'))) {
-        console.log('✅ Payment already processed, success!');
-        isPollingRef.current = false;
-        setPaymentProcessed(true);
-        onPaymentSuccess('payment_success');
-        return;
-      }
-    }
 
-    pollAttemptsRef.current = 0;
+      console.log('🔍 Starting payment status polling for order:', orderDbId);
+      isPollingRef.current = true;
 
-    pollingIntervalRef.current = setInterval(async () => {
+      // First check immediately
       try {
-        pollAttemptsRef.current += 1;
-        console.log(`🔄 Polling attempt ${pollAttemptsRef.current}/${maxPollAttempts}`);
-
-        if (pollAttemptsRef.current > maxPollAttempts) {
-          console.log('⏰ Polling timeout reached');
-          clearPollingInterval();
-          onPaymentFailure('Payment timeout - no response after 10 minutes');
-          return;
-        }
+        setLoaderMessage('Completing your Payment...');
 
         const data = await executeMutation(UPDATE_ORDER_MUTATION, { orderId: orderDbId });
 
+        console.log('📊 Initial status check response:', data);
+
         if (data?.updateOrder?.status === 'PAID') {
-          console.log('✅ Payment successful during polling!');
-          clearPollingInterval();
+          console.log('✅ Payment successful on first check!');
+          isPollingRef.current = false;
           setPaymentProcessed(true);
           onPaymentSuccess(data.updateOrder.payment?.razorpayPaymentId || 'payment_success');
+          return;
         } else if (data?.updateOrder?.status === 'ATTEMPTED') {
-          console.log('❌ Payment failed during polling');
-          clearPollingInterval();
+          console.log('❌ Payment failed on first check');
+          isPollingRef.current = false;
           setPaymentProcessed(true);
           onPaymentFailure('Payment failed');
+          return;
         }
       } catch (error) {
-        console.error('❌ Polling error:', error);
+        console.error('❌ Initial status check failed:', error);
         // Check if error indicates payment is already processed
-        if (error.message && (error.message.includes('Invoice is already paid') || error.message.includes('already paid'))) {
-          console.log('✅ Payment confirmed via error message!');
-          clearPollingInterval();
+        if (
+          error.message &&
+          (error.message.includes('Invoice is already paid') ||
+            error.message.includes('already paid'))
+        ) {
+          console.log('✅ Payment already processed, success!');
+          isPollingRef.current = false;
           setPaymentProcessed(true);
           onPaymentSuccess('payment_success');
           return;
         }
       }
-    }, 3000);
-  }, [onPaymentSuccess, onPaymentFailure, clearPollingInterval]);
+
+      pollAttemptsRef.current = 0;
+
+      pollingIntervalRef.current = setInterval(async () => {
+        try {
+          pollAttemptsRef.current += 1;
+          console.log(`🔄 Polling attempt ${pollAttemptsRef.current}/${maxPollAttempts}`);
+
+          if (pollAttemptsRef.current > maxPollAttempts) {
+            console.log('⏰ Polling timeout reached');
+            clearPollingInterval();
+            onPaymentFailure('Payment timeout - no response after 10 minutes');
+            return;
+          }
+
+          const data = await executeMutation(UPDATE_ORDER_MUTATION, { orderId: orderDbId });
+
+          if (data?.updateOrder?.status === 'PAID') {
+            console.log('✅ Payment successful during polling!');
+            clearPollingInterval();
+            setPaymentProcessed(true);
+            onPaymentSuccess(data.updateOrder.payment?.razorpayPaymentId || 'payment_success');
+          } else if (data?.updateOrder?.status === 'ATTEMPTED') {
+            console.log('❌ Payment failed during polling');
+            clearPollingInterval();
+            setPaymentProcessed(true);
+            onPaymentFailure('Payment failed');
+          }
+        } catch (error) {
+          console.error('❌ Polling error:', error);
+          // Check if error indicates payment is already processed
+          if (
+            error.message &&
+            (error.message.includes('Invoice is already paid') ||
+              error.message.includes('already paid'))
+          ) {
+            console.log('✅ Payment confirmed via error message!');
+            clearPollingInterval();
+            setPaymentProcessed(true);
+            onPaymentSuccess('payment_success');
+            return;
+          }
+        }
+      }, 3000);
+    },
+    [onPaymentSuccess, onPaymentFailure, clearPollingInterval],
+  );
 
   const createOrder = async () => {
     try {
@@ -166,17 +177,17 @@ const PublicRazorpayPayment = ({
         console.error('❌ Patient ID is required but not provided');
         throw new Error('Patient ID is required for order creation');
       }
-      
+
       if (!centerId) {
         console.error('❌ Center ID is required but not provided');
         throw new Error('Center ID is required for order creation');
       }
-      
+
       const tokenPackageId = getPackageIdForCenter(centerName);
-      
+
       console.log('🏥 CENTER INFO:', centerId, centerName);
       console.log('📦 PACKAGE INFO:', tokenPackageId);
-      
+
       const orderInput = {
         amount: amount,
         currency: 'INR',
@@ -185,18 +196,18 @@ const PublicRazorpayPayment = ({
         type: 'ADVANCE',
         packageId: tokenPackageId,
       };
-      
+
       console.log('📝 ORDER INPUT:', orderInput);
-      
+
       const data = await executeMutation(CREATE_ORDER_MUTATION, {
         input: orderInput,
       });
-      
+
       console.log('✅ ORDER CREATED:', data);
-      
+
       return {
         razorpayOrderId: data.createOrder.razorpayOrderId,
-        orderDbId: data.createOrder._id
+        orderDbId: data.createOrder._id,
       };
     } catch (error) {
       console.error('❌ ORDER CREATION FAILED:', error);
@@ -218,9 +229,9 @@ const PublicRazorpayPayment = ({
 
     // Create Razorpay payment URL for WebView
     const razorpayKey = 'rzp_test_sjeJw8GuKoKcV3';
-    
+
     console.log('🔑 Using Razorpay key:', razorpayKey);
-    
+
     const paymentData = {
       key: razorpayKey,
       amount: amount * 100,
@@ -284,7 +295,7 @@ const PublicRazorpayPayment = ({
     setPaymentUrl(`data:text/html;charset=utf-8,${encodeURIComponent(paymentHtml)}`);
     setCurrentOrderData(orderData);
     setIsLoading(false);
-    
+
     // Don't start polling immediately - wait for user interaction
     // pollPaymentStatus will be called when payment gateway opens
   }, [amount, patientDetails, onPaymentFailure, pollPaymentStatus]);
@@ -293,7 +304,7 @@ const PublicRazorpayPayment = ({
     try {
       const message = JSON.parse(event.nativeEvent.data);
       console.log('💳 WebView message:', message);
-      
+
       switch (message.type) {
         case 'payment_success':
           console.log('💳 Payment success from WebView');
@@ -337,30 +348,30 @@ const PublicRazorpayPayment = ({
   if (paymentUrl) {
     return (
       <WebView
-          source={{ uri: paymentUrl }}
-          onMessage={handleWebViewMessage}
-          javaScriptEnabled={true}
-          domStorageEnabled={true}
-          startInLoadingState={true}
-          onLoad={() => {
-            console.log('🌐 WebView loaded successfully');
-            // Start polling after 10 seconds as fallback
-            setTimeout(() => {
-              if (!isPollingRef.current && currentOrderData) {
-                console.log('🔄 Starting fallback polling after 10 seconds');
-                pollPaymentStatus(currentOrderData.orderDbId);
-              }
-            }, 10000);
-          }}
-          onError={(error) => {
-            console.error('❌ WebView error:', error);
-          }}
-          renderLoading={() => (
-            <View style={[twStyles.container, twStyles.center]}>
-              <RazorLoader message="Loading payment gateway..." />
-            </View>
-          )}
-        />
+        source={{ uri: paymentUrl }}
+        onMessage={handleWebViewMessage}
+        javaScriptEnabled={true}
+        domStorageEnabled={true}
+        startInLoadingState={true}
+        onLoad={() => {
+          console.log('🌐 WebView loaded successfully');
+          // Start polling after 10 seconds as fallback
+          setTimeout(() => {
+            if (!isPollingRef.current && currentOrderData) {
+              console.log('🔄 Starting fallback polling after 10 seconds');
+              pollPaymentStatus(currentOrderData.orderDbId);
+            }
+          }, 10000);
+        }}
+        onError={(error) => {
+          console.error('❌ WebView error:', error);
+        }}
+        renderLoading={() => (
+          <View style={[twStyles.container, twStyles.center]}>
+            <RazorLoader message="Loading payment gateway..." />
+          </View>
+        )}
+      />
     );
   }
 

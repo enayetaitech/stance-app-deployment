@@ -10,6 +10,19 @@ import { SelectionOption } from '../ui-atoms/SelectionOption';
 import GradientLayout from '../layouts/GradientLayout';
 import { MALE_IMAGE, FEMALE_IMAGE } from '../../utils/constants';
 
+const sanitizeName = (text) => {
+  // Allow only alphabets with basic punctuation and limit length
+  return text.replace(/[^A-Za-z .'-]/g, '').slice(0, 50);
+};
+
+const isValidName = (name) => {
+  const trimmed = name.trim();
+  if (!trimmed) return false;
+  // Ensure name contains only allowed characters and at least one letter
+  if (!/^[A-Za-z .'-]+$/.test(trimmed)) return false;
+  return /[A-Za-z]/.test(trimmed);
+};
+
 const UserDetailsScreen = ({ onSubmit, navigation }) => {
   const [fullName, setFullName] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
@@ -28,7 +41,7 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
       if (userDataString) {
         const userData = JSON.parse(userDataString);
         console.log('Loaded User Data:', userData);
-        
+
         // Prefill the form with user data
         if (userData.user) {
           const { profileData, email: userEmail } = userData.user;
@@ -38,11 +51,13 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
             // Convert timestamp to date string (DD-MM-YYYY)
             if (profileData.dob) {
               const date = new Date(profileData.dob * 1000);
-              setDateOfBirth(date.toLocaleDateString('en-GB', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-              }));
+              setDateOfBirth(
+                date.toLocaleDateString('en-GB', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                }),
+              );
             }
           }
           setEmail(userEmail || '');
@@ -57,7 +72,11 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
 
   const validateForm = () => {
     const newErrors = {};
-    if (!fullName.trim()) newErrors.fullName = 'Name is required';
+    if (!fullName.trim()) {
+      newErrors.fullName = 'Name is required';
+    } else if (!isValidName(fullName)) {
+      newErrors.fullName = 'Name can contain only letters and basic punctuation';
+    }
     if (!dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
     if (!gender) newErrors.gender = 'Please select your gender';
     if (!email.trim()) {
@@ -76,7 +95,7 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
         // Get the stored user data
         const userDataString = await AsyncStorage.getItem('userData');
         const userData = JSON.parse(userDataString);
-        
+
         // Update the user data with new information
         const updatedUserData = {
           ...userData,
@@ -88,15 +107,17 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
               firstName: fullName.split(' ')[0],
               lastName: fullName.split(' ').slice(1).join(' '),
               gender: gender.toUpperCase(),
-              dob: Math.floor(new Date(dateOfBirth.split('-').reverse().join('-')).getTime() / 1000)
-            }
-          }
+              dob: Math.floor(
+                new Date(dateOfBirth.split('-').reverse().join('-')).getTime() / 1000,
+              ),
+            },
+          },
         };
-        
+
         // Store the updated data
         await AsyncStorage.setItem('userData', JSON.stringify(updatedUserData));
         console.log('Updated User Data:', updatedUserData);
-        
+
         if (onSubmit) {
           onSubmit(updatedUserData);
         }
@@ -121,11 +142,11 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
 
   return (
     <GradientLayout>
-      <KeyboardAvoidingView 
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}
       >
-        <ScrollView 
+        <ScrollView
           contentContainerStyle={styles.scrollView}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -134,20 +155,21 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
             <View style={styles.logoContainer}>
               <LogoWithText />
             </View>
-            
+
             <View style={styles.formContainer}>
               <H1Text>Provide your personal information</H1Text>
               <BodyText style={styles.description}>
                 We'll send you a code. It helps keep your account secure.
               </BodyText>
-              
+
               <TextInputField
                 label="Full Name"
                 value={fullName}
-                onChangeText={setFullName}
+                onChangeText={(text) => setFullName(sanitizeName(text))}
                 placeholder="Enter your full name"
                 error={errors.fullName}
                 style={styles.input}
+                maxLength={80}
               />
 
               <DateInput
@@ -177,9 +199,7 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
                     style={styles.genderOption}
                   />
                 </View>
-                {errors.gender && (
-                  <BodyText style={styles.errorText}>{errors.gender}</BodyText>
-                )}
+                {errors.gender && <BodyText style={styles.errorText}>{errors.gender}</BodyText>}
               </View>
 
               <TextInputField
@@ -197,8 +217,8 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
         </ScrollView>
 
         <View style={styles.footer}>
-          <PrimaryButton 
-            title={isLoading ? "Updating..." : "Proceed to Home"} 
+          <PrimaryButton
+            title={isLoading ? 'Updating...' : 'Proceed to Home'}
             onPress={handleSubmit}
             disabled={isLoading}
           />
@@ -282,4 +302,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default UserDetailsScreen; 
+export default UserDetailsScreen;

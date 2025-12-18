@@ -12,29 +12,23 @@ import { twStyles } from '../../theme/utils';
  * @param {Object} icon - Icon configuration {name, size, color}
  * @param {Object} style - Additional styles to apply to the card
  */
-export const ErrorCard = ({ 
-  title = 'Error', 
-  subtitle = 'Something went wrong', 
+export const ErrorCard = ({
+  title = 'Error',
+  subtitle = 'Something went wrong',
   icon = {
     name: 'alert-circle-outline',
     size: 48,
-    color: '#FF6B6B'
+    color: '#FF6B6B',
   },
-  style 
+  style,
 }) => {
   return (
     <Card style={[styles.container, style]}>
-      <View style={[twStyles["mb-16"], styles.iconContainer]}>
-        <Ionicons 
-          name={icon.name} 
-          size={icon.size} 
-          color={icon.color} 
-        />
+      <View style={[twStyles['mb-16'], styles.iconContainer]}>
+        <Ionicons name={icon.name} size={icon.size} color={icon.color} />
       </View>
-      <H3Text style={[twStyles.center, twStyles["mb-8"]]}>{title}</H3Text>
-      <BodyText style={[twStyles.center, styles.subtitle]}>
-        {subtitle}
-      </BodyText>
+      <H3Text style={[twStyles.center, twStyles['mb-8']]}>{title}</H3Text>
+      <BodyText style={[twStyles.center, styles.subtitle]}>{subtitle}</BodyText>
     </Card>
   );
 };
@@ -50,4 +44,4 @@ const styles = StyleSheet.create({
     color: '#6B6B6B',
     fontSize: 14,
   },
-}); 
+});

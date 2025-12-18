@@ -6,14 +6,14 @@ export const REFRESH_TOKEN_MUTATION = `
 `;
 
 export const SEND_OTP_MUTATION = `
-  mutation SendOTP($phone: String!) {
-    sendOTP(phone: $phone)
+  mutation SendEmailOTP($email: String!) {
+    sendEmailOTP(email: $email)
   }
 `;
 
 export const VERIFY_OTP_MUTATION = `
-  mutation VerifyOTP($input: VerifyOTPInput!) {
-    verifyOTP(input: $input) {
+  mutation VerifyEmailOTP($input: VerifyEmailOTPInput!) {
+    verifyEmailOTP(input: $input) {
       user {
         _id
         seqNo
@@ -1042,7 +1042,6 @@ export const GET_ADVANCES = `
               validTill
               item {
                 _id
-                name
               }
               associatedPatients {
                 amount

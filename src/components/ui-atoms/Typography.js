@@ -7,7 +7,18 @@ import { colors } from '../../theme/colors';
  * JumboText - Large heading text component
  */
 export const JumboText = ({ children, style, ...props }) => {
-  const safeChildren = typeof children === 'string' ? children : String(children || '');
+  let safeChildren = '';
+
+  if (typeof children === 'string') {
+    safeChildren = children;
+  } else if (Array.isArray(children)) {
+    // Avoid commas when React flattens multiple string children
+    safeChildren = children
+      .map((child) => (child === null || child === undefined ? '' : String(child)))
+      .join('');
+  } else {
+    safeChildren = String(children || '');
+  }
   return (
     <Text style={[styles.jumbo, style]} {...props}>
       {safeChildren}
@@ -19,7 +30,17 @@ export const JumboText = ({ children, style, ...props }) => {
  * H1Text - Large heading text component
  */
 export const H1Text = ({ children, style, ...props }) => {
-  const safeChildren = typeof children === 'string' ? children : String(children || '');
+  let safeChildren = '';
+
+  if (typeof children === 'string') {
+    safeChildren = children;
+  } else if (Array.isArray(children)) {
+    safeChildren = children
+      .map((child) => (child === null || child === undefined ? '' : String(child)))
+      .join('');
+  } else {
+    safeChildren = String(children || '');
+  }
   return (
     <Text style={[styles.h1, style]} {...props}>
       {safeChildren}
@@ -31,7 +52,17 @@ export const H1Text = ({ children, style, ...props }) => {
  * H2Text - Medium heading text component
  */
 export const H2Text = ({ children, style, ...props }) => {
-  const safeChildren = typeof children === 'string' ? children : String(children || '');
+  let safeChildren = '';
+
+  if (typeof children === 'string') {
+    safeChildren = children;
+  } else if (Array.isArray(children)) {
+    safeChildren = children
+      .map((child) => (child === null || child === undefined ? '' : String(child)))
+      .join('');
+  } else {
+    safeChildren = String(children || '');
+  }
   return (
     <Text style={[styles.h2, style]} {...props}>
       {safeChildren}
@@ -41,6 +72,11 @@ export const H2Text = ({ children, style, ...props }) => {
 
 /**
  * H3Text - Small heading text component
+ *
+ * IMPORTANT:
+ * - Do NOT stringify React children here.
+ * - `highlightText` returns an array of strings and <SmallText> nodes, which must be
+ *   rendered as-is so we don't end up with "[object Object]" in the UI.
  */
 export const H3Text = ({ children, style, ...props }) => {
   // Completely bulletproof version
@@ -64,8 +100,8 @@ export const H3Text = ({ children, style, ...props }) => {
   
   // Render with minimal safe props
   return (
-    <Text style={styles.h3}>
-      {textContent}
+    <Text style={[styles.h3, style]} {...props}>
+      {children}
     </Text>
   );
 };
@@ -76,36 +112,7 @@ export const H3Text = ({ children, style, ...props }) => {
 export const BodyText = ({ children, style, ...props }) => {
   // Completely bulletproof version
   let textContent = 'Error';
-  
-  try {
-    if (typeof children === 'string') {
-      textContent = children;
-    } else if (typeof children === 'number') {
-      textContent = String(children);
-    } else if (children === null || children === undefined) {
-      textContent = '';
-    } else {
-      textContent = String(children);
-    }
-  } catch (e) {
-    textContent = 'Error';
-  }
-  
-  // Render with minimal safe props
-  return (
-    <Text style={styles.body}>
-      {textContent}
-    </Text>
-  );
-};
 
-/**
- * SmallText - Small text component for captions, hints, etc.
- */
-export const SmallText = ({ children, style, ...props }) => {
-  // Completely bulletproof version
-  let textContent = 'Error';
-  
   try {
     if (typeof children === 'string') {
       textContent = children;
@@ -114,24 +121,57 @@ export const SmallText = ({ children, style, ...props }) => {
     } else if (children === null || children === undefined) {
       textContent = '';
     } else if (Array.isArray(children)) {
-      textContent = children.map(child => {
-        if (typeof child === 'string') return child;
-        if (typeof child === 'number') return String(child);
-        return '';
-      }).join('');
+      // Avoid commas when React flattens multiple string/number children
+      textContent = children
+        .map((child) => {
+          if (child === null || child === undefined) return '';
+          if (typeof child === 'string') return child;
+          if (typeof child === 'number') return String(child);
+          return '';
+        })
+        .join('');
     } else {
       textContent = String(children);
     }
   } catch (e) {
     textContent = 'Error';
   }
-  
+
   // Render with minimal safe props
-  return (
-    <Text style={styles.small}>
-      {textContent}
-    </Text>
-  );
+  return <Text style={styles.body}>{textContent}</Text>;
+};
+
+/**
+ * SmallText - Small text component for captions, hints, etc.
+ */
+export const SmallText = ({ children, style, ...props }) => {
+  // Completely bulletproof version
+  let textContent = 'Error';
+
+  try {
+    if (typeof children === 'string') {
+      textContent = children;
+    } else if (typeof children === 'number') {
+      textContent = String(children);
+    } else if (children === null || children === undefined) {
+      textContent = '';
+    } else if (Array.isArray(children)) {
+      textContent = children
+        .map((child) => {
+          if (typeof child === 'string') return child;
+          if (typeof child === 'number') return String(child);
+          return '';
+        })
+        .join('');
+    } else {
+      textContent = String(children);
+    }
+  } catch (e) {
+    textContent = 'Error';
+  }
+
+  // Render with minimal safe props
+  return <Text style={styles.small}>{textContent}</Text>;
 };
 
 /**
@@ -190,4 +230,4 @@ const styles = StyleSheet.create({
     color: colors.primary,
     textDecorationLine: 'underline',
   },
-}); 
+});

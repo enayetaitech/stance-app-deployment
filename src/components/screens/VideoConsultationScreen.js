@@ -81,7 +81,7 @@ const VideoConsultationScreen = ({ navigation }) => {
       <ScreenHeader title="Video Consultation" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={twStyles.container}>
-          <View style={[twStyles["px-20"], twStyles["mt-32"]]}>
+          <View style={[twStyles['px-20'], twStyles['mt-32']]}>
             <SessionDetailsSelector
               location={
                 loadingCenters
@@ -97,7 +97,7 @@ const VideoConsultationScreen = ({ navigation }) => {
             />
           </View>
 
-          <View style={[twStyles["mt-32"]]}>
+          <View style={[twStyles['mt-32']]}>
             <VisitDetailsSelector
               onDateSelect={setSelectedDate}
               selectedTime={selectedTime}
