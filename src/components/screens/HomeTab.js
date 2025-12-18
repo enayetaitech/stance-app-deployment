@@ -268,7 +268,7 @@ const HomeTab = ({ navigation }) => {
                     <React.Fragment key={goalSet._id}>
                       <GoalCard
                         {...transformGoalSet(goalSet)}
-                        onGoalPress={handleGoalPress}
+                        onGoalPress={() => handleGoalPress(goalSet)}
                       />
                       {index < completedGoalSets.length - 1 && (
                         <View style={{ height: 16 }} />
