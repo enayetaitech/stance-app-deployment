@@ -137,16 +137,6 @@ const HomeTab = ({ navigation }) => {
           achievements.length > 0 ? achievements[achievements.length - 1].achievement : 0;
         const maxTarget = goal.maxTarget || 1;
         const progressPercentage = Math.min((latestAchievement / maxTarget) * 100, 100);
-        console.log(
-          'GoalCard :',
-          progressPercentage,
-          '% for goal',
-          goal.name,
-          'latest:',
-          latestAchievement,
-          'target:',
-          maxTarget,
-        );
         return {
           progress: progressPercentage,
           color: colors.chartColors[index % colors.chartColors.length],

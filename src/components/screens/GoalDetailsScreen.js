@@ -21,7 +21,7 @@ const GoalDetailsScreen = ({ navigation, route }) => {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
-
+  // console.log('goalDetailsScreen :', goal);
   return (
     <GradientLayout>
       <ScreenHeader title={goal.name} onBackPress={() => navigation.navigate('MainTabs')} />
@@ -43,6 +43,9 @@ const GoalDetailsScreen = ({ navigation, route }) => {
             const color = colors.chartColors[idx % colors.chartColors.length];
             const lastUpdated = latestAchievement ? new Date(latestAchievement.updatedDate) : null;
             const targetDate = g.targetDate ? new Date(g.targetDate) : null;
+            const priority = Number(g.priority);
+            console.log('Priority :', priority);
+            console.log('Type of priority :', typeof priority);
 
             return (
               <Card key={g._id} style={{ marginBottom: 24, padding: 24 }}>
@@ -196,11 +199,7 @@ const GoalDetailsScreen = ({ navigation, route }) => {
                           style={[
                             {
                               backgroundColor:
-                                g.priority === 1
-                                  ? '#EF4444'
-                                  : g.priority === 2
-                                    ? '#F59E0B'
-                                    : '#10B981',
+                                priority === 1 ? '#EF4444' : priority === 2 ? '#F59E0B' : '#10B981',
                               width: 8,
                               height: 8,
                               borderRadius: 4,
@@ -214,7 +213,7 @@ const GoalDetailsScreen = ({ navigation, route }) => {
                             fontSize: 14,
                           }}
                         >
-                          {g.priority === 1 ? 'High' : g.priority === 2 ? 'Medium' : 'Low'}
+                          {priority === 1 ? 'High' : priority === 2 ? 'Medium' : 'Low'}
                         </BodyText>
                       </View>
                     </View>
