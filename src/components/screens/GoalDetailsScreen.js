@@ -17,6 +17,11 @@ import HealthRings from '../ui-molecules/HealthRings';
 const GoalDetailsScreen = ({ navigation, route }) => {
   const { goal } = route.params;
 
+  const capitalizeFirstLetter = (str) => {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
+
   return (
     <GradientLayout>
       <ScreenHeader title={goal.name} onBackPress={() => navigation.navigate('MainTabs')} />
@@ -54,7 +59,7 @@ const GoalDetailsScreen = ({ navigation, route }) => {
                     {g.name}
                   </BodyText>
                   <SmallText style={{ color: colors.tertiary, textAlign: 'center' }}>
-                    {g.category} Goal
+                    {capitalizeFirstLetter(g.category)} Goal
                   </SmallText>
                 </View>
 
