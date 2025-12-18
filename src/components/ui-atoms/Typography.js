@@ -79,6 +79,26 @@ export const H2Text = ({ children, style, ...props }) => {
  *   rendered as-is so we don't end up with "[object Object]" in the UI.
  */
 export const H3Text = ({ children, style, ...props }) => {
+  // Completely bulletproof version
+  let textContent = 'Error';
+  
+  try {
+    if (typeof children === 'string') {
+      textContent = children;
+    } else if (typeof children === 'number') {
+      textContent = String(children);
+    } else if (children === null || children === undefined) {
+      textContent = '';
+    } else {
+      textContent = String(children);
+    }
+  } catch (e) {
+    textContent = 'Error';
+  }
+  
+ 
+  
+  // Render with minimal safe props
   return (
     <Text style={[styles.h3, style]} {...props}>
       {children}

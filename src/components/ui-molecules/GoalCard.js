@@ -30,8 +30,8 @@ export const GoalCard = ({ mainGoal, dateRange, subGoals, progressRings, onGoalP
     ...ring,
     progress: Math.max(0, Math.min(100, ring.progress)),
   }));
-  console.log('safeProgressRings', safeProgressRings);
 
+  
   return (
     <TouchableOpacity onPress={() => onGoalPress && onGoalPress(mainGoal)}>
       <Card>

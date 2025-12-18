@@ -25,10 +25,7 @@ const ProgressRing = ({
   const circumference = 2 * Math.PI * actualRadius;
   const progressOffset = circumference - (safeProgress / 100) * circumference;
 
-  // Debugging output
-  console.log(
-    `ProgressRing: progress=${progress}, safeProgress=${safeProgress}, actualRadius=${actualRadius}, circumference=${circumference}, progressOffset=${progressOffset}`,
-  );
+
 
   return (
     <G rotation="-90" origin={`${radius},${radius}`}>

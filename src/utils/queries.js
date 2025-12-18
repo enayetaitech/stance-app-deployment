@@ -231,6 +231,7 @@ export const CENTERS_QUERY = `
       location
       _id
       seqNo
+      isOnline
       address {
         street
         city
