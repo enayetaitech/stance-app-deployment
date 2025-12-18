@@ -256,7 +256,10 @@ const HomeTab = ({ navigation }) => {
                 (completedGoalSets.length > 0 ? (
                   completedGoalSets.map((goalSet, index) => (
                     <React.Fragment key={goalSet._id}>
-                      <GoalCard {...transformGoalSet(goalSet)} onGoalPress={handleGoalPress} />
+                      <GoalCard
+                        {...transformGoalSet(goalSet)}
+                        onGoalPress={() => handleGoalPress(goalSet)}
+                      />
                       {index < completedGoalSets.length - 1 && <View style={{ height: 16 }} />}
                     </React.Fragment>
                   ))
