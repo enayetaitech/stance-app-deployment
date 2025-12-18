@@ -231,6 +231,7 @@ export const CENTERS_QUERY = `
       location
       _id
       seqNo
+      isOnline
       address {
         street
         city
@@ -261,8 +262,7 @@ export const CREATE_APPOINTMENT_MUTATION = `
   }
 `;
 
-
-export const GET_ALL_APPOINTMENTS =`
+export const GET_ALL_APPOINTMENTS = `
   query Events(
     $filter: EventFilter!
     $search: String
@@ -520,8 +520,7 @@ export const GET_USER_PROFILE = `
   }
 `;
 
-
-export const GET_CONSULTANTS =`
+export const GET_CONSULTANTS = `
   query GetUsers(
     $userType: UserType!
     $centerId: [ObjectID!]!
@@ -610,8 +609,7 @@ export const GET_CONSULTANTS =`
   }
 `;
 
-
-export const GET_AVAILABILITY_EVENTS =`
+export const GET_AVAILABILITY_EVENTS = `
   query GetAvailabilityEvents(
     $filter: EventFilter!
     $search: String
