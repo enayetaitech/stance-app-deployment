@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,84 +7,68 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Dimensions,
-} from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Ionicons } from "@expo/vector-icons";
-import GradientLayout from "../layouts/GradientLayout";
-import ScreenHeader from "../ui-molecules/ScreenHeader";
-import BottomSheet from "../ui-molecules/BottomSheet";
-import AppointmentDetailsSheet from "../ui-molecules/AppointmentDetailsSheet";
-import { H3Text, BodyText, SmallText } from "../ui-atoms/Typography";
-import { colors } from "../../theme/colors";
-import { fonts } from "../../theme/fonts";
-import { twStyles } from "../../theme/utils";
-import { getAllAppointments } from "../../utils/network";
-import { AppointmentStatus } from "../../generated/graphql";
+} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@expo/vector-icons';
+import GradientLayout from '../layouts/GradientLayout';
+import ScreenHeader from '../ui-molecules/ScreenHeader';
+import BottomSheet from '../ui-molecules/BottomSheet';
+import AppointmentDetailsSheet from '../ui-molecules/AppointmentDetailsSheet';
+import { H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { colors } from '../../theme/colors';
+import { fonts } from '../../theme/fonts';
+import { twStyles } from '../../theme/utils';
+import { getAllAppointments } from '../../utils/network';
+import { AppointmentStatus } from '../../generated/graphql';
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 // Time slots for the calendar (8 AM to 8 PM)
 const TIME_SLOTS = [
-  "06:00",
-  "07:00",
-  "08:00",
-  "09:00",
-  "10:00",
-  "11:00",
-  "12:00",
-  "13:00",
-  "14:00",
-  "15:00",
-  "16:00",
-  "17:00",
-  "18:00",
-  "19:00",
-  "20:00",
-  "21:00",
+  '06:00',
+  '07:00',
+  '08:00',
+  '09:00',
+  '10:00',
+  '11:00',
+  '12:00',
+  '13:00',
+  '14:00',
+  '15:00',
+  '16:00',
+  '17:00',
+  '18:00',
+  '19:00',
+  '20:00',
+  '21:00',
 ];
 
 // Status colors for appointments
 const STATUS_COLORS = {
-  [AppointmentStatus.Booked]: "#DEF1F7",
-  [AppointmentStatus.TokenPaid]: "#DEF1F7",
-  [AppointmentStatus.InvoiceGenerated]: "#DEF1F7",
-  [AppointmentStatus.Cancelled]: "#F7E6DE",
-  [AppointmentStatus.Paid]: "#E8F5E9",
-  [AppointmentStatus.Visited]: "#E8F5E9",
+  [AppointmentStatus.Booked]: '#DEF1F7',
+  [AppointmentStatus.TokenPaid]: '#DEF1F7',
+  [AppointmentStatus.InvoiceGenerated]: '#DEF1F7',
+  [AppointmentStatus.Cancelled]: '#F7E6DE',
+  [AppointmentStatus.Paid]: '#E8F5E9',
+  [AppointmentStatus.Visited]: '#E8F5E9',
 };
 
 // View mode toggle button
 const ViewModeToggle = ({ viewMode, onToggle }) => (
   <View style={styles.toggleContainer}>
     <TouchableOpacity
-      style={[
-        styles.toggleButton,
-        viewMode === "week" && styles.toggleButtonActive,
-      ]}
-      onPress={() => onToggle("week")}
+      style={[styles.toggleButton, viewMode === 'week' && styles.toggleButtonActive]}
+      onPress={() => onToggle('week')}
     >
-      <SmallText
-        style={[
-          styles.toggleText,
-          viewMode === "week" && styles.toggleTextActive,
-        ]}
-      >
+      <SmallText style={[styles.toggleText, viewMode === 'week' && styles.toggleTextActive]}>
         Week
       </SmallText>
     </TouchableOpacity>
     <TouchableOpacity
-      style={[
-        styles.toggleButton,
-        viewMode === "day" && styles.toggleButtonActive,
-      ]}
-      onPress={() => onToggle("day")}
+      style={[styles.toggleButton, viewMode === 'day' && styles.toggleButtonActive]}
+      onPress={() => onToggle('day')}
     >
-      <SmallText
-        style={[
-          styles.toggleText,
-          viewMode === "day" && styles.toggleTextActive,
-        ]}
-      >
+      <SmallText style={[styles.toggleText, viewMode === 'day' && styles.toggleTextActive]}>
         Day
       </SmallText>
     </TouchableOpacity>
@@ -92,19 +76,13 @@ const ViewModeToggle = ({ viewMode, onToggle }) => (
 );
 
 // Date navigation header
-const DateNavigationHeader = ({
-  currentDate,
-  viewMode,
-  onPrevious,
-  onNext,
-  onToday,
-}) => {
+const DateNavigationHeader = ({ currentDate, viewMode, onPrevious, onNext, onToday }) => {
   const getDateRange = () => {
-    if (viewMode === "day") {
-      return currentDate.toLocaleDateString("en-US", {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
+    if (viewMode === 'day') {
+      return currentDate.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
       });
     }
 
@@ -114,10 +92,10 @@ const DateNavigationHeader = ({
     const endOfWeek = new Date(startOfWeek);
     endOfWeek.setDate(startOfWeek.getDate() + 6);
 
-    const startMonth = startOfWeek.toLocaleDateString("en-US", {
-      month: "short",
+    const startMonth = startOfWeek.toLocaleDateString('en-US', {
+      month: 'short',
     });
-    const endMonth = endOfWeek.toLocaleDateString("en-US", { month: "short" });
+    const endMonth = endOfWeek.toLocaleDateString('en-US', { month: 'short' });
     const startDay = startOfWeek.getDate();
     const endDay = endOfWeek.getDate();
 
@@ -148,18 +126,18 @@ const DateNavigationHeader = ({
 const AppointmentBlock = ({ event, onPress, compact = false }) => {
   const appointment = event.appointment;
   const startTime = new Date(event.startTime);
-  const formattedTime = startTime.toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
+  const formattedTime = startTime.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
     hour12: true,
   });
 
-  const treatmentName = appointment?.treatment?.name || "Appointment";
+  const treatmentName = appointment?.treatment?.name || 'Appointment';
   const consultantName = appointment?.consultant?.profileData
-    ? `${appointment.consultant.profileData.firstName || ""} ${appointment.consultant.profileData.lastName || ""}`.trim()
-    : "";
+    ? `${appointment.consultant.profileData.firstName || ''} ${appointment.consultant.profileData.lastName || ''}`.trim()
+    : '';
 
-  const bgColor = STATUS_COLORS[appointment?.status] || "#FFFFFF";
+  const bgColor = STATUS_COLORS[appointment?.status] || '#FFFFFF';
   const isCancelled = appointment?.status === AppointmentStatus.Cancelled;
 
   return (
@@ -173,10 +151,7 @@ const AppointmentBlock = ({ event, onPress, compact = false }) => {
     >
       <View style={styles.appointmentContent}>
         <SmallText
-          style={[
-            styles.appointmentTitle,
-            isCancelled && styles.appointmentTitleCancelled,
-          ]}
+          style={[styles.appointmentTitle, isCancelled && styles.appointmentTitleCancelled]}
           numberOfLines={1}
         >
           {treatmentName}
@@ -211,7 +186,7 @@ const DayView = ({ currentDate, appointments, onAppointmentPress }) => {
   }, [appointments, currentDate]);
 
   const getAppointmentsForSlot = (time) => {
-    const [hours] = time.split(":").map(Number);
+    const [hours] = time.split(':').map(Number);
     return dayAppointments.filter((event) => {
       const eventDate = new Date(event.startTime);
       return eventDate.getHours() === hours;
@@ -226,15 +201,12 @@ const DayView = ({ currentDate, appointments, onAppointmentPress }) => {
     >
       {TIME_SLOTS.map((time) => {
         const slotAppointments = getAppointmentsForSlot(time);
-        const [hours] = time.split(":").map(Number);
-        const displayTime = new Date(2024, 0, 1, hours).toLocaleTimeString(
-          "en-US",
-          {
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true,
-          }
-        );
+        const [hours] = time.split(':').map(Number);
+        const displayTime = new Date(2024, 0, 1, hours).toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        });
 
         return (
           <View key={time} style={styles.timeSlotRow}>
@@ -246,11 +218,7 @@ const DayView = ({ currentDate, appointments, onAppointmentPress }) => {
             <View style={styles.appointmentColumn}>
               {slotAppointments.length > 0 ? (
                 slotAppointments.map((event) => (
-                  <AppointmentBlock
-                    key={event._id}
-                    event={event}
-                    onPress={onAppointmentPress}
-                  />
+                  <AppointmentBlock key={event._id} event={event} onPress={onAppointmentPress} />
                 ))
               ) : (
                 <View style={styles.emptySlot} />
@@ -274,7 +242,7 @@ const WeekView = ({ currentDate, appointments, onAppointmentPress }) => {
       date.setDate(startOfWeek.getDate() + i);
       return {
         date,
-        dayName: date.toLocaleDateString("en-US", { weekday: "short" }),
+        dayName: date.toLocaleDateString('en-US', { weekday: 'short' }),
         dayNum: date.getDate(),
         isToday: date.toDateString() === new Date().toDateString(),
       };
@@ -282,7 +250,7 @@ const WeekView = ({ currentDate, appointments, onAppointmentPress }) => {
   }, [currentDate]);
 
   const getAppointmentsForDayAndSlot = (day, time) => {
-    const [hours] = time.split(":").map(Number);
+    const [hours] = time.split(':').map(Number);
     return appointments.filter((event) => {
       const eventDate = new Date(event.startTime);
       return (
@@ -309,9 +277,7 @@ const WeekView = ({ currentDate, appointments, onAppointmentPress }) => {
               day.isToday && styles.todayHeader,
             ]}
           >
-            <SmallText
-              style={[styles.dayName, day.isToday && styles.todayText]}
-            >
+            <SmallText style={[styles.dayName, day.isToday && styles.todayText]}>
               {day.dayName}
             </SmallText>
             <SmallText style={[styles.dayNum, day.isToday && styles.todayText]}>
@@ -322,33 +288,21 @@ const WeekView = ({ currentDate, appointments, onAppointmentPress }) => {
       </View>
 
       {/* Time slots */}
-      <ScrollView
-        style={styles.weekBody}
-        showsVerticalScrollIndicator={false}
-        nestedScrollEnabled
-      >
+      <ScrollView style={styles.weekBody} showsVerticalScrollIndicator={false} nestedScrollEnabled>
         {TIME_SLOTS.map((time) => {
-          const [hours] = time.split(":").map(Number);
-          const displayTime = new Date(2024, 0, 1, hours).toLocaleTimeString(
-            "en-US",
-            {
-              hour: "numeric",
-              hour12: true,
-            }
-          );
+          const [hours] = time.split(':').map(Number);
+          const displayTime = new Date(2024, 0, 1, hours).toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            hour12: true,
+          });
 
           return (
             <View key={time} style={styles.weekTimeRow}>
               <View style={styles.timeColumnWeek}>
-                <SmallText style={styles.timeLabelWeek}>
-                  {displayTime}
-                </SmallText>
+                <SmallText style={styles.timeLabelWeek}>{displayTime}</SmallText>
               </View>
               {weekDays.map((day) => {
-                const slotAppointments = getAppointmentsForDayAndSlot(
-                  day,
-                  time
-                );
+                const slotAppointments = getAppointmentsForDayAndSlot(day, time);
                 return (
                   <View
                     key={`${day.dayName}-${time}`}
@@ -374,12 +328,7 @@ const WeekView = ({ currentDate, appointments, onAppointmentPress }) => {
 };
 
 // Upcoming/Past appointments list
-const AppointmentsList = ({
-  title,
-  appointments,
-  onAppointmentPress,
-  emptyMessage,
-}) => {
+const AppointmentsList = ({ title, appointments, onAppointmentPress, emptyMessage }) => {
   if (appointments.length === 0) {
     return (
       <View style={styles.listSection}>
@@ -395,11 +344,7 @@ const AppointmentsList = ({
     <View style={styles.listSection}>
       <H3Text style={styles.listTitle}>{title}</H3Text>
       {appointments.slice(0, 5).map((event) => (
-        <AppointmentBlock
-          key={event._id}
-          event={event}
-          onPress={onAppointmentPress}
-        />
+        <AppointmentBlock key={event._id} event={event} onPress={onAppointmentPress} />
       ))}
     </View>
   );
@@ -407,7 +352,7 @@ const AppointmentsList = ({
 
 // Main Calendar Screen
 const CalendarScreen = ({ navigation }) => {
-  const [viewMode, setViewMode] = useState("week");
+  const [viewMode, setViewMode] = useState('week');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [userData, setUserData] = useState(null);
   const [events, setEvents] = useState([]);
@@ -427,13 +372,13 @@ const CalendarScreen = ({ navigation }) => {
 
   const loadUserData = async () => {
     try {
-      const userDataString = await AsyncStorage.getItem("userData");
+      const userDataString = await AsyncStorage.getItem('userData');
       if (userDataString) {
         const data = JSON.parse(userDataString);
         setUserData(data);
       }
     } catch (error) {
-      console.log("Error loading user data:", error);
+      console.log('Error loading user data:', error);
     }
   };
 
@@ -442,11 +387,11 @@ const CalendarScreen = ({ navigation }) => {
       setLoading(true);
       // Use 'a' as search parameter to avoid fetching appointments with null status
       // This is a workaround for backend data issues (same approach as TimelineTab)
-      const response = await getAllAppointments(userData.user._id, "a");
+      const response = await getAllAppointments(userData.user._id, 'a');
       if (response?.events?.data) {
         // Filter out any events without valid appointment data and sort by date
         const validEvents = response.events.data.filter(
-          (event) => event?.appointment && event?.appointment?.status
+          (event) => event?.appointment && event?.appointment?.status,
         );
         const sortedEvents = [...validEvents].sort((a, b) => {
           return new Date(a.startTime) - new Date(b.startTime);
@@ -456,7 +401,7 @@ const CalendarScreen = ({ navigation }) => {
         setEvents([]);
       }
     } catch (error) {
-      console.log("Error loading appointments:", error);
+      console.log('Error loading appointments:', error);
       setEvents([]);
     } finally {
       setLoading(false);
@@ -465,7 +410,7 @@ const CalendarScreen = ({ navigation }) => {
 
   const handlePrevious = () => {
     const newDate = new Date(currentDate);
-    if (viewMode === "week") {
+    if (viewMode === 'week') {
       newDate.setDate(currentDate.getDate() - 7);
     } else {
       newDate.setDate(currentDate.getDate() - 1);
@@ -475,7 +420,7 @@ const CalendarScreen = ({ navigation }) => {
 
   const handleNext = () => {
     const newDate = new Date(currentDate);
-    if (viewMode === "week") {
+    if (viewMode === 'week') {
       newDate.setDate(currentDate.getDate() + 7);
     } else {
       newDate.setDate(currentDate.getDate() + 1);
@@ -502,18 +447,12 @@ const CalendarScreen = ({ navigation }) => {
     const now = new Date();
     const upcoming = events.filter((event) => {
       const eventDate = new Date(event.startTime);
-      return (
-        eventDate >= now &&
-        event.appointment?.status !== AppointmentStatus.Cancelled
-      );
+      return eventDate >= now && event.appointment?.status !== AppointmentStatus.Cancelled;
     });
     const past = events
       .filter((event) => {
         const eventDate = new Date(event.startTime);
-        return (
-          eventDate < now ||
-          event.appointment?.status === AppointmentStatus.Cancelled
-        );
+        return eventDate < now || event.appointment?.status === AppointmentStatus.Cancelled;
       })
       .reverse(); // Most recent first
 
@@ -526,12 +465,12 @@ const CalendarScreen = ({ navigation }) => {
         <ScreenHeader title="My Calendar" />
 
         {loading ? (
-          <View style={[twStyles.center, twStyles["flex-1"]]}>
+          <View style={[twStyles.center, twStyles['flex-1']]}>
             <ActivityIndicator size="large" color={colors.primary} />
           </View>
         ) : (
           <ScrollView
-            style={[twStyles["flex-1"], twStyles["px-20"]]}
+            style={[twStyles['flex-1'], twStyles['px-20']]}
             showsVerticalScrollIndicator={false}
             nestedScrollEnabled
           >
@@ -549,7 +488,7 @@ const CalendarScreen = ({ navigation }) => {
 
             {/* Calendar View */}
             <View style={styles.calendarContainer}>
-              {viewMode === "day" ? (
+              {viewMode === 'day' ? (
                 <DayView
                   currentDate={currentDate}
                   appointments={events}
@@ -585,14 +524,16 @@ const CalendarScreen = ({ navigation }) => {
         )}
       </View>
 
-      <BottomSheet
-        isVisible={isDetailsSheetVisible}
-        onClose={handleCloseDetailsSheet}
-      >
+      <BottomSheet isVisible={isDetailsSheetVisible} onClose={handleCloseDetailsSheet}>
         {selectedAppointment && (
           <AppointmentDetailsSheet
             event={selectedAppointment}
             onClose={handleCloseDetailsSheet}
+            navigation={navigation}
+            onCancelSuccess={() => {
+              handleCloseDetailsSheet();
+              loadAppointments();
+            }}
           />
         )}
       </BottomSheet>
@@ -603,7 +544,7 @@ const CalendarScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   // Toggle styles
   toggleContainer: {
-    flexDirection: "row",
+    flexDirection: 'row',
     backgroundColor: colors.disabled,
     borderRadius: 8,
     padding: 4,
@@ -614,7 +555,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: 6,
-    alignItems: "center",
+    alignItems: 'center',
   },
   toggleButtonActive: {
     backgroundColor: colors.white,
@@ -632,9 +573,9 @@ const styles = StyleSheet.create({
 
   // Date navigation styles
   dateNavContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 16,
     backgroundColor: colors.white,
     borderRadius: 12,
@@ -647,12 +588,12 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 6,
     backgroundColor: colors.disabled,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   dateDisplay: {
     flex: 1,
-    alignItems: "center",
+    alignItems: 'center',
     paddingHorizontal: 16,
   },
   dateText: {
@@ -669,7 +610,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderGradient.start,
     marginBottom: 24,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
 
   // Day view styles
@@ -677,7 +618,7 @@ const styles = StyleSheet.create({
     maxHeight: 400,
   },
   timeSlotRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     minHeight: 60,
     borderBottomWidth: 1,
     borderBottomColor: colors.borderGradient.start,
@@ -688,7 +629,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRightWidth: 1,
     borderRightColor: colors.borderGradient.start,
-    justifyContent: "flex-start",
+    justifyContent: 'flex-start',
   },
   timeLabel: {
     color: colors.tertiary,
@@ -708,7 +649,7 @@ const styles = StyleSheet.create({
     maxHeight: 400,
   },
   weekHeader: {
-    flexDirection: "row",
+    flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: colors.borderGradient.start,
     backgroundColor: colors.disabled,
@@ -718,7 +659,7 @@ const styles = StyleSheet.create({
   },
   dayHeaderCell: {
     paddingVertical: 8,
-    alignItems: "center",
+    alignItems: 'center',
     borderLeftWidth: 1,
     borderLeftColor: colors.borderGradient.start,
   },
@@ -746,7 +687,7 @@ const styles = StyleSheet.create({
     maxHeight: 350,
   },
   weekTimeRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     minHeight: 50,
     borderBottomWidth: 1,
     borderBottomColor: colors.borderGradient.start,
@@ -755,7 +696,7 @@ const styles = StyleSheet.create({
     width: 50,
     paddingVertical: 4,
     paddingHorizontal: 4,
-    justifyContent: "flex-start",
+    justifyContent: 'flex-start',
     borderRightWidth: 1,
     borderRightColor: colors.borderGradient.start,
   },
@@ -795,7 +736,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   appointmentTitleCancelled: {
-    textDecorationLine: "line-through",
+    textDecorationLine: 'line-through',
     color: colors.tertiary,
   },
   appointmentConsultant: {
@@ -813,7 +754,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
-    alignSelf: "flex-start",
+    alignSelf: 'flex-start',
     marginTop: 4,
   },
   cancelledText: {
@@ -836,7 +777,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 12,
     padding: 20,
-    alignItems: "center",
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.borderGradient.start,
   },
