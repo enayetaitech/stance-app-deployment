@@ -11,6 +11,7 @@ import GradientLayout from '../layouts/GradientLayout';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
 import { MALE_IMAGE, FEMALE_IMAGE } from '../../utils/constants';
 import { colors } from '../../theme/colors';
+import { updatePatient } from '../../utils/network';
 
 const sanitizeName = (text) => {
   return text.replace(/[^A-Za-z .'-]/g, '').slice(0, 50);
@@ -94,33 +95,57 @@ const EditProfileScreen = ({ navigation }) => {
         const userDataString = await AsyncStorage.getItem('userData');
         const userData = JSON.parse(userDataString);
 
-        // Convert date string (DD-MM-YYYY) to timestamp
+        if (!userData?.user?._id) {
+          Alert.alert('Error', 'User ID not found. Please login again.');
+          setIsLoading(false);
+          return;
+        }
+
+        // Convert date string (DD-MM-YYYY) to timestamp (in milliseconds)
         const [day, month, year] = dateOfBirth.split('-');
         const dobTimestamp = new Date(`${year}-${month}-${day}`).getTime();
 
-        const updatedUserData = {
-          ...userData,
-          user: {
-            ...userData.user,
-            profileData: {
-              ...userData.user.profileData,
-              firstName: firstName.trim(),
-              lastName: lastName.trim(),
-              gender: gender.toUpperCase(),
-              dob: dobTimestamp,
-              bio: bio.trim(),
-            },
-          },
+        // Prepare the input for the API
+        const updateInput = {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          gender: gender.toUpperCase(),
+          dob: dobTimestamp,
+          bio: bio.trim() || null,
         };
 
-        await AsyncStorage.setItem('userData', JSON.stringify(updatedUserData));
-        console.log('Updated User Data:', updatedUserData);
+        // Call the API to update the patient profile
+        console.log('Updating patient profile via API:', userData.user._id, updateInput);
+        const response = await updatePatient(userData.user._id, updateInput);
 
-        // Navigate back to profile screen
-        navigation.goBack();
+        if (response?.updatePatient) {
+          // Update AsyncStorage with the response from the API
+          const updatedUserData = {
+            ...userData,
+            user: {
+              ...userData.user,
+              ...response.updatePatient,
+              profileData: {
+                ...userData.user.profileData,
+                ...response.updatePatient.profileData,
+              },
+            },
+          };
+
+          await AsyncStorage.setItem('userData', JSON.stringify(updatedUserData));
+          console.log('Profile updated successfully:', updatedUserData);
+
+          // Navigate back to profile screen
+          navigation.goBack();
+        } else {
+          throw new Error('No data returned from API');
+        }
       } catch (error) {
         console.log('Error updating user data:', error);
-        Alert.alert('Error', 'Failed to update profile. Please try again.');
+        Alert.alert(
+          'Error',
+          error.message || 'Failed to update profile. Please try again.',
+        );
       } finally {
         setIsLoading(false);
       }

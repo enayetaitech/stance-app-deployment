@@ -1079,6 +1079,36 @@ export const GET_ADVANCES = `
   }
 `;
 
+// Update Patient Mutation
+export const UPDATE_PATIENT_MUTATION = `
+  mutation UpdatePatient($id: ObjectID!, $input: UpdatePatient!) {
+    updatePatient(id: $id, input: $input) {
+      _id
+      seqNo
+      phone
+      email
+      isActive
+      userType
+      profileData {
+        ... on Patient {
+          firstName
+          lastName
+          bio
+          gender
+          dob
+          patientType
+          category
+          status
+          cohort
+          profilePicture
+        }
+      }
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
 // Update Appointment Mutation
 export const UPDATE_APPOINTMENT_MUTATION = `
   mutation UpdateAppointment($id: ObjectID!, $input: UpdateAppointmentInput!) {
