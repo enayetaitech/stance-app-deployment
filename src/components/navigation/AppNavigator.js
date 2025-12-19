@@ -21,6 +21,7 @@ import ChatScreen from '../screens/ChatScreen';
 import PreviousTicketsScreen from '../screens/PreviousTicketsScreen';
 import ChatDetailScreen from '../screens/ChatDetailScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
 import PaymentsScreen from '../screens/PaymentsScreen';
 import ClinicalRecordsScreen from '../screens/ClinicalRecordsScreen';
 import LoginScreen from '../screens/LoginScreen';
@@ -107,6 +108,7 @@ const AppNavigator = () => {
       <Stack.Screen name="PreviousTickets" component={PreviousTicketsScreen} />
       <Stack.Screen name="ChatDetail" component={ChatDetailScreen} />
       <Stack.Screen name="Profile" component={ProfileScreen} />
+      <Stack.Screen name="EditProfile" component={EditProfileScreen} />
       <Stack.Screen name="Payments" component={PaymentsScreen} />
       <Stack.Screen name="ClinicalRecords" component={ClinicalRecordsScreen} />
       <Stack.Screen name="GoalDetails" component={GoalDetailsScreen} />
