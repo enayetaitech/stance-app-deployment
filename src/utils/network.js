@@ -11,6 +11,7 @@ import {
   CENTERS_QUERY,
   CREATE_APPOINTMENT_MUTATION,
   UPDATE_APPOINTMENT_MUTATION,
+  UPDATE_PATIENT_MUTATION,
   GET_ALL_APPOINTMENTS,
   GET_APPOINTMENT_BY_ID,
   GET_USER_PROFILE,
@@ -399,5 +400,14 @@ export const rescheduleAppointment = async (oldAppointmentId, newAppointmentId) 
     input: {
       rescheduledFrom: [oldAppointmentId],
     },
+  });
+};
+
+// Update patient profile
+export const updatePatient = async (patientId, input) => {
+  console.log('Updating patient profile:', patientId, input);
+  return executeMutation(UPDATE_PATIENT_MUTATION, {
+    id: patientId,
+    input,
   });
 };
