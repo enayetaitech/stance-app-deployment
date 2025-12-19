@@ -198,14 +198,19 @@ export const AppointmentDetails = ({ appointment, searchTerm = '' }) => {
   );
 };
 
-export const AppointmentExercises = ({ searchTerm = '' }) => {
+export const AppointmentExercises = ({ searchTerm = '', exercises = SAMPLE_EXERCISES }) => {
+  // Don't render if no exercises available
+  if (!exercises || exercises.length === 0) {
+    return null;
+  }
+
   return (
     <>
       <SmallText style={[twStyles['text-12'], { color: colors.disabledText, marginBottom: 4 }]}>
         Exercises
       </SmallText>
 
-      {SAMPLE_EXERCISES.map((exercise, index) => (
+      {exercises.map((exercise, index) => (
         <View
           key={index}
           style={[

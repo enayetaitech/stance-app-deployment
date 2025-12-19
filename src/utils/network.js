@@ -10,6 +10,7 @@ import {
   ALL_REPORTS_QUERY,
   CENTERS_QUERY,
   CREATE_APPOINTMENT_MUTATION,
+  UPDATE_APPOINTMENT_MUTATION,
   GET_ALL_APPOINTMENTS,
   GET_APPOINTMENT_BY_ID,
   GET_USER_PROFILE,
@@ -353,5 +354,50 @@ export const getUserAdvances = async (userId) => {
   return executeQuery(GET_ADVANCES, {
     filter: { patient: userId },
     pagination: { limit: 50 },
+  });
+};
+
+// Update appointment
+export const updateAppointment = async (appointmentId, input) => {
+  console.log('Updating appointment:', appointmentId, input);
+  return executeMutation(UPDATE_APPOINTMENT_MUTATION, {
+    id: appointmentId,
+    input,
+  });
+};
+
+// Cancel appointment - sets status to CANCELLED with reason and optional note
+export const cancelAppointment = async (appointmentId, cancellationReason, cancellationNote = '') => {
+  console.log('Cancelling appointment:', appointmentId, cancellationReason);
+  return executeMutation(UPDATE_APPOINTMENT_MUTATION, {
+    id: appointmentId,
+    input: {
+      status: 'CANCELLED',
+      cancellationReason,
+      cancellationNote,
+    },
+  });
+};
+
+// Reschedule appointment - cancels old appointment and links to new one
+export const rescheduleAppointment = async (oldAppointmentId, newAppointmentId) => {
+  console.log('Rescheduling appointment:', oldAppointmentId, 'to', newAppointmentId);
+
+  // Cancel the old appointment with RESCHEDULED reason and link to new appointment
+  await executeMutation(UPDATE_APPOINTMENT_MUTATION, {
+    id: oldAppointmentId,
+    input: {
+      status: 'CANCELLED',
+      cancellationReason: 'RESCHEDULED',
+      rescheduledTo: newAppointmentId,
+    },
+  });
+
+  // Update the new appointment with reschedule history
+  return executeMutation(UPDATE_APPOINTMENT_MUTATION, {
+    id: newAppointmentId,
+    input: {
+      rescheduledFrom: [oldAppointmentId],
+    },
   });
 };
