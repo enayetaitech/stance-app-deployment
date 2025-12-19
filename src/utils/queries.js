@@ -1078,3 +1078,93 @@ export const GET_ADVANCES = `
     }
   }
 `;
+
+// Update Appointment Mutation
+export const UPDATE_APPOINTMENT_MUTATION = `
+  mutation UpdateAppointment($id: ObjectID!, $input: UpdateAppointmentInput!) {
+    updateAppointment(id: $id, input: $input) {
+      _id
+      version
+      createdAt
+      updatedAt
+      patient {
+        _id
+        seqNo
+        phone
+        email
+        isActive
+        userType
+      }
+      consultant {
+        _id
+        seqNo
+        phone
+        email
+        isActive
+        userType
+        profileData {
+          ... on Consultant {
+            firstName
+            lastName
+            profilePicture
+          }
+        }
+      }
+      center {
+        _id
+        seqNo
+        name
+        phone
+        location
+      }
+      treatment {
+        _id
+        seqNo
+        name
+        internalName
+        price
+        duration
+        description
+      }
+      event {
+        _id
+        startTime
+        endTime
+      }
+      medium
+      status
+      visitType
+      notes
+      cancellationReason
+      cancellationNote
+      cancelledAt
+      cancelledBy {
+        _id
+        seqNo
+        profileData {
+          ... on Staff {
+            firstName
+            lastName
+          }
+          ... on Consultant {
+            firstName
+            lastName
+          }
+          ... on Patient {
+            firstName
+            lastName
+          }
+        }
+      }
+      rescheduledTo {
+        _id
+        seqNo
+      }
+      rescheduledFrom {
+        _id
+        seqNo
+      }
+      isActive
+    }
+  }
+`;

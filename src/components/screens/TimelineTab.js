@@ -263,6 +263,11 @@ const TimelineTab = ({ navigation }) => {
                     onPress={handleAppointmentPress}
                     isLastItem={index === getFilteredAppointments().length - 1}
                     searchTerm={searchValue}
+            navigation={navigation}
+            onCancelSuccess={() => {
+              handleCloseDetailsSheet();
+              loadAppointments();
+            }}
                   />
                 ))}
               </View>
@@ -277,6 +282,11 @@ const TimelineTab = ({ navigation }) => {
             event={selectedAppointment}
             onClose={handleCloseDetailsSheet}
             searchTerm={searchValue}
+            navigation={navigation}
+            onCancelSuccess={() => {
+              handleCloseDetailsSheet();
+              loadAppointments();
+            }}
           />
         )}
       </BottomSheet>
