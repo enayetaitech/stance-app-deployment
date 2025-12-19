@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, Alert, ActivityIndicator, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
 import DashedDivider from '../ui-atoms/Divider';
 import { BodyText, SmallText } from '../ui-atoms/Typography';
-import { SecondaryButton } from '../ui-atoms/Buttons';
 import {
   AppointmentHeader,
   AppointmentDetails,
@@ -68,7 +67,7 @@ const AppointmentDetailsSheet = ({
   };
 
   return (
-    <View style={[twStyles['p-20']]}>
+    <ScrollView contentContainerStyle={[twStyles['p-20']]} showsVerticalScrollIndicator={false}>
       {/* Header with Edit Icon */}
       <View style={[twStyles.row, twStyles['justify-between'], twStyles['items-start']]}>
         <View style={{ flex: 1 }}>
@@ -137,9 +136,29 @@ const AppointmentDetailsSheet = ({
         </>
       )}
 
-      <DashedDivider style={[twStyles['mb-12']]} />
+      {/* Exercises Section (only show if exercises exist) */}
+      {/* TODO: Replace with actual appointment exercises data when available, e.g., appointment.report?.records?.exercises */}
+      {/* To hide exercises section when no exercises are available, pass exercises={[]} */}
+      {(() => {
+        // Get exercises from appointment data when available, otherwise use SAMPLE_EXERCISES default
+        // Set to [] to hide the section when no exercises are available
+        const exercises = undefined; // Replace with: appointment?.report?.records?.exercises || []
 
-      <AppointmentExercises searchTerm={searchTerm} />
+        // Check if exercises will be shown (undefined uses SAMPLE_EXERCISES, empty array hides it)
+        const willShowExercises =
+          exercises === undefined || (Array.isArray(exercises) && exercises.length > 0);
+
+        if (!willShowExercises) {
+          return null;
+        }
+
+        return (
+          <>
+            <DashedDivider style={[twStyles['mb-12']]} />
+            <AppointmentExercises searchTerm={searchTerm} exercises={exercises} />
+          </>
+        );
+      })()}
 
       {/* Cancel Button (only for editable appointments) */}
       {isEditable && (
@@ -182,7 +201,7 @@ const AppointmentDetailsSheet = ({
         onConfirm={handleCancelConfirm}
         isLoading={isCancelling}
       />
-    </View>
+    </ScrollView>
   );
 };
 
