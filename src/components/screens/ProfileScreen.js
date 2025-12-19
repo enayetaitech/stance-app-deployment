@@ -1,5 +1,7 @@
+/* eslint-disable prettier/prettier */
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ContentContainer } from '../ui-atoms/Card';
 import { H2Text, BodyText, SmallText, H3Text } from '../ui-atoms/Typography';
@@ -22,9 +24,11 @@ const DetailItem = ({ value, label }) => (
 const ProfileScreen = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
 
-  useEffect(() => {
-    loadUserData();
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      loadUserData();
+    }, []),
+  );
 
   const loadUserData = async () => {
     try {
@@ -36,6 +40,13 @@ const ProfileScreen = ({ navigation }) => {
     } catch (error) {
       console.log('Error loading user data:', error);
     }
+  };
+
+  const formatDateOfBirth = (timestamp) => {
+    if (!timestamp) return 'N/A';
+    // dob is stored as timestamp in milliseconds
+    const date = new Date(timestamp);
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
   const handleLogout = async () => {
@@ -85,40 +96,49 @@ const ProfileScreen = ({ navigation }) => {
   return (
     <GradientLayout>
       <ScreenHeader title="Your Profile" />
-      <View style={styles.container}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <ContentContainer style={styles.profileCard}>
-          <View style={styles.profileInfo}>
-            <Image source={{ uri: PROFILE_IMAGE }} style={styles.profileImage} />
-            <View style={styles.detailsContainer}>
-              <H3Text
-                style={styles.userName}
-              >{`${userData?.user?.profileData?.firstName || ''} ${userData?.user?.profileData?.lastName || ''}`}</H3Text>
-              <View style={styles.statsGrid}>
-                <View style={styles.statsColumn}>
-                  <DetailItem value={`${userData?.user?.profileData?.age || '45'}y`} label="age" />
-                  <DetailItem
-                    value={userData?.user?.profileData?.gender || 'Male'}
-                    label="gender"
-                  />
-                </View>
-                <View style={styles.statsColumn}>
-                  <DetailItem
-                    value={`${userData?.user?.profileData?.weight || '45'}kg`}
-                    label="weight"
-                  />
-                  <DetailItem
-                    value={userData?.user?.profileData?.bloodGroup || 'A+'}
-                    label="blood group"
-                  />
-                </View>
-                <View style={styles.statsColumn}>
-                  <DetailItem
-                    value={`${userData?.user?.profileData?.height || '45'}cm`}
-                    label="height"
-                  />
-                </View>
+          <View style={styles.profileHeader}>
+            <View style={styles.profileInfo}>
+              <Image source={{ uri: PROFILE_IMAGE }} style={styles.profileImage} />
+              <View style={styles.detailsContainer}>
+                <H3Text
+                  style={styles.userName}
+                >{`${userData?.user?.profileData?.firstName || ''} ${userData?.user?.profileData?.lastName || ''}`}</H3Text>
+                <TouchableOpacity
+                  style={styles.editButton}
+                  onPress={() => navigation.navigate('EditProfile')}
+                >
+                  <Ionicons name="create-outline" size={18} color={colors.primary} />
+                  <BodyText style={styles.editButtonText}>Edit</BodyText>
+                </TouchableOpacity>
               </View>
             </View>
+          </View>
+          <View style={styles.profileDetails}>
+            <View style={styles.statsGrid}>
+              <View style={styles.statsColumn}>
+                <DetailItem
+                  value={formatDateOfBirth(userData?.user?.profileData?.dob)}
+                  label="date of birth"
+                />
+                <DetailItem value={userData?.user?.phone || 'N/A'} label="phone" />
+              </View>
+              <View style={styles.statsColumn}>
+                <DetailItem value={userData?.user?.email || 'N/A'} label="email" />
+                <DetailItem value={userData?.user?.profileData?.gender || 'N/A'} label="gender" />
+              </View>
+            </View>
+            {userData?.user?.profileData?.bio && (
+              <View style={styles.bioContainer}>
+                <SmallText style={styles.bioLabel}>bio</SmallText>
+                <BodyText style={styles.bioText}>{userData?.user?.profileData?.bio}</BodyText>
+              </View>
+            )}
           </View>
         </ContentContainer>
 
@@ -133,22 +153,25 @@ const ProfileScreen = ({ navigation }) => {
             <BodyText style={styles.logoutText}>Logout</BodyText>
           </View>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </GradientLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  scrollView: {
     flex: 1,
+  },
+  scrollContent: {
     paddingTop: 20,
+    paddingBottom: 32,
   },
   profileCard: {
     marginHorizontal: 20,
     marginBottom: 32,
     paddingHorizontal: 16,
     paddingTop: 16,
-    paddingBottom: 0,
+    paddingBottom: 16,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     shadowColor: '#000',
@@ -158,6 +181,12 @@ const styles = StyleSheet.create({
     elevation: 1,
     width: 'auto',
     alignSelf: 'stretch',
+  },
+  profileHeader: {
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+    marginBottom: 16,
   },
   profileInfo: {
     flexDirection: 'row',
@@ -171,12 +200,32 @@ const styles = StyleSheet.create({
   },
   detailsContainer: {
     flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
   },
   userName: {
     fontSize: 16,
     color: colors.primary,
-    marginBottom: 16,
     fontFamily: fonts.dmSans.bold,
+    flex: 1,
+  },
+  editButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: '#F5F7F0',
+  },
+  editButtonText: {
+    marginLeft: 4,
+    color: colors.primary,
+    fontSize: 14,
+    marginBottom: 0,
+  },
+  profileDetails: {
+    paddingTop: 8,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -185,6 +234,23 @@ const styles = StyleSheet.create({
   statsColumn: {
     flex: 1,
     paddingRight: 12,
+  },
+  bioContainer: {
+    marginTop: 16,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#F0F0F0',
+  },
+  bioLabel: {
+    fontSize: 11,
+    color: colors.tertiary,
+    marginBottom: 8,
+  },
+  bioText: {
+    fontSize: 14,
+    color: colors.primary,
+    lineHeight: 20,
+    marginBottom: 0,
   },
   detailItem: {
     marginBottom: 16,
@@ -213,8 +279,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    marginTop: 'auto',
-    marginBottom: 32,
+    marginTop: 24,
   },
   logoutContent: {
     flexDirection: 'row',
