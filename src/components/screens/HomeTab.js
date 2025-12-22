@@ -1,28 +1,22 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prettier/prettier */
-import React, { useState, useRef, useEffect } from "react";
-import { ScrollView, View, TouchableOpacity, Image, Alert } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { GoalCard } from "../ui-molecules/GoalCard";
-import GradientLayout from "../layouts/GradientLayout";
-import HealthChart from "../ui-molecules/HealthChart";
-import {
-  H1Text,
-  H2Text,
-  H3Text,
-  BodyText,
-  SmallText,
-} from "../ui-atoms/Typography";
-import { PrimaryButton } from "../ui-atoms/Buttons";
-import { Card } from "../ui-atoms/Card";
-import { ErrorCard } from "../ui-molecules/ErrorCard";
-import TabScreenHeader from "../ui-molecules/TabScreenHeader";
-import { Ionicons } from "@expo/vector-icons";
-import { getGoalSets } from "../../utils/network";
-import { twStyles } from "../../theme/utils";
-import { colors } from "../../theme/colors";
-import { fonts } from "../../theme/fonts";
-import { PROFILE_IMAGE } from "../../utils/constants";
+import React, { useState, useRef, useEffect } from 'react';
+import { ScrollView, View, TouchableOpacity, Image, Alert } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { GoalCard } from '../ui-molecules/GoalCard';
+import GradientLayout from '../layouts/GradientLayout';
+import HealthChart from '../ui-molecules/HealthChart';
+import { H1Text, H2Text, H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { PrimaryButton } from '../ui-atoms/Buttons';
+import { Card } from '../ui-atoms/Card';
+import { ErrorCard } from '../ui-molecules/ErrorCard';
+import TabScreenHeader from '../ui-molecules/TabScreenHeader';
+import { Ionicons } from '@expo/vector-icons';
+import { getGoalSets } from '../../utils/network';
+import { twStyles } from '../../theme/utils';
+import { colors } from '../../theme/colors';
+import { fonts } from '../../theme/fonts';
+import { PROFILE_IMAGE } from '../../utils/constants';
 
 /**
  * StatusFilter - Filter button component
@@ -37,7 +31,7 @@ const StatusFilter = ({ title, active, onPress, onLayout }) => (
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderColor: active ? colors.primary : colors.borderGradient.start,
-        backgroundColor: active ? colors.info : "#FFFFFF",
+        backgroundColor: active ? colors.info : '#FFFFFF',
       },
     ]}
     onPress={onPress}
@@ -47,7 +41,7 @@ const StatusFilter = ({ title, active, onPress, onLayout }) => (
       style={{
         color: active ? colors.primary : colors.tertiary,
         fontFamily: fonts.dmSans.medium,
-        fontWeight: active ? "500" : "400",
+        fontWeight: active ? '500' : '400',
         marginBottom: 0,
       }}
     >
@@ -57,7 +51,7 @@ const StatusFilter = ({ title, active, onPress, onLayout }) => (
 );
 
 const HomeTab = ({ navigation }) => {
-  const [activeFilter, setActiveFilter] = useState("active");
+  const [activeFilter, setActiveFilter] = useState('active');
   const [isLoading, setIsLoading] = useState(true);
   const [goalSets, setGoalSets] = useState([]);
   const [userData, setUserData] = useState(null);
@@ -71,14 +65,14 @@ const HomeTab = ({ navigation }) => {
 
   const loadUserData = async () => {
     try {
-      const userDataString = await AsyncStorage.getItem("userData");
+      const userDataString = await AsyncStorage.getItem('userData');
       if (userDataString) {
         const data = JSON.parse(userDataString);
         setUserData(data);
         await fetchGoalSets(data.user._id);
       }
     } catch (error) {
-      console.log("Error loading user data:", error);
+      console.log('Error loading user data:', error);
     }
   };
 
@@ -89,8 +83,8 @@ const HomeTab = ({ navigation }) => {
       const response = await getGoalSets(patientId);
       setGoalSets(response.goalSets || []);
     } catch (error) {
-      console.log("Error fetching goal sets:", error);
-      setError(error.message || "Failed to load goals");
+      console.log('Error fetching goal sets:', error);
+      setError(error.message || 'Failed to load goals');
       setGoalSets([]);
     } finally {
       setIsLoading(false);
@@ -98,12 +92,12 @@ const HomeTab = ({ navigation }) => {
   };
 
   const handleBookAppointment = () => {
-    navigation.navigate("BookAppointment");
+    navigation.navigate('BookAppointment');
     // navigation.navigate('BookingConfirmation', { appointmentId: '680ed5811a5535be1b725488' });
   };
 
   const handleGoalPress = (goal) => {
-    navigation.navigate("GoalDetails", { goal: goal });
+    navigation.navigate('GoalDetails', { goal: goal });
   };
 
   const handleFilterPress = (filter) => {
@@ -121,7 +115,7 @@ const HomeTab = ({ navigation }) => {
   };
 
   const handleProfilePress = () => {
-    navigation.navigate("Profile");
+    navigation.navigate('Profile');
   };
 
   // Transform goal sets into the format expected by GoalCard
@@ -130,9 +124,13 @@ const HomeTab = ({ navigation }) => {
     return {
       mainGoal: goalSet.name,
       dateRange:
-        goals.length > 0
-          ? `${new Date(goals[0].targetDate).toLocaleDateString()} - ${new Date(goals[goals.length - 1].targetDate).toLocaleDateString()}`
-          : "No date range",
+        goals.length === 0
+          ? 'No date range'
+          : goals.length === 1
+            ? new Date(goals[0].targetDate).toLocaleDateString()
+            : `${new Date(goals[0].targetDate).toLocaleDateString()} - ${new Date(
+                goals[goals.length - 1].targetDate,
+              ).toLocaleDateString()}`,
       subGoals: goals.map((goal, index) => ({
         title: goal.name,
         color: colors.chartColors[index % colors.chartColors.length],
@@ -140,15 +138,10 @@ const HomeTab = ({ navigation }) => {
       progressRings: goals.map((goal, index) => {
         const achievements = goal.achievements || [];
         const latestAchievement =
-          achievements.length > 0
-            ? achievements[achievements.length - 1].achievement
-            : 0;
+          achievements.length > 0 ? achievements[achievements.length - 1].achievement : 0;
         const maxTarget = goal.maxTarget || 1;
-        const progressPercentage = Math.min(
-          (latestAchievement / maxTarget) * 100,
-          100
-        );
-       
+        const progressPercentage = Math.min((latestAchievement / maxTarget) * 100, 100);
+
         return {
           progress: progressPercentage,
           color: colors.chartColors[index % colors.chartColors.length],
@@ -158,15 +151,13 @@ const HomeTab = ({ navigation }) => {
   };
 
   // Filter goal sets based on status
-  const activeGoalSets = goalSets.filter((set) => set.status === "IN_PROGRESS");
-  const completedGoalSets = goalSets.filter(
-    (set) => set.status === "COMPLETED"
-  );
+  const activeGoalSets = goalSets.filter((set) => set.status === 'IN_PROGRESS');
+  const completedGoalSets = goalSets.filter((set) => set.status === 'COMPLETED');
 
   // Sample data for the health chart
   const strengthData = [110, 180, 140, 160, 200];
   const flexibilityData = [200, 140, 200, 170, 140];
-  const monthLabels = ["Nov", "Dec", "Jan", "Feb", "Mar"];
+  const monthLabels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
 
   // Build full name from first + last and clean to avoid duplicated punctuation
   const rawFullName = `${userData?.user?.profileData?.firstName || ''} ${
@@ -191,11 +182,11 @@ const HomeTab = ({ navigation }) => {
       <View style={twStyles.container}>
         <TabScreenHeader
           title={`Good Afternoon,`}
-          subtitle={`${userData?.user?.profileData?.firstName || "User"}!`}
+          subtitle={`${userData?.user?.profileData?.firstName || 'User'}!`}
           rightActions={[
             {
-              icon: "calendar-clear-outline",
-              onPress: () => navigation.navigate("Calendar"),
+              icon: 'calendar-clear-outline',
+              onPress: () => navigation.navigate('Calendar'),
             },
           ]}
           onProfilePress={handleProfilePress}
@@ -206,45 +197,33 @@ const HomeTab = ({ navigation }) => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={twStyles.scrollContent}
         >
-          <PrimaryButton
-            title="+ Book an appointment"
-            onPress={handleBookAppointment}
-          />
+          <PrimaryButton title="+ Book an appointment" onPress={handleBookAppointment} />
 
           <View
-            style={[
-              twStyles.row,
-              twStyles["space-between"],
-              twStyles["mt-40"],
-              twStyles["mb-12"],
-            ]}
+            style={[twStyles.row, twStyles['space-between'], twStyles['mt-40'], twStyles['mb-12']]}
           >
             <H3Text>My Goals: </H3Text>
             <View style={twStyles.row}>
               <StatusFilter
                 title="Active"
-                active={activeFilter === "active"}
-                onPress={() => handleFilterPress("active")}
-                onLayout={(event) => handleFilterLayout("active", event)}
+                active={activeFilter === 'active'}
+                onPress={() => handleFilterPress('active')}
+                onLayout={(event) => handleFilterLayout('active', event)}
               />
               <StatusFilter
                 title="Completed"
-                active={activeFilter === "completed"}
-                onPress={() => handleFilterPress("completed")}
-                onLayout={(event) => handleFilterLayout("completed", event)}
+                active={activeFilter === 'completed'}
+                onPress={() => handleFilterPress('completed')}
+                onLayout={(event) => handleFilterLayout('completed', event)}
               />
             </View>
           </View>
 
           {error ? (
-            <ErrorCard
-              title="No Goals Available"
-              subtitle={error}
-              style={twStyles["mt-12"]}
-            />
+            <ErrorCard title="No Goals Available" subtitle={error} style={twStyles['mt-12']} />
           ) : (
             <>
-              {activeFilter === "active" &&
+              {activeFilter === 'active' &&
                 (activeGoalSets.length > 0 ? (
                   activeGoalSets.map((goalSet, index) => (
                     <React.Fragment key={goalSet._id}>
@@ -252,9 +231,7 @@ const HomeTab = ({ navigation }) => {
                         {...transformGoalSet(goalSet)}
                         onGoalPress={() => handleGoalPress(goalSet)}
                       />
-                      {index < activeGoalSets.length - 1 && (
-                        <View style={{ height: 16 }} />
-                      )}
+                      {index < activeGoalSets.length - 1 && <View style={{ height: 16 }} />}
                     </React.Fragment>
                   ))
                 ) : (
@@ -264,13 +241,13 @@ const HomeTab = ({ navigation }) => {
                     icon={{
                       name: 'list-outline',
                       size: 48,
-                      color: "#FF6B6B",
+                      color: '#FF6B6B',
                     }}
                     style={twStyles['mt-12']}
                   />
                 ))}
 
-              {activeFilter === "completed" &&
+              {activeFilter === 'completed' &&
                 (completedGoalSets.length > 0 ? (
                   completedGoalSets.map((goalSet, index) => (
                     <React.Fragment key={goalSet._id}>
@@ -278,9 +255,7 @@ const HomeTab = ({ navigation }) => {
                         {...transformGoalSet(goalSet)}
                         onGoalPress={() => handleGoalPress(goalSet)}
                       />
-                      {index < completedGoalSets.length - 1 && (
-                        <View style={{ height: 16 }} />
-                      )}
+                      {index < completedGoalSets.length - 1 && <View style={{ height: 16 }} />}
                     </React.Fragment>
                   ))
                 ) : (
@@ -290,7 +265,7 @@ const HomeTab = ({ navigation }) => {
                     icon={{
                       name: 'checkmark-circle-outline',
                       size: 48,
-                      color: "#FF6B6B",
+                      color: '#FF6B6B',
                     }}
                     style={twStyles['mt-12']}
                   />
