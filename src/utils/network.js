@@ -23,8 +23,8 @@ import {
   GET_CONSULTANT_TIME_SLOTS,
 } from './queries';
 
-const BASE_URL = "http://192.168.0.71:3000/graphql";
-// const BASE_URL = 'https://devapi.stance.health/graphql';
+// const BASE_URL = "http://192.168.0.71:3000/graphql";
+const BASE_URL = 'https://devapi.stance.health/graphql';
 
 // Create Apollo Client instance
 const client = new ApolloClient({
