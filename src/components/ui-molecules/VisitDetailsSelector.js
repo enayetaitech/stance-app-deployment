@@ -4,7 +4,8 @@ import { H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
-import { useAvailableSlots } from '../../hooks/useAvailableSlots';
+import { useAvailability } from '../../hooks/useAvailability';
+import { useCenterAvailability } from '../../hooks/useCenterAvailability';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const TimeSlot = ({ slot, onPress, selected }) => {
@@ -180,6 +181,7 @@ export const VisitDetailsSelector = ({
   title = 'Visit details',
   initialSelectedDate = null,
   deliveryMode = 'IN_PERSON',
+  serviceDurationInMinutes = 75, // Default to 75 if not provided
 }) => {
   const datesScrollRef = useRef(null);
   const datePositions = useRef({}).current;
@@ -233,13 +235,28 @@ export const VisitDetailsSelector = ({
   const [datesWithSlots, setDatesWithSlots] = useState(dates);
   const [slotCounts, setSlotCounts] = useState(new Map()); // Persistent slot counts
 
-  // Get availability slots for selected date using dedicated backend API
-  const { availableSlots, loading, error } = useAvailableSlots({
+  // Get availability slots for selected date using backend API
+  // Create separate start and end date objects for the API call
+  const startDate = useMemo(() => {
+    const start = new Date(selectedDateObj);
+    start.setHours(0, 0, 0, 0);
+    return start;
+  }, [selectedDateObj.getTime()]);
+
+  const endDate = useMemo(() => {
+    const end = new Date(selectedDateObj);
+    end.setHours(23, 59, 59, 999);
+    return end;
+  }, [selectedDateObj.getTime()]);
+
+  const { consultants, loading, error } = useCenterAvailability({
     centerId,
-    date: selectedDateObj,
-    serviceDurationInMinutes: 75,
+    startDate,
+    endDate,
+    serviceDuration: serviceDurationInMinutes,
     consultantId: selectedConsultantId,
-    deliveryMode,
+    deliveryMode: deliveryMode === 'IN_PERSON' ? 'OFFLINE' : 'ONLINE',
+    enabled: !!centerId,
   });
 
   // Log when consultant changes to track slot refresh
@@ -292,6 +309,17 @@ export const VisitDetailsSelector = ({
 
   // Convert availability slots to time slot format
   const timeSlots = useMemo(() => {
+    const availableSlots = consultants.flatMap((consultant) =>
+      consultant.availableSlots.map((slot) => ({
+        startTime: slot.startTime * 1000, // Convert seconds to milliseconds
+        endTime: slot.endTime * 1000, // Convert seconds to milliseconds
+        consultantId: consultant.consultantId,
+        consultantName: consultant.consultantName,
+        centerId: slot.centerId,
+        centerName: slot.centerName,
+      }))
+    );
+
     return availableSlots.map((slot, index) => {
       const startTime = new Date(slot.startTime);
       const endTime = new Date(slot.endTime);
@@ -314,11 +342,12 @@ export const VisitDetailsSelector = ({
         endTime: slot.endTime,
       };
     });
-  }, [availableSlots]);
+  }, [consultants]);
 
   // Update dates with actual slot counts and persist them
   useEffect(() => {
     if (centerId && !loading) {
+      const availableSlots = consultants.flatMap((consultant) => consultant.availableSlots);
       const dateKey = `${selectedDateObj.toDateString()}-${selectedCenterId}-${selectedConsultantId || 'all'}`;
       const newSlotCounts = new Map(slotCounts);
       newSlotCounts.set(dateKey, availableSlots.length);
@@ -337,7 +366,7 @@ export const VisitDetailsSelector = ({
       });
       setDatesWithSlots(updatedDates);
     }
-  }, [availableSlots, selectedDateObj, centerId, loading, selectedCenterId, selectedConsultantId]);
+  }, [consultants, selectedDateObj, centerId, loading, selectedCenterId, selectedConsultantId]);
 
   // Update slot counts when consultant/center changes
   useEffect(() => {
