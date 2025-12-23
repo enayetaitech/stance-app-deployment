@@ -1199,15 +1199,28 @@ export const UPDATE_APPOINTMENT_MUTATION = `
   }
 `;
 
-// Get consultant time slots for a specific date at a center
-// Optimized for mobile app booking and reschedule flows
-export const GET_CONSULTANT_TIME_SLOTS = `
-  query GetConsultantTimeSlots($input: GetConsultantTimeSlotsInput!) {
-    getConsultantTimeSlots(input: $input) {
+// Get organization availability (multi-center)
+export const GET_ORGANIZATION_AVAILABILITY = `
+  query GetOrganizationAvailability($input: OrganizationAvailabilityInput!) {
+    getOrganizationAvailability(input: $input) {
       consultantId
       consultantName
-      consultantDesignation
-      consultantProfilePicture
+      availableSlots {
+        startTime
+        endTime
+        centerId
+        centerName
+      }
+    }
+  }
+`;
+
+// Get center availability (single center)
+export const GET_CENTER_AVAILABILITY = `
+  query GetCenterAvailability($input: CenterAvailabilityInput!) {
+    getCenterAvailability(input: $input) {
+      consultantId
+      consultantName
       availableSlots {
         startTime
         endTime
