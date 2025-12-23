@@ -1198,3 +1198,22 @@ export const UPDATE_APPOINTMENT_MUTATION = `
     }
   }
 `;
+
+// Get consultant time slots for a specific date at a center
+// Optimized for mobile app booking and reschedule flows
+export const GET_CONSULTANT_TIME_SLOTS = `
+  query GetConsultantTimeSlots($input: GetConsultantTimeSlotsInput!) {
+    getConsultantTimeSlots(input: $input) {
+      consultantId
+      consultantName
+      consultantDesignation
+      consultantProfilePicture
+      availableSlots {
+        startTime
+        endTime
+        centerId
+        centerName
+      }
+    }
+  }
+`;

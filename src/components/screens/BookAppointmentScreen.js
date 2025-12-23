@@ -893,7 +893,7 @@ const BookAppointmentScreen = ({ navigation }) => {
           })() && (
             <View style={[twStyles['mb-24']]}>
               <VisitDetailsSelector
-                key={`${selectedCenterId}-${selectedConsultant?._id || 'all'}`}
+                key={`${selectedCenterId}-${selectedConsultant?._id || 'all'}-${sessionType}`}
                 onDateSelect={(date) => {
                   console.log('📅 Date selected:', date);
                   setSelectedDate(date);
@@ -910,6 +910,7 @@ const BookAppointmentScreen = ({ navigation }) => {
                 }
                 selectedServiceId={selectedService?._id}
                 initialSelectedDate={selectedDate}
+                deliveryMode={sessionType === 'online' ? 'ONLINE' : 'IN_PERSON'}
               />
             </View>
           )}

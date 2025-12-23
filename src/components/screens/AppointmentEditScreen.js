@@ -386,7 +386,7 @@ const AppointmentEditScreen = ({ navigation, route }) => {
             )}
 
             <VisitDetailsSelector
-              key={`${centerId}-${selectedConsultant?._id || 'any'}`}
+              key={`${centerId}-${selectedConsultant?._id || 'any'}-${sessionType}`}
               onDateSelect={(date) => setSelectedDate(date)}
               selectedTime={selectedTime}
               onTimeSelect={(timeSlot) => setSelectedTime(timeSlot.id)}
@@ -395,6 +395,7 @@ const AppointmentEditScreen = ({ navigation, route }) => {
               selectedConsultantId={selectedConsultant?._id}
               selectedServiceId={selectedService?._id}
               initialSelectedDate={selectedDate}
+              deliveryMode={sessionType === 'online' ? 'ONLINE' : 'IN_PERSON'}
             />
           </View>
         </View>
