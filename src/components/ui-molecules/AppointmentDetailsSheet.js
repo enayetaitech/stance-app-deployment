@@ -32,6 +32,7 @@ const AppointmentDetailsSheet = ({
 
   const isEditable = EDITABLE_STATUSES.includes(appointment?.status);
   const isCancelled = appointment?.status === 'CANCELLED';
+  const canEdit = isEditable || isCancelled;
 
   const handleEditPress = () => {
     if (onEdit) {
@@ -68,12 +69,12 @@ const AppointmentDetailsSheet = ({
 
   return (
     <ScrollView contentContainerStyle={[twStyles['p-20']]} showsVerticalScrollIndicator={false}>
-      {/* Header with Edit Icon */}
+      {/* Header with Edit / Reschedule Icon */}
       <View style={[twStyles.row, twStyles['justify-between'], twStyles['items-start']]}>
         <View style={{ flex: 1 }}>
           <AppointmentHeader appointment={appointment} event={event} searchTerm={searchTerm} />
         </View>
-        {isEditable && (
+        {canEdit && (
           <TouchableOpacity
             onPress={handleEditPress}
             style={{
