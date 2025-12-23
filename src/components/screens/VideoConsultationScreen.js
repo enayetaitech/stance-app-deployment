@@ -104,6 +104,7 @@ const VideoConsultationScreen = ({ navigation }) => {
               onTimeSelect={setSelectedTime}
               title="Date & Time"
               selectedCenterId={selectedCenter?._id || null}
+              deliveryMode="ONLINE"
             />
           </View>
         </View>

@@ -179,6 +179,7 @@ export const VisitDetailsSelector = ({
   onTimeSlotsUpdate,
   title = 'Visit details',
   initialSelectedDate = null,
+  deliveryMode = 'IN_PERSON',
 }) => {
   const datesScrollRef = useRef(null);
   const datePositions = useRef({}).current;
@@ -232,13 +233,13 @@ export const VisitDetailsSelector = ({
   const [datesWithSlots, setDatesWithSlots] = useState(dates);
   const [slotCounts, setSlotCounts] = useState(new Map()); // Persistent slot counts
 
-  // Get availability slots for selected date
+  // Get availability slots for selected date using dedicated backend API
   const { availableSlots, loading, error } = useAvailableSlots({
     centerId,
     date: selectedDateObj,
     serviceDurationInMinutes: 75,
     consultantId: selectedConsultantId,
-    isReturningUser: false,
+    deliveryMode,
   });
 
   // Log when consultant changes to track slot refresh
