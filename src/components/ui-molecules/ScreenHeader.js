@@ -26,7 +26,9 @@ const ScreenHeader = ({ title, onBack, actionItems, style }) => {
             <PrimaryButton icon="chevron-back" fullWidth={false} onPress={handleBack} />
           </View>
         )}
-        <H2Text style={{ lineHeight: 24, letterSpacing: -0.5 }}>{title}</H2Text>
+        <H2Text style={{ lineHeight: 24, letterSpacing: -0.5, paddingRight: 20, marginRight: 20 }}>
+          {title}
+        </H2Text>
       </View>
       {actionItems && <View style={styles.actionItems}>{actionItems}</View>}
     </View>
