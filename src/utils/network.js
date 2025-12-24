@@ -23,7 +23,7 @@ import {
   GET_CONSULTANT_TIME_SLOTS,
 } from './queries';
 
-// const BASE_URL = "http://192.168.0.71:3000/graphql";
+// const BASE_URL = 'http://192.168.0.71:3000/graphql';
 const BASE_URL = 'https://devapi.stance.health/graphql';
 
 // Create Apollo Client instance
@@ -271,6 +271,9 @@ export const getAllAppointments = async (patientId, search = '') => {
       attendees: [patientId],
     },
     search: search,
+    pagination: {
+      limit: 100, // Set a high limit to get all appointments
+    },
   };
   return executeQuery(GET_ALL_APPOINTMENTS, final_payload);
 };
@@ -369,7 +372,11 @@ export const updateAppointment = async (appointmentId, input) => {
 };
 
 // Cancel appointment - sets status to CANCELLED with reason and optional note
-export const cancelAppointment = async (appointmentId, cancellationReason, cancellationNote = '') => {
+export const cancelAppointment = async (
+  appointmentId,
+  cancellationReason,
+  cancellationNote = '',
+) => {
   console.log('Cancelling appointment:', appointmentId, cancellationReason);
   return executeMutation(UPDATE_APPOINTMENT_MUTATION, {
     id: appointmentId,
