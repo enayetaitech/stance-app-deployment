@@ -246,7 +246,7 @@ export const getGoalSets = async (patientId) => {
 };
 
 export const getAllReports = async (patientId) => {
-  return executeQuery(ALL_REPORTS_QUERY, { patientId, query: '' });
+  return executeQuery(ALL_REPORTS_QUERY, { patientId });
 };
 
 export const getAllAppointments = async (patientId, search = '') => {
