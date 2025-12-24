@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -83,6 +83,9 @@ const TimelineTab = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [hasNext, setHasNext] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [isDetailsSheetVisible, setDetailsSheetVisible] = useState(false);
   const [searchValue, setSearchValue] = useState('');
@@ -90,12 +93,6 @@ const TimelineTab = ({ navigation }) => {
   useEffect(() => {
     loadUserData();
   }, []);
-
-  useEffect(() => {
-    if (userData?.user?._id) {
-      loadAppointments();
-    }
-  }, [userData]);
 
   const loadUserData = async () => {
     try {
@@ -109,28 +106,148 @@ const TimelineTab = ({ navigation }) => {
     }
   };
 
-  const loadAppointments = async () => {
-    try {
-      setLoading(true);
-
-      // TODO: Remove this. It's a hack to get all appointments without cache.
-      const response = await getAllAppointments(userData.user._id, 'a');
-
-      if (response?.events?.data) {
-        // Filter out any events without valid appointment data
-        // This prevents blank drawers from opening when appointment data is missing
-        const validEvents = response.events.data.filter(
-          (event) => event?.appointment && event?.appointment?.status,
-        );
-        setEvents(validEvents);
-      } else {
-        setEvents([]);
+  const loadAppointments = useCallback(
+    async (cursor = null, append = false) => {
+      if (!userData?.user?._id) {
+        console.log('Cannot load appointments: userData not available');
+        return;
       }
-    } catch (error) {
-      console.log('Error loading appointments:', error);
-      setEvents([]);
-    } finally {
-      setLoading(false);
+
+      try {
+        if (append) {
+          setLoadingMore(true);
+        } else {
+          setLoading(true);
+        }
+
+        console.log('Loading appointments with cursor:', cursor, 'append:', append);
+
+        // TODO: Remove this. It's a hack to get all appointments without cache.
+        const response = await getAllAppointments(userData.user._id, 'a', cursor, 20);
+
+        console.log('Appointments response:', {
+          dataLength: response?.events?.data?.length,
+          pagination: response?.events?.pagination,
+        });
+
+        if (response?.events?.data) {
+          // Filter out any events without valid appointment data
+          // This prevents blank drawers from opening when appointment data is missing
+          const validEvents = response.events.data.filter(
+            (event) => event?.appointment && event?.appointment?.status,
+          );
+
+          console.log('Valid events after filtering:', validEvents.length);
+
+          if (append) {
+            setEvents((prevEvents) => {
+              const newEvents = [...prevEvents, ...validEvents];
+              console.log('Appended events. Total now:', newEvents.length);
+              return newEvents;
+            });
+          } else {
+            setEvents(validEvents);
+            console.log('Set initial events:', validEvents.length);
+          }
+
+          // Update pagination state
+          // Handle empty string cursor - if hasNext is true but cursor is empty,
+          // we'll generate a cursor from the last event
+          let nextCursorValue = response.events.pagination?.nextCursor;
+          const hasNextValue = response.events.pagination?.hasNext || false;
+
+          // If cursor is empty/null but we have more data, generate cursor from last event
+          if (
+            (!nextCursorValue || nextCursorValue === '') &&
+            hasNextValue &&
+            validEvents.length > 0
+          ) {
+            const lastEvent = validEvents[validEvents.length - 1];
+            // Use the event's _id as cursor (backend accepts ObjectId as cursor)
+            if (lastEvent._id) {
+              nextCursorValue = lastEvent._id;
+              console.log('Generated cursor from last event _id:', nextCursorValue);
+            } else if (lastEvent.createdAt) {
+              // Fallback: create base64 encoded cursor in format "createdAt:timestamp"
+              try {
+                const cursorString = `createdAt:${lastEvent.createdAt}`;
+                // Note: In React Native, we can't use Buffer, so we'll use btoa if available
+                // or just use the timestamp directly
+                nextCursorValue = lastEvent.createdAt.toString();
+                console.log('Generated cursor from last event createdAt:', nextCursorValue);
+              } catch (error) {
+                console.log('Error generating cursor:', error);
+                nextCursorValue = null;
+              }
+            } else {
+              nextCursorValue = null;
+            }
+          } else if (!nextCursorValue || nextCursorValue === '') {
+            nextCursorValue = null;
+          }
+
+          console.log('Pagination state:', {
+            nextCursor: nextCursorValue,
+            hasNext: hasNextValue,
+            originalCursor: response.events.pagination?.nextCursor,
+            validEventsCount: validEvents.length,
+          });
+
+          setNextCursor(nextCursorValue);
+          setHasNext(hasNextValue);
+        } else {
+          if (!append) {
+            setEvents([]);
+          }
+          setNextCursor(null);
+          setHasNext(false);
+        }
+      } catch (error) {
+        console.log('Error loading appointments:', error);
+        if (!append) {
+          setEvents([]);
+        }
+        setNextCursor(null);
+        setHasNext(false);
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [userData?.user?._id],
+  );
+
+  useEffect(() => {
+    if (userData?.user?._id) {
+      loadAppointments();
+    }
+  }, [userData, loadAppointments]);
+
+  const handleLoadMore = () => {
+    console.log('Load More clicked:', {
+      nextCursor,
+      hasNext,
+      loadingMore,
+      eventsCount: events.length,
+    });
+
+    // If we don't have a cursor but have more data, try to generate one from the last event
+    let cursorToUse = nextCursor;
+    if (!cursorToUse && events.length > 0 && hasNext) {
+      const lastEvent = events[events.length - 1];
+      cursorToUse = lastEvent._id || lastEvent.createdAt || null;
+      console.log('Generated cursor from last event for load more:', cursorToUse);
+    }
+
+    if (cursorToUse && !loadingMore) {
+      console.log('Calling loadAppointments with cursor:', cursorToUse);
+      loadAppointments(cursorToUse, true);
+    } else {
+      console.log('Load More conditions not met:', {
+        hasCursor: !!cursorToUse,
+        notLoading: !loadingMore,
+        hasNext,
+      });
     }
   };
 
@@ -282,6 +399,23 @@ const TimelineTab = ({ navigation }) => {
                   />
                 ))}
               </View>
+
+              {/* Load More Button - Show if we have more data available */}
+              {hasNext && !loading && (
+                <View style={[twStyles.center, twStyles['py-20']]}>
+                  <TouchableOpacity
+                    style={[styles.loadMoreButton, loadingMore && styles.loadMoreButtonDisabled]}
+                    onPress={handleLoadMore}
+                    disabled={loadingMore || !nextCursor}
+                  >
+                    {loadingMore ? (
+                      <ActivityIndicator size="small" color={colors.primary} />
+                    ) : (
+                      <BodyText style={styles.loadMoreText}>Load More</BodyText>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              )}
             </>
           )}
         </ScrollView>
@@ -367,6 +501,26 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 14,
     marginRight: 8,
+  },
+  loadMoreButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 20,
+    backgroundColor: colors.primaryButtonGradient.start,
+    borderWidth: 1,
+    borderColor: colors.borderGradient.primary,
+    minWidth: 120,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadMoreText: {
+    color: colors.primary,
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 0,
+  },
+  loadMoreButtonDisabled: {
+    opacity: 0.6,
   },
 });
 

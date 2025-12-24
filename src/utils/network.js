@@ -249,7 +249,7 @@ export const getAllReports = async (patientId) => {
   return executeQuery(ALL_REPORTS_QUERY, { patientId });
 };
 
-export const getAllAppointments = async (patientId, search = '') => {
+export const getAllAppointments = async (patientId, search = '', cursor = null, limit = 20) => {
   const currentDate = new Date();
   const randomDays = Math.floor(Math.random() * 30);
   const startDate = new Date(
@@ -263,6 +263,14 @@ export const getAllAppointments = async (patientId, search = '') => {
     currentDate.getDate() + randomDays,
   );
 
+  const pagination = {
+    limit: limit,
+  };
+
+  if (cursor) {
+    pagination.cursor = cursor;
+  }
+
   const final_payload = {
     filter: {
       startDate: startDate.getTime(),
@@ -271,9 +279,7 @@ export const getAllAppointments = async (patientId, search = '') => {
       attendees: [patientId],
     },
     search: search,
-    pagination: {
-      limit: 100, // Set a high limit to get all appointments
-    },
+    pagination: pagination,
   };
   return executeQuery(GET_ALL_APPOINTMENTS, final_payload);
 };
