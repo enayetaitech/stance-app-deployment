@@ -117,12 +117,18 @@ const TimelineTab = ({ navigation }) => {
       const response = await getAllAppointments(userData.user._id, 'a');
 
       if (response?.events?.data) {
-        setEvents(response.events.data);
+        // Filter out any events without valid appointment data
+        // This prevents blank drawers from opening when appointment data is missing
+        const validEvents = response.events.data.filter(
+          (event) => event?.appointment && event?.appointment?.status,
+        );
+        setEvents(validEvents);
       } else {
         setEvents([]);
       }
     } catch (error) {
       console.log('Error loading appointments:', error);
+      setEvents([]);
     } finally {
       setLoading(false);
     }
@@ -173,8 +179,13 @@ const TimelineTab = ({ navigation }) => {
   };
 
   const handleAppointmentPress = (event) => {
-    setSelectedAppointment(event);
-    setDetailsSheetVisible(true);
+    // Validate that the event has valid appointment data before opening drawer
+    if (event?.appointment && event?.appointment?.status) {
+      setSelectedAppointment(event);
+      setDetailsSheetVisible(true);
+    } else {
+      console.warn('Cannot open appointment details: missing appointment data', event);
+    }
   };
 
   const handleCloseDetailsSheet = () => {
@@ -263,11 +274,11 @@ const TimelineTab = ({ navigation }) => {
                     onPress={handleAppointmentPress}
                     isLastItem={index === getFilteredAppointments().length - 1}
                     searchTerm={searchValue}
-            navigation={navigation}
-            onCancelSuccess={() => {
-              handleCloseDetailsSheet();
-              loadAppointments();
-            }}
+                    navigation={navigation}
+                    onCancelSuccess={() => {
+                      handleCloseDetailsSheet();
+                      loadAppointments();
+                    }}
                   />
                 ))}
               </View>

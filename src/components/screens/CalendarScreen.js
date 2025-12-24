@@ -433,8 +433,13 @@ const CalendarScreen = ({ navigation }) => {
   };
 
   const handleAppointmentPress = (event) => {
-    setSelectedAppointment(event);
-    setDetailsSheetVisible(true);
+    // Validate that the event has valid appointment data before opening drawer
+    if (event?.appointment && event?.appointment?.status) {
+      setSelectedAppointment(event);
+      setDetailsSheetVisible(true);
+    } else {
+      console.warn('Cannot open appointment details: missing appointment data', event);
+    }
   };
 
   const handleCloseDetailsSheet = () => {

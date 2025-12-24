@@ -26,11 +26,22 @@ const AppointmentDetailsSheet = ({
   onCancelSuccess,
   navigation,
 }) => {
+  // Validate that event and appointment data exist
+  if (!event || !event.appointment) {
+    return (
+      <View style={[twStyles['p-20'], twStyles.center]}>
+        <BodyText style={{ color: colors.primary, textAlign: 'center' }}>
+          Unable to load appointment details. Please try again.
+        </BodyText>
+      </View>
+    );
+  }
+
   const { appointment } = event;
   const [isCancelSheetVisible, setCancelSheetVisible] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
 
-  const isEditable = EDITABLE_STATUSES.includes(appointment?.status);
+  const isEditable = appointment?.status && EDITABLE_STATUSES.includes(appointment.status);
   const isCancelled = appointment?.status === 'CANCELLED';
   const canEdit = isEditable || isCancelled;
 
@@ -52,6 +63,11 @@ const AppointmentDetailsSheet = ({
   };
 
   const handleCancelConfirm = async (cancellationReason, cancellationNote) => {
+    if (!appointment?._id) {
+      Alert.alert('Error', 'Invalid appointment data. Cannot cancel appointment.');
+      return;
+    }
+
     try {
       setIsCancelling(true);
       await cancelAppointment(appointment._id, cancellationReason, cancellationNote);
