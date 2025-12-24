@@ -159,67 +159,124 @@ export const GOAL_SETS_QUERY = `
     }
 `;
 
-// Reports query
+// Reports query - fetch all reports for a patient (used for first assessment data)
 export const ALL_REPORTS_QUERY = `
-    query SearchReports($patientId: ObjectID!, $query: String!) {
-        searchReports(patientId: $patientId, query: $query) {
-            _id
-            createdAt
-            updatedAt
-            isActive
-            seqNo
-            pdf
-            isFirstAssessment
-            patient {
-                _id
-                profileData {
-                    ... on Patient {
-                        firstName
-                        lastName
-                        bio
-                        gender
-                        dob
-                        patientType
-                        category
-                        cohort
-                    }
-                }
-            }
-            appointment {
-                _id
-                treatment {
-                    name
-                    seqNo
-                    internalName
-                    price
-                    duration
-                    description
-                    isActive
-                    _id
-                }
-                consultant {
-                    profileData {
-                        ... on Consultant {
-                            firstName
-                            lastName
-                            bio
-                            dob
-                            gender
-                            designation
-                            specialization
-                        }
-                    }
-                }
-                seqNo
-                isActive
-                medium
-                status
-                visitType
-                notes
-                isWaitlisted
-            }
+  query Reports($patientId: ObjectID!) {
+    reports(patientId: $patientId) {
+      _id
+      createdAt
+      updatedAt
+      isActive
+      seqNo
+      pdf
+      isFirstAssessment
+      records {
+        clinicalDetails {
+          chiefComplaints
+          clientHistory
+          duration
+          bodyChart
         }
+        subjectiveAssessment {
+          assessment
+        }
+        objectiveAssessment {
+          tests {
+            testName
+            unitName
+            value
+            left
+            right
+            comments
+          }
+        }
+        provisionalDiagnosis {
+          diagnosis
+        }
+        subjectiveGoals {
+          goal
+          targetDate
+        }
+        objectiveGoals {
+          goalName
+          unitName
+          value
+          goalCategory
+          targetDate
+        }
+        recommendations {
+          sessionType
+          frequency
+          sessionCount
+          plans
+        }
+        plan {
+          advice
+          plans {
+            exercise
+            comments
+            duration {
+              value
+              unit
+            }
+            set {
+              repetitions
+              load
+              unit
+            }
+          }
+        }
+        document {
+          documentName
+          details
+          document
+        }
+        rpe {
+          value
+        }
+        doctorsNote
+      }
+      appointment {
+        _id
+        status
+        updatedAt
+        event {
+          startTime
+          endTime
+        }
+        consultant {
+          profileData {
+            ... on Consultant {
+              firstName
+              lastName
+              bio
+              dob
+              gender
+              designation
+              specialization
+            }
+          }
+        }
+        center {
+          _id
+          name
+          address {
+            street
+            city
+            state
+            country
+            zip
+          }
+        }
+        treatment {
+          _id
+          name
+          internalName
+          description
+        }
+      }
     }
+  }
 `;
 
 // Centers query
