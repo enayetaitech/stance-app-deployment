@@ -27,6 +27,8 @@ import ClinicalRecordsScreen from '../screens/ClinicalRecordsScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OTPScreen from '../screens/OTPScreen';
 import UserDetailsScreen from '../screens/UserDetailsScreen';
+import PhoneVerificationScreen from '../screens/PhoneVerificationScreen';
+import BookUserFormScreen from '../screens/BookUserFormScreen';
 import PaymentSuccessScreen from '../screens/PaymentSuccessScreen';
 import PaymentProcessingScreen from '../screens/PaymentProcessingScreen';
 import FeedbackSuccessScreen from '../screens/FeedbackSuccessScreen';
@@ -63,11 +65,11 @@ const AppNavigator = () => {
           setInitialRoute('UserDetails');
         }
       } else {
-        setInitialRoute('Login');
+        setInitialRoute('PhoneVerification');
       }
     } catch (error) {
       console.error('Error checking auth status:', error);
-      setInitialRoute('Login');
+      setInitialRoute('PhoneVerification');
     }
   };
 
@@ -87,6 +89,8 @@ const AppNavigator = () => {
       }}
       initialRouteName={initialRoute}
     >
+      <Stack.Screen name="PhoneVerification" component={PhoneVerificationScreen} />
+      <Stack.Screen name="BookUserForm" component={BookUserFormScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="OTP" component={OTPScreen} />
       <Stack.Screen name="UserDetails" component={UserDetailsScreen} />

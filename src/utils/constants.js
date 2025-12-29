@@ -198,3 +198,16 @@ export const SAMPLE_PAYMENT_HISTORY = [
     subtitle: '26 Dec 2024',
   },
 ];
+
+// Default Organization ID - matches stance-booking default
+// Can be overridden via environment variable if needed
+export const DEFAULT_ORGANIZATION_ID = '67fe35f25e42152fb5185a5e';
+
+// Default Center ID - matches stance-booking default for stance-health organization
+// Can be overridden via environment variable if needed
+export const DEFAULT_CENTER_ID = '67fe36545e42152fb5185a6c';
+
+// API Key for public operations (mobile app)
+// This should match the API key used in stance-booking for mobile routes
+// Can be overridden via environment variable if needed
+export const API_KEY = process.env.EXPO_PUBLIC_API_KEY || process.env.API_KEY || '';

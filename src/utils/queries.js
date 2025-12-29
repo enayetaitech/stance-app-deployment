@@ -11,9 +11,59 @@ export const SEND_OTP_MUTATION = `
   }
 `;
 
+export const SEND_PHONE_OTP_MUTATION = `
+  mutation SendOTP($phone: String!) {
+    sendOTP(phone: $phone)
+  }
+`;
+
 export const VERIFY_OTP_MUTATION = `
   mutation VerifyEmailOTP($input: VerifyEmailOTPInput!) {
     verifyEmailOTP(input: $input) {
+      user {
+        _id
+        seqNo
+        phone
+        email
+        isActive
+        userType
+        profileData {
+          ... on Patient {
+            firstName
+            lastName
+            bio
+            gender
+            dob
+            category
+            profilePicture
+            centers {
+                _id
+                seqNo
+                name
+                phone
+                location
+            }
+            organization {
+                _id
+                logo
+                gstNumber
+                panNumber
+                brandName
+                companyName
+                socialLinks
+            }
+          }
+        }
+      }
+      token
+      refreshToken
+    }
+  }
+`;
+
+export const VERIFY_PHONE_OTP_MUTATION = `
+  mutation VerifyOTP($input: VerifyOtpInput!) {
+    verifyOTP(input: $input) {
       user {
         _id
         seqNo
@@ -1285,6 +1335,132 @@ export const GET_CENTER_AVAILABILITY = `
         endTime
         centerId
         centerName
+      }
+    }
+  }
+`;
+
+// Check patient by phone
+export const CHECK_PATIENT_BY_PHONE_QUERY = `
+  query CheckPatientByPhone($phone: String!, $organizationId: ObjectID!) {
+    checkPatientByPhone(phone: $phone, organizationId: $organizationId) {
+      exists
+      isInDifferentOrg
+      currentOrgId
+      patient {
+        _id
+        phone
+        email
+        profileData {
+          ... on Patient {
+            firstName
+            lastName
+            gender
+            dob
+          }
+        }
+      }
+    }
+  }
+`;
+
+// Get patient by phone
+export const PATIENT_BY_PHONE_QUERY = `
+  query PatientByPhone($phone: String!) {
+    patientByPhone(phone: $phone) {
+      _id
+      seqNo
+      phone
+      email
+      isActive
+      userType
+      profileData {
+        ... on Patient {
+          firstName
+          lastName
+          bio
+          gender
+          dob
+          category
+          profilePicture
+          status
+          cohort
+          patientType
+          centers {
+            _id
+            name
+          }
+        }
+      }
+    }
+  }
+`;
+
+// Create patient mutation
+export const CREATE_PATIENT_MUTATION = `
+  mutation CreatePatient($input: CreatePatientInput!) {
+    createPatient(input: $input) {
+      _id
+      seqNo
+      phone
+      email
+      isActive
+      userType
+      profileData {
+        ... on Patient {
+          firstName
+          lastName
+          bio
+          gender
+          dob
+          category
+          organization {
+            _id
+            logo
+            gstNumber
+            panNumber
+            brandName
+            companyName
+            socialLinks
+          }
+          centers {
+            _id
+            seqNo
+            name
+            phone
+            location
+          }
+        }
+      }
+    }
+  }
+`;
+
+// Get centers query
+export const GET_CENTERS_QUERY = `
+  query Centers {
+    centers {
+      name
+      phone
+      location
+      _id
+      seqNo
+      isOnline
+      address {
+        street
+        city
+        state
+        country
+        zip
+      }
+      organization {
+        _id
+        logo
+        gstNumber
+        panNumber
+        brandName
+        companyName
+        socialLinks
       }
     }
   }

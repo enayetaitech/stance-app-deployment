@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import { useRoute } from '@react-navigation/native';
 import { H1Text, SmallText } from '../ui-atoms/Typography';
 import { TextInputField } from '../ui-atoms/Inputs';
 import { PrimaryButton } from '../ui-atoms/Buttons';
@@ -9,8 +10,14 @@ import { twStyles } from '../../theme/utils';
 import GradientLayout from '../layouts/GradientLayout';
 
 const LoginScreen = ({ onSubmit, navigation }) => {
+  const route = useRoute();
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  
+  // Get route params if available (for existing users coming from phone verification)
+  const isExistingUser = route?.params?.isExistingUser || false;
+  const phone = route?.params?.phone || null;
+  const isCrossOrg = route?.params?.isCrossOrg || false;
 
   const handleSendOTP = async () => {
     try {
@@ -22,6 +29,9 @@ const LoginScreen = ({ onSubmit, navigation }) => {
       navigation.navigate('OTP', {
         email,
         token: response.sendEmailOTP,
+        isExistingUser: isExistingUser,
+        phone: phone,
+        isCrossOrg: isCrossOrg,
       });
     } catch (error) {
       Alert.alert('Error', 'Failed to send OTP. Please try again.');

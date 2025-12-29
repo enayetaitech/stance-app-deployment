@@ -7,7 +7,7 @@ import { H2Text, BodyText, SmallText, H1Text } from '../ui-atoms/Typography';
 import { OTPInput } from '../ui-atoms/Inputs';
 import GradientLayout from '../layouts/GradientLayout';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
-import { verifyOTP, sendOTP } from '../../utils/network';
+import { verifyOTP, sendOTP, verifyPhoneOTP, sendPhoneOTP } from '../../utils/network';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { twStyles } from '../../theme/utils';
 import { fonts } from '../../theme/fonts';
@@ -22,18 +22,22 @@ const OTPScreen = ({ onBack, onSubmit }) => {
   const otpInputRef = useRef(null);
   const navigation = useNavigation();
 
-  // Get email from route params using React Navigation v6
+  // Get email/phone from route params using React Navigation v6
   const route = useRoute();
   const email = route.params?.email;
+  const phone = route.params?.phone;
+  const isPhoneOTP = route.params?.isPhoneOTP || false;
+  const isExistingUser = route.params?.isExistingUser || false;
+  const isCrossOrg = route.params?.isCrossOrg || false;
 
   // Get initial token when component mounts
   useEffect(() => {
-    if (!email) {
-      setError('Invalid email');
+    if (!email && !phone) {
+      setError('Invalid email or phone');
       return;
     }
     getInitialToken();
-  }, [email]);
+  }, [email, phone]);
 
   useEffect(() => {
     if (countdown > 0) {
@@ -43,7 +47,7 @@ const OTPScreen = ({ onBack, onSubmit }) => {
   }, [countdown]);
 
   const getInitialToken = async () => {
-    if (!email) return;
+    if (!email && !phone) return;
 
     try {
       setIsLoading(true);
@@ -64,15 +68,22 @@ const OTPScreen = ({ onBack, onSubmit }) => {
   };
 
   const handleResend = async () => {
-    if (!email) return;
+    if (!email && !phone) return;
 
     try {
       setIsLoading(true);
       setError(null);
-      console.log('Resending OTP to email:', email);
-      const response = await sendOTP(email);
+      let response;
+      if (isPhoneOTP) {
+        console.log('Resending OTP to phone:', phone);
+        response = await sendPhoneOTP(phone);
+        setToken(response.sendOTP);
+      } else {
+        console.log('Resending OTP to email:', email);
+        response = await sendOTP(email);
+        setToken(response.sendEmailOTP);
+      }
       console.log('Resend OTP Response:', response);
-      setToken(response.sendEmailOTP);
       setOtpCode('');
       setCountdown(45);
     } catch (error) {
@@ -84,8 +95,8 @@ const OTPScreen = ({ onBack, onSubmit }) => {
   };
 
   const handleSubmit = async () => {
-    if (!email) {
-      Alert.alert('Error', 'Invalid email');
+    if (!email && !phone) {
+      Alert.alert('Error', 'Invalid email or phone');
       return;
     }
 
@@ -97,8 +108,16 @@ const OTPScreen = ({ onBack, onSubmit }) => {
     try {
       setIsLoading(true);
       setError(null);
-      const response = await verifyOTP(email, otpCode, token);
-      const session = response.verifyEmailOTP;
+      let response;
+      let session;
+
+      if (isPhoneOTP) {
+        response = await verifyPhoneOTP(phone, otpCode, token);
+        session = response.verifyOTP;
+      } else {
+        response = await verifyOTP(email, otpCode, token);
+        session = response.verifyEmailOTP;
+      }
 
       // Store user data and tokens
       await AsyncStorage.setItem('userData', JSON.stringify(session));
@@ -119,7 +138,15 @@ const OTPScreen = ({ onBack, onSubmit }) => {
       if (onSubmit) {
         onSubmit(session);
       }
-      navigation.navigate('UserDetails');
+
+      // Navigate based on user status
+      if (isExistingUser) {
+        // Existing user - go to main tabs
+        navigation.navigate('MainTabs');
+      } else {
+        // New user or incomplete profile - go to user details
+        navigation.navigate('UserDetails');
+      }
     } catch (error) {
       console.log('Error verifying OTP:', error);
       console.log('Error details:', {
@@ -149,10 +176,12 @@ const OTPScreen = ({ onBack, onSubmit }) => {
           showsVerticalScrollIndicator={false}
         >
           <View style={[twStyles['flex-1']]}>
-            <H1Text style={[twStyles['mr-60']]}>We have just sent you an SMS</H1Text>
+            <H1Text style={[twStyles['mr-60']]}>
+              {isPhoneOTP ? 'We have just sent you an SMS' : 'We have just sent you an email'}
+            </H1Text>
             <SmallText style={[twStyles['mt-10'], twStyles['mb-40'], { opacity: 0.8 }]}>
               Enter the security code we just sent you on
-              <BodyText> {'\n' + (email || 'your email address')}</BodyText>
+              <BodyText> {'\n' + (isPhoneOTP ? phone : email || 'your email address')}</BodyText>
             </SmallText>
 
             <OTPInput ref={otpInputRef} value={otpCode} onChangeText={setOtpCode} />

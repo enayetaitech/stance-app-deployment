@@ -5,10 +5,11 @@ import { navigate } from './navigation';
 import {
   REFRESH_TOKEN_MUTATION,
   SEND_OTP_MUTATION,
+  SEND_PHONE_OTP_MUTATION,
   VERIFY_OTP_MUTATION,
+  VERIFY_PHONE_OTP_MUTATION,
   GOAL_SETS_QUERY,
   ALL_REPORTS_QUERY,
-  CENTERS_QUERY,
   CREATE_APPOINTMENT_MUTATION,
   UPDATE_APPOINTMENT_MUTATION,
   UPDATE_PATIENT_MUTATION,
@@ -21,7 +22,12 @@ import {
   GET_CONSULTANT_SERVICES,
   GET_ADVANCES,
   GET_CONSULTANT_TIME_SLOTS,
+  CHECK_PATIENT_BY_PHONE_QUERY,
+  PATIENT_BY_PHONE_QUERY,
+  CREATE_PATIENT_MUTATION,
+  GET_CENTERS_QUERY,
 } from './queries';
+import { DEFAULT_ORGANIZATION_ID, DEFAULT_CENTER_ID, API_KEY } from './constants';
 
 // const BASE_URL = 'http://192.168.0.71:3000/graphql';
 const BASE_URL = 'https://devapi.stance.health/graphql';
@@ -121,11 +127,34 @@ const refreshToken = async () => {
 };
 
 // Function to get headers from AsyncStorage
+// Get organization/center headers without auth token (for public operations)
+// Includes x-api-key header like stance-booking mobile routes
+const getOrgHeaders = async () => {
+  try {
+    const centerId = await AsyncStorage.getItem('centerId') || DEFAULT_CENTER_ID;
+    const organizationId = await AsyncStorage.getItem('organizationId') || DEFAULT_ORGANIZATION_ID;
+
+    const headers = {
+      'x-center-id': centerId,
+      'x-organization-id': organizationId,
+      ...(API_KEY && { 'x-api-key': API_KEY }),
+    };
+    return headers;
+  } catch (error) {
+    console.log('Error getting org headers, using defaults:', error);
+    return {
+      'x-center-id': DEFAULT_CENTER_ID,
+      'x-organization-id': DEFAULT_ORGANIZATION_ID,
+      ...(API_KEY && { 'x-api-key': API_KEY }),
+    };
+  }
+};
+
 const getHeaders = async () => {
   try {
     const token = await AsyncStorage.getItem('token');
-    const centerId = await AsyncStorage.getItem('centerId');
-    const organizationId = await AsyncStorage.getItem('organizationId');
+    const centerId = await AsyncStorage.getItem('centerId') || DEFAULT_CENTER_ID;
+    const organizationId = await AsyncStorage.getItem('organizationId') || DEFAULT_ORGANIZATION_ID;
 
     const headers = {
       Authorization: `Bearer ${token}`,
@@ -147,16 +176,32 @@ const isAuthError = (error) => {
 };
 
 // Generic GraphQL mutation function
-export const executeMutation = async (mutation, variables = {}) => {
-  try {
-    // Skip headers for OTP mutations (phone or email)
-    const isOTPMutation =
-      mutation.includes('sendOTP') ||
-      mutation.includes('verifyOTP') ||
-      mutation.includes('sendEmailOTP') ||
-      mutation.includes('verifyEmailOTP');
+export const executeMutation = async (mutation, variables = {}, options = {}) => {
+  // Skip headers for OTP mutations (phone or email) and public mutations
+  const mutationString = typeof mutation === 'string' ? mutation : '';
+  const isOTPMutation =
+    mutationString.includes('sendOTP') ||
+    mutationString.includes('verifyOTP') ||
+    mutationString.includes('sendEmailOTP') ||
+    mutationString.includes('verifyEmailOTP');
+  
+  const isPublicMutation = 
+    mutationString.includes('createPatient') ||
+    mutationString.includes('CreatePatient') ||
+    options.skipAuth === true;
 
-    const headers = isOTPMutation ? {} : await getHeaders();
+  try {
+    // For public mutations, send org/center headers without auth token
+    // For OTP mutations, send no headers
+    // For authenticated mutations, send full headers with token
+    let headers;
+    if (isOTPMutation) {
+      headers = {};
+    } else if (isPublicMutation) {
+      headers = await getOrgHeaders();
+    } else {
+      headers = await getHeaders();
+    }
 
     const { data } = await client.mutate({
       mutation: gql`
@@ -171,13 +216,19 @@ export const executeMutation = async (mutation, variables = {}) => {
   } catch (error) {
     console.log('Mutation error details:', JSON.stringify(error, null, 2));
 
+    // For public mutations, don't try to refresh tokens or logout
+    if (isPublicMutation) {
+      console.log('Public mutation error - throwing directly without auth refresh');
+      throw error;
+    }
+
     if (isAuthError(error)) {
       console.log('Auth error detected, attempting token refresh...');
       const refreshSuccess = await refreshToken();
       if (refreshSuccess) {
         console.log('Token refresh successful, retrying mutation...');
         // Retry the mutation with new token
-        return executeMutation(mutation, variables);
+        return executeMutation(mutation, variables, options);
       } else {
         console.log('Token refresh failed, logging out...');
         await handleLogout();
@@ -191,8 +242,19 @@ export const executeMutation = async (mutation, variables = {}) => {
 
 // Generic GraphQL query function
 export const executeQuery = async (query, variables = {}, options = {}) => {
+  // Skip headers for queries that don't require auth
+  // Check the actual query string content
+  const queryString = typeof query === 'string' ? query : '';
+  const isPublicQuery = 
+    queryString.includes('query Centers') || 
+    queryString.includes('query CheckPatientByPhone') ||
+    queryString.includes('query PatientByPhone') ||
+    options.skipAuth === true;
+  
   try {
-    const headers = await getHeaders();
+    // For public queries, send org/center headers without auth token
+    // For authenticated queries, send full headers with token
+    const headers = isPublicQuery ? await getOrgHeaders() : await getHeaders();
 
     const { data } = await client.query({
       query: gql`
@@ -207,6 +269,12 @@ export const executeQuery = async (query, variables = {}, options = {}) => {
     return data;
   } catch (error) {
     console.log('Query error details:', JSON.stringify(error, null, 2));
+
+    // For public queries, don't try to refresh tokens or logout
+    if (isPublicQuery) {
+      console.log('Public query error - throwing directly without auth refresh');
+      throw error;
+    }
 
     if (isAuthError(error)) {
       console.log('Auth error detected, attempting token refresh...');
@@ -239,6 +307,38 @@ export const verifyOTP = async (email, otp, token) => {
       token,
     },
   });
+};
+
+// Phone OTP mutations
+export const sendPhoneOTP = async (phone) => {
+  return executeMutation(SEND_PHONE_OTP_MUTATION, { phone });
+};
+
+export const verifyPhoneOTP = async (phone, otp, token) => {
+  return executeMutation(VERIFY_PHONE_OTP_MUTATION, {
+    input: {
+      phone,
+      otp,
+      token,
+    },
+  });
+};
+
+// Patient queries
+export const checkPatientByPhone = async (phone, organizationId) => {
+  return executeQuery(CHECK_PATIENT_BY_PHONE_QUERY, { phone, organizationId }, { skipAuth: true });
+};
+
+export const getPatientByPhone = async (phone) => {
+  return executeQuery(PATIENT_BY_PHONE_QUERY, { phone }, { skipAuth: true });
+};
+
+export const createPatient = async (input) => {
+  return executeMutation(CREATE_PATIENT_MUTATION, { input }, { skipAuth: true });
+};
+
+export const getCenters = async () => {
+  return executeQuery(GET_CENTERS_QUERY, {}, { skipAuth: true });
 };
 
 export const getGoalSets = async (patientId) => {
@@ -286,10 +386,6 @@ export const getAllAppointments = async (patientId, search = '', cursor = null, 
 
 export const getAppointmentById = async (appointmentId) => {
   return executeQuery(GET_APPOINTMENT_BY_ID, { id: appointmentId });
-};
-
-export const getCenters = async () => {
-  return executeQuery(CENTERS_QUERY);
 };
 
 export const createAppointment = async (input) => {
