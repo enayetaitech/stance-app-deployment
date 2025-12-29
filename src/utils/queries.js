@@ -613,6 +613,8 @@ export const GET_CONSULTANTS = `
             profilePicture
             designation
             specialization
+            allowOnlineBooking
+            allowOnlineDelivery
             location {
               street
               city

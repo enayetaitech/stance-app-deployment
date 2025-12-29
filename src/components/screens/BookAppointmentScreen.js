@@ -60,6 +60,7 @@ const BookAppointmentScreen = ({ navigation }) => {
   const [selectedService, setSelectedService] = useState(null);
   const [services, setServices] = useState([]);
   const [consultants, setConsultants] = useState([]);
+  const [allConsultants, setAllConsultants] = useState([]); // Store all consultants before filtering
   const [isServiceSheetVisible, setServiceSheetVisible] = useState(false);
   const [isConsultantSheetVisible, setConsultantSheetVisible] = useState(false);
   const [isCenterSheetVisible, setCenterSheetVisible] = useState(false);
@@ -110,6 +111,61 @@ const BookAppointmentScreen = ({ navigation }) => {
     console.log('📊 New consultants length:', consultants.length);
     console.log('📋 New consultants array:', consultants);
   }, [consultants]);
+
+  // Filter consultants based on sessionType
+  useEffect(() => {
+    if (allConsultants.length === 0) {
+      setConsultants([]);
+      return;
+    }
+
+    console.log('🔍 === FILTERING CONSULTANTS BY SESSION TYPE ===');
+    console.log('📋 Session type:', sessionType);
+    console.log('👥 Total consultants before filtering:', allConsultants.length);
+
+    const filtered = allConsultants.filter((consultant) => {
+      // Must have allowOnlineBooking enabled
+      if (!consultant.profileData?.allowOnlineBooking) {
+        return false;
+      }
+
+      const deliveryMode = consultant.profileData?.allowOnlineDelivery;
+
+      if (sessionType === 'online') {
+        // For online: only show ONLINE or BOTH
+        const isOnlineEligible = deliveryMode === 'ONLINE' || deliveryMode === 'BOTH';
+        console.log(`👤 ${consultant.profileData?.firstName} ${consultant.profileData?.lastName}: deliveryMode=${deliveryMode}, isOnlineEligible=${isOnlineEligible}`);
+        return isOnlineEligible;
+      } else {
+        // For in-person: only show OFFLINE or BOTH
+        const isInPersonEligible = deliveryMode === 'OFFLINE' || deliveryMode === 'BOTH';
+        console.log(`👤 ${consultant.profileData?.firstName} ${consultant.profileData?.lastName}: deliveryMode=${deliveryMode}, isInPersonEligible=${isInPersonEligible}`);
+        return isInPersonEligible;
+      }
+    });
+
+    console.log('✅ Filtered consultants count:', filtered.length);
+    setConsultants(filtered);
+
+    // If currently selected consultant is not in filtered list, clear selection
+    if (selectedConsultant && selectedConsultant._id !== 'all') {
+      const isStillAvailable = filtered.some((c) => c._id === selectedConsultant._id);
+      if (!isStillAvailable) {
+        console.log('⚠️ Selected consultant no longer available for this session type, clearing selection');
+        setSelectedConsultant(null);
+        setSelectedService(null);
+        setShouldLoadSlots(false);
+      }
+    }
+  }, [sessionType, allConsultants, selectedConsultant]);
+
+  // Refetch consultants when sessionType changes and center is selected
+  useEffect(() => {
+    if (selectedCenterId && allConsultants.length > 0) {
+      // Re-filter existing consultants (no need to refetch from API)
+      console.log('🔄 Session type changed, re-filtering consultants for center:', selectedCenterId);
+    }
+  }, [sessionType, selectedCenterId]);
 
   useEffect(() => {
     console.log('🏥 === CENTER SERVICES STATE CHANGED ===');
@@ -201,9 +257,11 @@ const BookAppointmentScreen = ({ navigation }) => {
           );
           console.log('👨⚕️ Filtered consultants:', actualConsultants.length);
 
-          setConsultants(actualConsultants);
+          // Store all consultants, filtering by sessionType will happen in useEffect
+          setAllConsultants(actualConsultants);
         } else {
           console.log('⚠️ No consultants found in initial response');
+          setAllConsultants([]);
           setConsultants([]);
         }
         setIsLoadingConsultants(false);
@@ -226,6 +284,7 @@ const BookAppointmentScreen = ({ navigation }) => {
       setSelectedCenterId(selectedCenter._id);
       setSelectedConsultant(null);
       setSelectedService(null);
+      setAllConsultants([]);
       setConsultants([]);
       setServices([]);
       setShouldLoadSlots(false);
@@ -259,13 +318,15 @@ const BookAppointmentScreen = ({ navigation }) => {
         });
 
         console.log('✅ Filtered consultants count:', actualConsultants.length);
-        setConsultants(actualConsultants);
+        // Store all consultants, filtering by sessionType will happen in useEffect
+        setAllConsultants(actualConsultants);
 
         // Don't auto-select consultant, but load slots for all consultants in center
         console.log('🎯 Loading slots for all consultants in center');
         setShouldLoadSlots(true);
       } else {
         console.log('⚠️ No consultants found');
+        setAllConsultants([]);
         setConsultants([]);
         setShouldLoadSlots(false);
       }
@@ -276,6 +337,7 @@ const BookAppointmentScreen = ({ navigation }) => {
       await fetchCenterServices(centerId);
     } catch (error) {
       console.error('❌ Error fetching consultants:', error);
+      setAllConsultants([]);
       setConsultants([]);
       setIsLoadingConsultants(false);
       setShouldLoadSlots(false);
