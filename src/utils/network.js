@@ -304,29 +304,72 @@ export const getUserProfile = async (userId) => {
 export const getConsultants = async (centerId) => {
   console.log('🚀 === NETWORK.JS getConsultants CALLED ===');
   console.log('📍 Input centerId:', centerId);
-  console.log('📋 Query variables:', {
-    userType: 'CONSULTANT',
-    centerId: [centerId],
-    pagination: { limit: 50 },
-  });
+
+  const allConsultants = [];
+  let nextCursor = null;
+  let hasNext = true;
+  const limit = 50;
+  let pageCount = 0;
 
   try {
-    const result = await executeQuery(GET_CONSULTANTS, {
-      userType: 'CONSULTANT',
-      centerId: [centerId],
-      pagination: { limit: 50 },
-    });
+    // Fetch all pages of consultants
+    while (hasNext) {
+      pageCount++;
+      console.log(`📄 Fetching page ${pageCount}...`);
 
-    console.log('✅ === NETWORK.JS getConsultants RESPONSE ===');
-    console.log('📦 Raw result:', JSON.stringify(result, null, 2));
-    console.log('📊 Result type:', typeof result);
-    console.log('📊 Result keys:', Object.keys(result || {}));
-    console.log('📊 Users array length:', result?.users?.data?.length || 0);
+      const pagination = {
+        limit: limit,
+      };
 
-    if (result?.users?.data) {
-      console.log('👥 Users in response:');
-      result.users.data.forEach((user, index) => {
-        console.log(`👤 User ${index + 1}:`, {
+      if (nextCursor) {
+        pagination.cursor = nextCursor;
+      }
+
+      const queryVariables = {
+        userType: 'CONSULTANT',
+        centerId: [centerId],
+        pagination: pagination,
+      };
+
+      console.log('📋 Query variables:', queryVariables);
+
+      const result = await executeQuery(GET_CONSULTANTS, queryVariables);
+
+      console.log(`✅ === PAGE ${pageCount} RESPONSE ===`);
+      console.log('📊 Users array length:', result?.users?.data?.length || 0);
+
+      if (result?.users?.data && result.users.data.length > 0) {
+        // Accumulate consultants from this page
+        allConsultants.push(...result.users.data);
+
+        console.log(`👥 Total consultants so far: ${allConsultants.length}`);
+
+        // Check pagination info
+        const paginationInfo = result?.users?.pagination;
+        hasNext = paginationInfo?.hasNext || false;
+        nextCursor = paginationInfo?.nextCursor || null;
+
+        console.log('📄 Pagination info:', {
+          hasNext,
+          nextCursor: nextCursor ? `${nextCursor.substring(0, 8)}...` : 'none',
+          limit: paginationInfo?.limit,
+        });
+      } else {
+        // No more data
+        hasNext = false;
+        console.log('⚠️ No more consultants found');
+      }
+    }
+
+    console.log('✅ === NETWORK.JS getConsultants COMPLETE ===');
+    console.log(
+      `📊 Total consultants fetched: ${allConsultants.length} across ${pageCount} page(s)`,
+    );
+
+    if (allConsultants.length > 0) {
+      console.log('👥 All consultants:');
+      allConsultants.forEach((user, index) => {
+        console.log(`👤 Consultant ${index + 1}:`, {
           id: user._id,
           userType: user.userType,
           firstName: user.profileData?.firstName,
@@ -336,7 +379,19 @@ export const getConsultants = async (centerId) => {
       });
     }
 
-    return result;
+    // Return result in the same format as before, but with all consultants
+    return {
+      users: {
+        data: allConsultants,
+        pagination: {
+          hasNext: false, // We've fetched all pages
+          hasPrevious: false,
+          nextCursor: null,
+          prevCursor: null,
+          limit: limit,
+        },
+      },
+    };
   } catch (error) {
     console.log('❌ === NETWORK.JS getConsultants ERROR ===');
     console.error('💥 Error:', error);
