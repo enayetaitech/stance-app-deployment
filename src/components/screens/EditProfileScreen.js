@@ -133,7 +133,7 @@ const EditProfileScreen = ({ navigation }) => {
           };
 
           await AsyncStorage.setItem('userData', JSON.stringify(updatedUserData));
-          console.log('Profile updated successfully:', updatedUserData);
+         
 
           // Navigate back to profile screen
           navigation.goBack();

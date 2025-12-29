@@ -9,6 +9,7 @@ import { PrimaryButton } from '../ui-atoms/Buttons';
 import { SelectionOption } from '../ui-atoms/SelectionOption';
 import GradientLayout from '../layouts/GradientLayout';
 import { MALE_IMAGE, FEMALE_IMAGE } from '../../utils/constants';
+import { updatePatient } from '../../utils/network';
 
 const sanitizeName = (text) => {
   // Allow only alphabets with basic punctuation and limit length
@@ -49,8 +50,12 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
             setFullName(`${profileData.firstName} ${profileData.lastName}`.trim());
             setGender(profileData.gender.toLowerCase());
             // Convert timestamp to date string (DD-MM-YYYY)
+            // dob is stored as timestamp in milliseconds (from backend) or seconds (legacy)
             if (profileData.dob) {
-              const date = new Date(profileData.dob * 1000);
+              // Check if it's in seconds (less than year 2000 in milliseconds) or milliseconds
+              const dobValue =
+                profileData.dob < 946684800000 ? profileData.dob * 1000 : profileData.dob;
+              const date = new Date(dobValue);
               setDateOfBirth(
                 date.toLocaleDateString('en-GB', {
                   day: '2-digit',
@@ -96,34 +101,75 @@ const UserDetailsScreen = ({ onSubmit, navigation }) => {
         const userDataString = await AsyncStorage.getItem('userData');
         const userData = JSON.parse(userDataString);
 
-        // Update the user data with new information
-        const updatedUserData = {
-          ...userData,
-          user: {
-            ...userData.user,
-            email,
-            profileData: {
-              ...userData.user.profileData,
-              firstName: fullName.split(' ')[0],
-              lastName: fullName.split(' ').slice(1).join(' '),
-              gender: gender.toUpperCase(),
-              dob: Math.floor(
-                new Date(dateOfBirth.split('-').reverse().join('-')).getTime() / 1000,
-              ),
-            },
-          },
+        if (!userData?.user?._id) {
+          Alert.alert('Error', 'User ID not found. Please login again.');
+          setIsLoading(false);
+          return;
+        }
+
+        // Split full name into first and last name
+        const nameParts = fullName.trim().split(' ');
+        const firstName = nameParts[0] || '';
+        const lastName = nameParts.slice(1).join(' ') || '';
+
+        // Convert date string (DD-MM-YYYY) to timestamp (in milliseconds)
+        // Backend expects Timestamp in milliseconds
+        let dobTimestamp = null;
+        if (dateOfBirth && dateOfBirth.trim()) {
+          const dateParts = dateOfBirth.split('-');
+          if (dateParts.length === 3) {
+            const [day, month, year] = dateParts;
+            const parsedDate = new Date(`${year}-${month}-${day}`);
+            // Check if the date is valid
+            if (!isNaN(parsedDate.getTime())) {
+              dobTimestamp = parsedDate.getTime();
+            }
+          }
+        }
+
+        // Prepare the input for the API
+        const updateInput = {
+          firstName: firstName.trim(),
+          lastName: lastName.trim() || null,
+          gender: gender.toUpperCase(),
+          email: email.trim() || null,
         };
 
-        // Store the updated data
-        await AsyncStorage.setItem('userData', JSON.stringify(updatedUserData));
-        console.log('Updated User Data:', updatedUserData);
-
-        if (onSubmit) {
-          onSubmit(updatedUserData);
+        // Only include dob if it's valid
+        if (dobTimestamp !== null && !isNaN(dobTimestamp)) {
+          updateInput.dob = dobTimestamp;
         }
-        navigation.navigate('MainTabs');
+
+        // Call the API to update the patient profile
+        console.log('Updating patient profile via API:', userData.user._id, updateInput);
+        const response = await updatePatient(userData.user._id, updateInput);
+
+        if (response?.updatePatient) {
+          // Update AsyncStorage with the response from the API
+          const updatedUserData = {
+            ...userData,
+            user: {
+              ...userData.user,
+              ...response.updatePatient,
+              profileData: {
+                ...userData.user.profileData,
+                ...response.updatePatient.profileData,
+              },
+            },
+          };
+
+          await AsyncStorage.setItem('userData', JSON.stringify(updatedUserData));
+
+          if (onSubmit) {
+            onSubmit(updatedUserData);
+          }
+          navigation.navigate('MainTabs');
+        } else {
+          throw new Error('No data returned from API');
+        }
       } catch (error) {
         console.log('Error updating user data:', error);
+        Alert.alert('Error', error.message || 'Failed to update profile. Please try again.');
       } finally {
         setIsLoading(false);
       }
