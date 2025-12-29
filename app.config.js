@@ -43,7 +43,10 @@ module.exports = ({ config }) => {
     "extra": {
       "eas": {
         "projectId": "b5266fbe-4b43-4032-a6b4-60a146e0ccf0"
-      }
+      },
+      // API Key for public GraphQL operations (matches stance-booking)
+      // Set this via environment variable: EXPO_PUBLIC_API_KEY
+      "apiKey": process.env.EXPO_PUBLIC_API_KEY || ""
     },
     "owner": "healthflex"
   }
