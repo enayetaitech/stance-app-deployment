@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 // Authentication mutations
 export const REFRESH_TOKEN_MUTATION = `
   mutation RefreshToken($refreshToken: String!) {
@@ -1463,5 +1464,74 @@ export const GET_CENTERS_QUERY = `
         socialLinks
       }
     }
+  }
+`;
+
+// Get services with online booking filters
+export const GET_ONLINE_SERVICES = `
+  query Services($centerId: [ObjectID!]) {
+    services(centerId: $centerId) {
+      _id
+      seqNo
+      name
+      internalName
+      price
+      duration
+      description
+      allowOnlineBooking
+      allowOnlineDelivery
+      isNewUserService
+      isPrePaid
+      centers {
+        _id
+        seqNo
+        name
+        phone
+        location
+      }
+    }
+  }
+`;
+
+// Create appointment mutation with meeting link
+export const CREATE_ONLINE_APPOINTMENT_MUTATION = `
+  mutation CreateAppointment($input: CreateAppointmentInput!) {
+    createAppointment(input: $input) {
+      _id
+      seqNo
+      meetingLink
+      status
+      patient {
+        _id
+        phone
+      }
+      consultant {
+        _id
+        profileData {
+          ... on Consultant {
+            firstName
+            lastName
+          }
+        }
+      }
+      event {
+        _id
+        startTime
+        endTime
+      }
+      treatment {
+        _id
+        name
+        price
+        duration
+      }
+    }
+  }
+`;
+
+// Send appointment email
+export const SEND_APPOINTMENT_EMAIL_MUTATION = `
+  mutation SendAppointmentEmail($input: SendAppointmentEmailInput!) {
+    sendAppointmentEmail(input: $input)
   }
 `;

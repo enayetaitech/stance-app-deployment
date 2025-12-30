@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, Image, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView, Image, TouchableOpacity, Alert } from 'react-native';
 import { ContentContainer } from '../ui-atoms/Card';
 import { H1Text, H2Text, H3Text } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
+import SessionTypeModal from '../ui-molecules/SessionTypeModal';
 import { colors } from '../../theme/colors';
 
 const IconContainer = ({ name }) => (
@@ -17,6 +18,7 @@ const IconContainer = ({ name }) => (
 
 const SupportTab = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
+  const [showSessionTypeModal, setShowSessionTypeModal] = useState(false);
 
   useEffect(() => {
     loadUserData();
@@ -40,12 +42,26 @@ const SupportTab = ({ navigation }) => {
         navigation.navigate('Chat');
         break;
       case 'video':
-        navigation.navigate('VideoConsultation');
+        setShowSessionTypeModal(true);
         break;
       case 'tickets':
         navigation.navigate('PreviousTickets');
         break;
     }
+  };
+
+  const handleInPersonSelect = () => {
+    setShowSessionTypeModal(false);
+    Alert.alert(
+      'Under Construction',
+      'In-person booking is coming soon! Please use online booking for now.',
+      [{ text: 'OK' }]
+    );
+  };
+
+  const handleOnlineSelect = () => {
+    setShowSessionTypeModal(false);
+    navigation.navigate('OnlineBookingFlow');
   };
 
   const supportOptions = [
@@ -85,6 +101,13 @@ const SupportTab = ({ navigation }) => {
           </View>
         </ScrollView>
       </View>
+
+      <SessionTypeModal
+        visible={showSessionTypeModal}
+        onClose={() => setShowSessionTypeModal(false)}
+        onSelectInPerson={handleInPersonSelect}
+        onSelectOnline={handleOnlineSelect}
+      />
     </GradientLayout>
   );
 };
