@@ -50,13 +50,17 @@ const SupportTab = ({ navigation }) => {
     }
   };
 
-  const handleInPersonSelect = () => {
+  const handleInPersonSelect = async () => {
     setShowSessionTypeModal(false);
-    Alert.alert(
-      'Under Construction',
-      'In-person booking is coming soon! Please use online booking for now.',
-      [{ text: 'OK' }]
-    );
+
+    // Get patient and organization info from stored data
+    const patientId = userData?.user?._id || '';
+    const organizationId = userData?.user?.profileData?.organization?._id || '';
+
+    navigation.navigate('InPersonBookingFlow', {
+      patientId,
+      organizationId,
+    });
   };
 
   const handleOnlineSelect = () => {
