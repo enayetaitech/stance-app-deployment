@@ -1561,3 +1561,139 @@ export const SEND_APPOINTMENT_EMAIL_MUTATION = `
     sendAppointmentEmail(input: $input)
   }
 `;
+
+// Get invoices query
+export const GET_INVOICES = `
+  query Invoices(
+    $filter: InvoiceFilter!
+    $search: String
+    $pagination: CursorPaginationInput
+    $sort: InvoiceSortInput
+  ) {
+    invoices(
+      filter: $filter
+      search: $search
+      pagination: $pagination
+      sort: $sort
+    ) {
+      data {
+        _id
+        createdAt
+        dueDate
+        amount
+        status
+        seqNo
+        patient {
+          profileData {
+            ... on Patient {
+              firstName
+              lastName
+              gender
+              bio
+              dob
+              category
+              profilePicture
+            }
+          }
+          _id
+          seqNo
+          phone
+          email
+          isActive
+          userType
+        }
+        staff {
+          profileData {
+            ... on Staff {
+              firstName
+              lastName
+              profilePicture
+            }
+          }
+          _id
+          seqNo
+          phone
+          email
+          isActive
+          userType
+        }
+        updatedAt
+        items {
+          description
+          quantity
+          price
+          discount
+          amount
+        }
+        appointment {
+          _id
+          seqNo
+          createdAt
+          updatedAt
+          medium
+          status
+          visitType
+          notes
+          isActive
+          event {
+            startTime
+            endTime
+          }
+          consultant {
+            _id
+            seqNo
+            phone
+            email
+            isActive
+            userType
+            profileData {
+              ... on Consultant {
+                firstName
+                lastName
+                bio
+                dob
+                gender
+                profilePicture
+                designation
+                specialization
+              }
+            }
+          }
+          treatment {
+            _id
+            seqNo
+            name
+            internalName
+            price
+            duration
+            description
+          }
+        }
+        notes
+        payment {
+          ... on Payment {
+            mode
+            type
+          }
+        }
+        subheading
+        footer
+        pdfUrl
+      }
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
+      }
+    }
+  }
+`;
+
+// Generate invoice PDF on demand query
+export const GENERATE_INVOICE_PDF_ON_DEMAND = `
+  query GenerateInvoicePDFOnDemand($invoiceId: ObjectID!) {
+    generateInvoicePDFOnDemand(invoiceId: $invoiceId)
+  }
+`;

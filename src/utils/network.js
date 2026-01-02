@@ -21,6 +21,8 @@ import {
   GET_PACKAGES,
   GET_CONSULTANT_SERVICES,
   GET_ADVANCES,
+  GET_INVOICES,
+  GENERATE_INVOICE_PDF_ON_DEMAND,
   GET_CONSULTANT_TIME_SLOTS,
   CHECK_PATIENT_BY_PHONE_QUERY,
   PATIENT_BY_PHONE_QUERY,
@@ -517,6 +519,36 @@ export const getUserAdvances = async (userId) => {
     filter: { patient: userId },
     pagination: { limit: 50 },
   });
+};
+
+// Get user invoices
+export const getUserInvoices = async (patientId, options = {}) => {
+  console.log('Fetching invoices for patientId:', patientId);
+  const { limit = 100, cursor, direction = 'FORWARD' } = options;
+  
+  const variables = {
+    filter: { patient: patientId },
+    pagination: {
+      limit,
+      ...(cursor && { cursor }),
+      direction,
+    },
+    sort: {
+      field: 'SEQ_NO',
+      order: 'DESC',
+    },
+  };
+
+  return executeQuery(GET_INVOICES, variables);
+};
+
+// Generate invoice PDF on demand
+export const generateInvoicePDF = async (invoiceId) => {
+  console.log('Generating PDF for invoiceId:', invoiceId);
+  const data = await executeQuery(GENERATE_INVOICE_PDF_ON_DEMAND, {
+    invoiceId,
+  });
+  return data?.generateInvoicePDFOnDemand;
 };
 
 // Update appointment
