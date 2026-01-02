@@ -628,6 +628,28 @@ export const GET_USER_PROFILE = `
   }
 `;
 
+// Simple GET_USER query for confirmation screens
+export const GET_USER = `
+  query User($userId: ObjectID!) {
+    user(userId: $userId) {
+      _id
+      phone
+      email
+      profileData {
+        ... on Patient {
+          firstName
+          lastName
+        }
+        ... on Consultant {
+          firstName
+          lastName
+          designation
+        }
+      }
+    }
+  }
+`;
+
 export const GET_CONSULTANTS = `
   query GetUsers(
     $userType: UserType!
@@ -972,6 +994,10 @@ export const GET_SERVICES = `
       price
       duration
       description
+      allowOnlineBooking
+      allowOnlineDelivery
+      isPrePaid
+      isNewUserService
       centers {
         _id
         seqNo
