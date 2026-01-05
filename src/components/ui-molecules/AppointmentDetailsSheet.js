@@ -14,6 +14,7 @@ import {
 } from './TimelineComponents';
 import CancelAppointmentSheet from './CancelAppointmentSheet';
 import { cancelAppointment } from '../../utils/network';
+import { downloadReportPDF } from '../../utils/download';
 
 // Statuses that can be edited/cancelled (upcoming appointments)
 const EDITABLE_STATUSES = ['BOOKED', 'TOKEN_PAID', 'INVOICE_GENERATED'];
@@ -90,19 +91,39 @@ const AppointmentDetailsSheet = ({
         <View style={{ flex: 1 }}>
           <AppointmentHeader appointment={appointment} event={event} searchTerm={searchTerm} />
         </View>
-        {canEdit && (
-          <TouchableOpacity
-            onPress={handleEditPress}
-            style={{
-              padding: 8,
-              marginLeft: 8,
-              backgroundColor: colors.accent,
-              borderRadius: 8,
-            }}
-          >
-            <Ionicons name="pencil" size={20} color={colors.primary} />
-          </TouchableOpacity>
-        )}
+        <View style={[twStyles.row, twStyles['items-center']]}>
+          {appointment?.report?.pdf && (
+            <TouchableOpacity
+              onPress={() => {
+                const reportSeqNo = appointment.report?.seqNo || 'report';
+                const appointmentDate = event?.startTime ?? appointment?.event?.startTime ?? Date.now();
+                const fileName = `report-${reportSeqNo}-${new Date(appointmentDate).toISOString().split('T')[0]}.pdf`;
+                downloadReportPDF(appointment.report.pdf, fileName);
+              }}
+              style={{
+                padding: 8,
+                marginRight: 8,
+                backgroundColor: colors.accent,
+                borderRadius: 8,
+              }}
+            >
+              <Ionicons name="download-outline" size={20} color={colors.primary} />
+            </TouchableOpacity>
+          )}
+          {canEdit && (
+            <TouchableOpacity
+              onPress={handleEditPress}
+              style={{
+                padding: 8,
+                marginLeft: 8,
+                backgroundColor: colors.accent,
+                borderRadius: 8,
+              }}
+            >
+              <Ionicons name="pencil" size={20} color={colors.primary} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <DashedDivider style={[twStyles['mb-8'], twStyles['mt-12']]} />

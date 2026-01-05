@@ -8,6 +8,7 @@ import { DOCTOR_IMAGE, SAMPLE_EXERCISES } from '../../utils/constants';
 import { fonts } from '../../theme/fonts';
 import Svg, { Rect, Circle, Text } from 'react-native-svg';
 import { AppointmentStatus } from '../../generated/graphql';
+import { downloadReportPDF } from '../../utils/download';
 
 const STATUS_COLORS = {
   [AppointmentStatus.Booked]: '#DEF1F7',
@@ -83,11 +84,26 @@ export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm =
         <H3Text style={{ fontSize: 12 }}>
           {highlightText(getAppointmentTitle(appointment), searchTerm)}
         </H3Text>
-        {appointment.status !== AppointmentStatus.Cancelled && (
-          <TouchableOpacity>
-            <Ionicons name="chevron-forward" size={12} color={colors.primary} />
-          </TouchableOpacity>
-        )}
+        <View style={[twStyles.row, twStyles['items-center']]}>
+          {appointment?.report?.pdf && (
+            <TouchableOpacity
+              onPress={(e) => {
+                e.stopPropagation();
+                const reportSeqNo = appointment.report?.seqNo || 'report';
+                const fileName = `report-${reportSeqNo}-${new Date(appointmentDateMs).toISOString().split('T')[0]}.pdf`;
+                downloadReportPDF(appointment.report.pdf, fileName);
+              }}
+              style={{ marginRight: 8, padding: 4 }}
+            >
+              <Ionicons name="download-outline" size={16} color={colors.primary} />
+            </TouchableOpacity>
+          )}
+          {appointment.status !== AppointmentStatus.Cancelled && (
+            <TouchableOpacity>
+              <Ionicons name="chevron-forward" size={12} color={colors.primary} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
       <View style={[twStyles.row, twStyles['space-between']]}>
         {appointment?.consultant ? (
