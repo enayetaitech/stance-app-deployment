@@ -21,6 +21,7 @@ const OnlineBookingFlow = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
   const [bookingData, setBookingData] = useState({
     service: null,
+    designation: null,
     consultant: null,
     slot: null,
     centerId: null,
@@ -60,14 +61,10 @@ const OnlineBookingFlow = ({ navigation }) => {
       return true;
     }
     if (currentStep === STEPS.PAYMENT) {
-      Alert.alert(
-        'Cancel Payment',
-        'Are you sure you want to cancel the payment?',
-        [
-          { text: 'No', style: 'cancel' },
-          { text: 'Yes', onPress: () => setCurrentStep(STEPS.SLOT_SELECTION) },
-        ]
-      );
+      Alert.alert('Cancel Payment', 'Are you sure you want to cancel the payment?', [
+        { text: 'No', style: 'cancel' },
+        { text: 'Yes', onPress: () => setCurrentStep(STEPS.SLOT_SELECTION) },
+      ]);
       return true;
     }
     if (currentStep === STEPS.CONFIRMED) {
@@ -78,10 +75,11 @@ const OnlineBookingFlow = ({ navigation }) => {
     return false;
   };
 
-  const handleServiceSelect = (service) => {
+  const handleServiceSelect = (service, designation) => {
     setBookingData((prev) => ({
       ...prev,
       service,
+      designation,
     }));
     setCurrentStep(STEPS.SLOT_SELECTION);
   };
@@ -148,6 +146,7 @@ const OnlineBookingFlow = ({ navigation }) => {
         return (
           <ConsultantSlotSelectionStep
             service={bookingData.service}
+            designation={bookingData.designation}
             organizationId={DEFAULT_ORGANIZATION_ID}
             onSlotSelect={handleSlotSelect}
             onBack={() => setCurrentStep(STEPS.SERVICE_SELECTION)}
