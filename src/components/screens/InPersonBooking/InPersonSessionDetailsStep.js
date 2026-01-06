@@ -1,17 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { H2Text, H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
 import { colors } from '../../../theme/colors';
 import { executeQuery } from '../../../utils/network';
-import { GET_CENTERS_QUERY, GET_SERVICES } from '../../../utils/queries';
+import { GET_CENTERS_QUERY, GET_SERVICES, GET_ALL_APPOINTMENTS } from '../../../utils/queries';
 import CenterSelectionModal from './CenterSelectionModal';
 import InPersonServiceSelectionModal from './InPersonServiceSelectionModal';
 
@@ -29,6 +23,7 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
   const [loadingCenters, setLoadingCenters] = useState(true);
   const [loadingServices, setLoadingServices] = useState(false);
   const [error, setError] = useState(null);
+  const [isNewUser, setIsNewUser] = useState(true); // Default to new user, will check appointments
 
   // Modal states
   const [showCenterModal, setShowCenterModal] = useState(false);
@@ -37,6 +32,11 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
   useEffect(() => {
     loadCenters();
   }, []);
+
+  useEffect(() => {
+    checkIfNewUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patientId]);
 
   // Load services when center changes
   useEffect(() => {
@@ -49,6 +49,51 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
   useEffect(() => {
     setSelectedService(null);
   }, [selectedConsultantType]);
+
+  const checkIfNewUser = async () => {
+    if (!patientId) {
+      setIsNewUser(true);
+      return;
+    }
+
+    try {
+      // Check if patient has any previous appointments
+      // We only need to check if at least one exists, so limit to 1
+      const currentDate = new Date();
+      const startDate = new Date(
+        currentDate.getFullYear() - 20,
+        currentDate.getMonth(),
+        currentDate.getDate(),
+      );
+      const endDate = new Date(
+        currentDate.getFullYear() + 20,
+        currentDate.getMonth(),
+        currentDate.getDate(),
+      );
+
+      const payload = {
+        filter: {
+          startDate: startDate.getTime(),
+          endDate: endDate.getTime(),
+          eventType: 'APPOINTMENT',
+          attendees: [patientId],
+        },
+        pagination: {
+          limit: 1, // Only need to check if any exist
+        },
+      };
+
+      const data = await executeQuery(GET_ALL_APPOINTMENTS, payload, { isPublicQuery: true });
+
+      // If patient has any appointments, they are an existing user
+      const hasAppointments = data?.events?.data && data.events.data.length > 0;
+      setIsNewUser(!hasAppointments);
+    } catch (err) {
+      console.error('Error checking user status:', err);
+      // Default to new user if check fails
+      setIsNewUser(true);
+    }
+  };
 
   const loadCenters = async () => {
     try {
@@ -191,7 +236,9 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
         {/* Consultant Type Section */}
         <View style={styles.section}>
           <H3Text style={styles.sectionTitle}>Consultant Type</H3Text>
-          <SmallText style={styles.sectionSubtitle}>Select the type of consultant you need</SmallText>
+          <SmallText style={styles.sectionSubtitle}>
+            Select the type of consultant you need
+          </SmallText>
 
           <View style={styles.consultantTypeContainer}>
             {CONSULTANT_TYPES.map((type) => {
@@ -253,7 +300,9 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
                   <>
                     <BodyText style={styles.selectionTitle}>Select a service</BodyText>
                     <SmallText style={styles.selectionSubtitle2}>
-                      {!selectedCenter ? 'Please select a location first' : 'Tap to choose a service'}
+                      {!selectedCenter
+                        ? 'Please select a location first'
+                        : 'Tap to choose a service'}
                     </SmallText>
                   </>
                 )}
@@ -296,6 +345,7 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
         selectedService={selectedService}
         onSelectService={handleServiceSelect}
         designation={selectedConsultantType}
+        isNewUser={isNewUser}
       />
     </View>
   );

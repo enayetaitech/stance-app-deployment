@@ -182,6 +182,7 @@ export const VisitDetailsSelector = ({
   initialSelectedDate = null,
   deliveryMode = 'IN_PERSON',
   serviceDurationInMinutes = 75, // Default to 75 if not provided
+  designation = null, // Physiotherapist or SNC_Coach
 }) => {
   const datesScrollRef = useRef(null);
   const datePositions = useRef({}).current;
@@ -255,6 +256,7 @@ export const VisitDetailsSelector = ({
     endDate,
     serviceDuration: serviceDurationInMinutes,
     consultantId: selectedConsultantId,
+    designation: designation || null,
     deliveryMode: deliveryMode === 'IN_PERSON' ? 'OFFLINE' : 'ONLINE',
     enabled: !!centerId,
   });
