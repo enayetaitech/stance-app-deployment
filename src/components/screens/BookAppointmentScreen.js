@@ -25,8 +25,14 @@ import { VisitDetailsSelector } from '../ui-molecules/VisitDetailsSelector';
 import { Ionicons } from '@expo/vector-icons';
 import { TextInput } from 'react-native';
 
+const CONSULTANT_TYPES = [
+  { id: 'physiotherapist', label: 'Physiotherapist', value: 'Physiotherapist' },
+  { id: 'snc_coach', label: 'S&C Coach', value: 'SNC_Coach' },
+];
+
 const BookAppointmentScreen = ({ navigation }) => {
   const [sessionType, setSessionType] = useState('in-person');
+  const [selectedConsultantType, setSelectedConsultantType] = useState('Physiotherapist');
   const [selectedTime, setSelectedTime] = useState(null);
   const [location, setLocation] = useState('');
   const [isLocationSheetVisible, setLocationSheetVisible] = useState(false);
@@ -112,20 +118,82 @@ const BookAppointmentScreen = ({ navigation }) => {
     console.log('📋 New consultants array:', consultants);
   }, [consultants]);
 
-  // Filter consultants based on sessionType
+  // Reset selected service and consultant when consultant type changes, and refilter services
+  useEffect(() => {
+    setSelectedService(null);
+    setSelectedConsultant(null);
+    setShouldLoadSlots(false);
+    
+    // Refilter services based on new consultant type
+    if (centerServices.length > 0) {
+      const packageServiceIds = new Set(userPackages || []);
+      
+      const filteredServices = centerServices.filter((service) => {
+        const serviceName = service.name?.toLowerCase() || '';
+        const serviceDesignation = service.designation?.toLowerCase() || '';
+
+        if (selectedConsultantType === 'Physiotherapist') {
+          return (
+            serviceName.includes('physiotherapy') ||
+            serviceName.includes('physio') ||
+            serviceName.includes('consultation') ||
+            serviceName.includes('assessment') ||
+            serviceDesignation.includes('physiotherapist') ||
+            serviceDesignation === '' ||
+            !serviceDesignation
+          );
+        } else if (selectedConsultantType === 'SNC_Coach') {
+          return (
+            serviceName.includes('strength') ||
+            serviceName.includes('conditioning') ||
+            serviceName.includes('s&c') ||
+            serviceName.includes('fitness') ||
+            serviceName.includes('training') ||
+            serviceDesignation.includes('s&c') ||
+            serviceDesignation.includes('coach')
+          );
+        }
+        return true;
+      });
+      
+      const taggedServices = filteredServices.map((service) => ({
+        ...service,
+        isPackage: packageServiceIds.has(service._id),
+      }));
+      
+      setServices(taggedServices);
+    }
+  }, [selectedConsultantType, centerServices, userPackages]);
+
+  // Filter consultants based on sessionType and consultant type (designation)
   useEffect(() => {
     if (allConsultants.length === 0) {
       setConsultants([]);
       return;
     }
 
-    console.log('🔍 === FILTERING CONSULTANTS BY SESSION TYPE ===');
+    console.log('🔍 === FILTERING CONSULTANTS BY SESSION TYPE AND DESIGNATION ===');
     console.log('📋 Session type:', sessionType);
+    console.log('👨⚕️ Consultant type (designation):', selectedConsultantType);
     console.log('👥 Total consultants before filtering:', allConsultants.length);
 
     const filtered = allConsultants.filter((consultant) => {
       // Must have allowOnlineBooking enabled
       if (!consultant.profileData?.allowOnlineBooking) {
+        return false;
+      }
+
+      // Filter by designation
+      const consultantDesignation = consultant.profileData?.designation || '';
+      const designationMatch = 
+        consultantDesignation === selectedConsultantType ||
+        (selectedConsultantType === 'SNC_Coach' && 
+         (consultantDesignation === 'S&C Coach' || consultantDesignation === 'SNC_Coach')) ||
+        (selectedConsultantType === 'Physiotherapist' && 
+         (consultantDesignation === 'Physiotherapist' || !consultantDesignation || consultantDesignation === ''));
+
+      if (!designationMatch) {
+        console.log(`👤 ${consultant.profileData?.firstName} ${consultant.profileData?.lastName}: designation mismatch (${consultantDesignation} vs ${selectedConsultantType})`);
         return false;
       }
 
@@ -151,13 +219,13 @@ const BookAppointmentScreen = ({ navigation }) => {
     if (selectedConsultant && selectedConsultant._id !== 'all') {
       const isStillAvailable = filtered.some((c) => c._id === selectedConsultant._id);
       if (!isStillAvailable) {
-        console.log('⚠️ Selected consultant no longer available for this session type, clearing selection');
+        console.log('⚠️ Selected consultant no longer available for this session type/designation, clearing selection');
         setSelectedConsultant(null);
         setSelectedService(null);
         setShouldLoadSlots(false);
       }
     }
-  }, [sessionType, allConsultants, selectedConsultant]);
+  }, [sessionType, selectedConsultantType, allConsultants, selectedConsultant]);
 
   // Refetch consultants when sessionType changes and center is selected
   useEffect(() => {
@@ -371,15 +439,46 @@ const BookAppointmentScreen = ({ navigation }) => {
         setCenterServices(response.services);
         console.log('✅ Center services state updated with', response.services.length, 'services');
 
-        // Dashboard behavior: Service dropdown is center-scoped only (no consultant filtering).
-        // Still keep package tagging for UI filters (PACKAGE / NON-PACKAGE).
+        // Filter services by designation and tag with package status
         const packageServiceIdsSet = new Set(userPackages || []);
-        const allCenterServices = response.services.map((service) => ({
+        
+        // Filter services based on designation (similar to ServiceSelectionModal)
+        const filteredServices = response.services.filter((service) => {
+          const serviceName = service.name?.toLowerCase() || '';
+          const serviceDesignation = service.designation?.toLowerCase() || '';
+
+          if (selectedConsultantType === 'Physiotherapist') {
+            // Physiotherapy services typically include these keywords
+            return (
+              serviceName.includes('physiotherapy') ||
+              serviceName.includes('physio') ||
+              serviceName.includes('consultation') ||
+              serviceName.includes('assessment') ||
+              serviceDesignation.includes('physiotherapist') ||
+              serviceDesignation === '' ||
+              !serviceDesignation
+            );
+          } else if (selectedConsultantType === 'SNC_Coach') {
+            // S&C Coach services
+            return (
+              serviceName.includes('strength') ||
+              serviceName.includes('conditioning') ||
+              serviceName.includes('s&c') ||
+              serviceName.includes('fitness') ||
+              serviceName.includes('training') ||
+              serviceDesignation.includes('s&c') ||
+              serviceDesignation.includes('coach')
+            );
+          }
+          return true;
+        });
+        
+        const allCenterServices = filteredServices.map((service) => ({
           ...service,
           isPackage: packageServiceIdsSet.has(service._id),
         }));
         setServices(allCenterServices);
-        console.log('✅ Services state updated with all center services:', allCenterServices.length);
+        console.log('✅ Services state updated with filtered center services:', allCenterServices.length);
       } else {
         console.log('⚠️ No services found - response structure:', {
           hasResponse: !!response,
@@ -731,13 +830,45 @@ const BookAppointmentScreen = ({ navigation }) => {
       console.log('📦 Fresh packages fetched:', currentUserPackages.length);
     }
 
-    // Tag services with package status
+    // Tag services with package status and filter by designation
     const packageServiceIds = new Set(currentUserPackages);
     console.log('📦 Package service IDs for tagging:', Array.from(packageServiceIds));
     console.log('📦 Total package service IDs:', packageServiceIds.size);
+    console.log('👨⚕️ Filtering services by designation:', selectedConsultantType);
 
-    // Dashboard behavior: show all center services, regardless of consultant selection.
-    const taggedServices = currentCenterServices.map((service) => {
+    // Filter services based on designation (similar to ServiceSelectionModal)
+    const filteredServices = currentCenterServices.filter((service) => {
+      const serviceName = service.name?.toLowerCase() || '';
+      const serviceDesignation = service.designation?.toLowerCase() || '';
+
+      if (selectedConsultantType === 'Physiotherapist') {
+        // Physiotherapy services typically include these keywords
+        return (
+          serviceName.includes('physiotherapy') ||
+          serviceName.includes('physio') ||
+          serviceName.includes('consultation') ||
+          serviceName.includes('assessment') ||
+          serviceDesignation.includes('physiotherapist') ||
+          serviceDesignation === '' ||
+          !serviceDesignation
+        );
+      } else if (selectedConsultantType === 'SNC_Coach') {
+        // S&C Coach services
+        return (
+          serviceName.includes('strength') ||
+          serviceName.includes('conditioning') ||
+          serviceName.includes('s&c') ||
+          serviceName.includes('fitness') ||
+          serviceName.includes('training') ||
+          serviceDesignation.includes('s&c') ||
+          serviceDesignation.includes('coach')
+        );
+      }
+      return true;
+    });
+
+    // Dashboard behavior: show filtered center services based on designation
+    const taggedServices = filteredServices.map((service) => {
       const isPackage = packageServiceIds.has(service._id);
       console.log(`🏷️ Service "${service.name}"`);
       console.log(`   🆔 Service ID: ${service._id}`);
@@ -832,6 +963,49 @@ const BookAppointmentScreen = ({ navigation }) => {
         <View style={{ padding: 20 }}>
           <View style={[twStyles['mb-32']]}>
             <SessionTypeSelector sessionType={sessionType} onSessionTypeChange={setSessionType} />
+          </View>
+
+          {/* Consultant Type Selection */}
+          <View style={[twStyles['mb-32']]}>
+            <H3Text style={{ marginBottom: 8, fontFamily: fonts.dmSans.bold }}>
+              Consultant Type
+            </H3Text>
+            <SmallText style={{ marginBottom: 12, color: colors.tertiary }}>
+              Choose the type of consultant
+            </SmallText>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              {CONSULTANT_TYPES.map((type) => {
+                const isSelected = selectedConsultantType === type.value;
+                return (
+                  <TouchableOpacity
+                    key={type.id}
+                    style={{
+                      flex: 1,
+                      paddingVertical: 14,
+                      paddingHorizontal: 16,
+                      borderRadius: 12,
+                      borderWidth: 2,
+                      borderColor: isSelected ? '#DDFE71' : '#E5E7EB',
+                      backgroundColor: isSelected ? '#F7FEE7' : colors.white,
+                      alignItems: 'center',
+                    }}
+                    onPress={() => setSelectedConsultantType(type.value)}
+                    activeOpacity={0.7}
+                  >
+                    <BodyText
+                      style={{
+                        fontSize: 14,
+                        fontWeight: '600',
+                        color: isSelected ? colors.primary : colors.secondary,
+                        fontFamily: fonts.dmSans.medium,
+                      }}
+                    >
+                      {type.label}
+                    </BodyText>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
 
           <View style={[twStyles['mb-32']]}>
@@ -973,6 +1147,7 @@ const BookAppointmentScreen = ({ navigation }) => {
                 selectedServiceId={selectedService?._id}
                 initialSelectedDate={selectedDate}
                 deliveryMode={sessionType === 'online' ? 'ONLINE' : 'IN_PERSON'}
+                designation={selectedConsultantType}
               />
             </View>
           )}
@@ -1423,7 +1598,7 @@ const BookAppointmentScreen = ({ navigation }) => {
                           setConsultantSheetVisible(false);
                           setIsLoadingServices(true);
 
-                          // Show all center services with package tagging
+                          // Show filtered center services with package tagging based on designation
                           const currentUserPackages =
                             userPackages.length > 0
                               ? userPackages
@@ -1433,11 +1608,41 @@ const BookAppointmentScreen = ({ navigation }) => {
                             currentUserPackages,
                           );
                           const packageServiceIds = new Set(currentUserPackages);
-                          const allCenterServices = centerServices.map((service) => ({
+                          
+                          // Filter services by designation
+                          const filteredServices = centerServices.filter((service) => {
+                            const serviceName = service.name?.toLowerCase() || '';
+                            const serviceDesignation = service.designation?.toLowerCase() || '';
+
+                            if (selectedConsultantType === 'Physiotherapist') {
+                              return (
+                                serviceName.includes('physiotherapy') ||
+                                serviceName.includes('physio') ||
+                                serviceName.includes('consultation') ||
+                                serviceName.includes('assessment') ||
+                                serviceDesignation.includes('physiotherapist') ||
+                                serviceDesignation === '' ||
+                                !serviceDesignation
+                              );
+                            } else if (selectedConsultantType === 'SNC_Coach') {
+                              return (
+                                serviceName.includes('strength') ||
+                                serviceName.includes('conditioning') ||
+                                serviceName.includes('s&c') ||
+                                serviceName.includes('fitness') ||
+                                serviceName.includes('training') ||
+                                serviceDesignation.includes('s&c') ||
+                                serviceDesignation.includes('coach')
+                              );
+                            }
+                            return true;
+                          });
+                          
+                          const allCenterServices = filteredServices.map((service) => ({
                             ...service,
                             isPackage: packageServiceIds.has(service._id),
                           }));
-                          console.log('👥 All center services tagged:', allCenterServices.length);
+                          console.log('👥 Filtered center services tagged:', allCenterServices.length);
                           setServices([...allCenterServices]);
                           setIsLoadingServices(false);
 
