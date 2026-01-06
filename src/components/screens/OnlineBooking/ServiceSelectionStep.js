@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { H2Text, H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
@@ -16,7 +11,7 @@ import ServiceSelectionModal from './ServiceSelectionModal';
 
 const CONSULTANT_TYPES = [
   { id: 'physiotherapist', label: 'Physiotherapist', value: 'Physiotherapist' },
-  { id: 'snc_coach', label: 'S&C Coach', value: 'S&C Coach' },
+  { id: 'snc_coach', label: 'S&C Coach', value: 'SNC_Coach' },
 ];
 
 const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
@@ -41,7 +36,18 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
       setLoading(true);
       setError(null);
 
-      const data = await executeQuery(GET_ONLINE_SERVICES, { centerId: null }, { isPublicQuery: true });
+      let variables = { centerId: null };
+
+      try {
+        const storedCenterId = await AsyncStorage.getItem('centerId');
+        if (storedCenterId) {
+          variables = { centerId: [storedCenterId] };
+        }
+      } catch (storageError) {
+        console.log('Error reading centerId from AsyncStorage, using null:', storageError);
+      }
+
+      const data = await executeQuery(GET_ONLINE_SERVICES, variables);
 
       if (data?.services) {
         // Filter for online services
@@ -49,7 +55,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
           (service) =>
             service.allowOnlineBooking === true &&
             service.allowOnlineDelivery === true &&
-            service.isPrePaid !== true
+            service.isPrePaid !== true,
         );
         setServices(onlineServices);
       }
@@ -71,7 +77,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
 
   const handleContinue = () => {
     if (selectedService) {
-      onServiceSelect(selectedService);
+      onServiceSelect(selectedService, selectedConsultantType);
     }
   };
 
@@ -147,9 +153,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
             <View style={styles.serviceDropdownContent}>
               {selectedService ? (
                 <View style={styles.selectedServiceInfo}>
-                  <BodyText style={styles.selectedServiceName}>
-                    {selectedService.name}
-                  </BodyText>
+                  <BodyText style={styles.selectedServiceName}>{selectedService.name}</BodyText>
                   <SmallText style={styles.selectedServiceDetails}>
                     {selectedService.duration} minutes • ₹{selectedService.price || 0}
                   </SmallText>
@@ -164,11 +168,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
       </ScrollView>
 
       <View style={styles.footer}>
-        <PrimaryButton
-          title="Continue"
-          onPress={handleContinue}
-          disabled={!selectedService}
-        />
+        <PrimaryButton title="Continue" onPress={handleContinue} disabled={!selectedService} />
       </View>
 
       {/* Service Selection Modal */}

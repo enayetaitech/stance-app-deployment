@@ -15,7 +15,7 @@ import { executeQuery } from '../../../utils/network';
 import { GET_ORGANIZATION_AVAILABILITY } from '../../../utils/queries';
 import ConsultantSelectionModal from './ConsultantSelectionModal';
 
-const ConsultantSlotSelectionStep = ({ service, organizationId, onSlotSelect }) => {
+const ConsultantSlotSelectionStep = ({ service, designation, organizationId, onSlotSelect }) => {
   const [availableDates, setAvailableDates] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [allTimeSlots, setAllTimeSlots] = useState([]); // All slots from API
@@ -121,7 +121,7 @@ const ConsultantSlotSelectionStep = ({ service, organizationId, onSlotSelect }) 
             startDate: Math.floor(startOfDay.getTime() / 1000),
             endDate: Math.floor(endOfDay.getTime() / 1000),
             serviceDuration: service.duration,
-            designation: 'Physiotherapist',
+            designation: designation || 'Physiotherapist',
           },
         },
         { isPublicQuery: true },
@@ -133,7 +133,7 @@ const ConsultantSlotSelectionStep = ({ service, organizationId, onSlotSelect }) 
       const uniqueConsultants = consultants.map((c) => ({
         consultantId: c.consultantId,
         consultantName: c.consultantName,
-        designation: c.designation || 'Physiotherapist',
+        designation: c.designation || designation || 'Physiotherapist',
       }));
       setAvailableConsultants(uniqueConsultants);
 
@@ -253,7 +253,7 @@ const ConsultantSlotSelectionStep = ({ service, organizationId, onSlotSelect }) 
     }
     return {
       name: selectedConsultant.consultantName,
-      subtitle: selectedConsultant.designation || 'Physiotherapist',
+      subtitle: selectedConsultant.designation || designation || 'Physiotherapist',
     };
   };
 
