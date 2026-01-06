@@ -6,7 +6,7 @@ import { H2Text, H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
 import { colors } from '../../../theme/colors';
 import { executeQuery } from '../../../utils/network';
-import { GET_ONLINE_SERVICES } from '../../../utils/queries';
+import { GET_ONLINE_SERVICES, GET_ALL_APPOINTMENTS } from '../../../utils/queries';
 import ServiceSelectionModal from './ServiceSelectionModal';
 
 const CONSULTANT_TYPES = [
@@ -21,10 +21,65 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showServiceModal, setShowServiceModal] = useState(false);
+  const [isNewUser, setIsNewUser] = useState(true); // Default to new user, will check appointments
 
   useEffect(() => {
     loadServices();
+    checkIfNewUser();
   }, []);
+
+  const checkIfNewUser = async () => {
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (!userDataString) {
+        setIsNewUser(true);
+        return;
+      }
+
+      const userData = JSON.parse(userDataString);
+      const patientId = userData?.user?._id;
+
+      if (!patientId) {
+        setIsNewUser(true);
+        return;
+      }
+
+      // Check if patient has any previous appointments
+      const currentDate = new Date();
+      const startDate = new Date(
+        currentDate.getFullYear() - 20,
+        currentDate.getMonth(),
+        currentDate.getDate(),
+      );
+      const endDate = new Date(
+        currentDate.getFullYear() + 20,
+        currentDate.getMonth(),
+        currentDate.getDate(),
+      );
+
+      const payload = {
+        filter: {
+          startDate: startDate.getTime(),
+          endDate: endDate.getTime(),
+          eventType: 'APPOINTMENT',
+          attendees: [patientId],
+        },
+        pagination: {
+          limit: 1, // Only need to check if any exist
+        },
+      };
+
+      const data = await executeQuery(GET_ALL_APPOINTMENTS, payload, { isPublicQuery: true });
+
+      // If patient has any appointments, they are an existing user
+      const hasAppointments = data?.events?.data && data.events.data.length > 0;
+      setIsNewUser(!hasAppointments);
+    } catch (err) {
+      console.error('Error checking user status:', err);
+      // Default to new user if check fails
+      setIsNewUser(true);
+    }
+  };
 
   // Reset selected service when consultant type changes
   useEffect(() => {
@@ -114,7 +169,14 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
           <SmallText style={styles.sectionSubtitle}>Choose the type of consultant</SmallText>
 
           <View style={styles.consultantTypeContainer}>
-            {CONSULTANT_TYPES.map((type) => {
+            {CONSULTANT_TYPES.filter((type) => {
+              // For new users, only show Physiotherapist option
+              if (isNewUser) {
+                return type.value === 'Physiotherapist';
+              }
+              // For existing users, show all options
+              return true;
+            }).map((type) => {
               const isSelected = selectedConsultantType === type.value;
               return (
                 <TouchableOpacity
