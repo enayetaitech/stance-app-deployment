@@ -11,12 +11,13 @@ import { PrimaryButton } from '../ui-atoms/Buttons';
 import { Card } from '../ui-atoms/Card';
 import { ErrorCard } from '../ui-molecules/ErrorCard';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
+import SessionTypeModal from '../ui-molecules/SessionTypeModal';
 import { Ionicons } from '@expo/vector-icons';
 import { getGoalSets } from '../../utils/network';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
-import { PROFILE_IMAGE } from '../../utils/constants';
+import { PROFILE_IMAGE, DEFAULT_ORGANIZATION_ID } from '../../utils/constants';
 
 /**
  * StatusFilter - Filter button component
@@ -56,6 +57,7 @@ const HomeTab = ({ navigation }) => {
   const [goalSets, setGoalSets] = useState([]);
   const [userData, setUserData] = useState(null);
   const [error, setError] = useState(null);
+  const [showSessionTypeModal, setShowSessionTypeModal] = useState(false);
   const filterScrollRef = useRef(null);
   const filterPositions = useRef({}).current;
 
@@ -92,8 +94,25 @@ const HomeTab = ({ navigation }) => {
   };
 
   const handleBookAppointment = () => {
-    navigation.navigate('BookAppointment');
-    // navigation.navigate('BookingConfirmation', { appointmentId: '680ed5811a5535be1b725488' });
+    setShowSessionTypeModal(true);
+  };
+
+  const handleInPersonSelect = () => {
+    setShowSessionTypeModal(false);
+
+    // Get patient and organization info from stored data
+    const patientId = userData?.user?._id || '';
+    const organizationId = userData?.user?.profileData?.organization?._id || DEFAULT_ORGANIZATION_ID;
+
+    navigation.navigate('InPersonBookingFlow', {
+      patientId,
+      organizationId,
+    });
+  };
+
+  const handleOnlineSelect = () => {
+    setShowSessionTypeModal(false);
+    navigation.navigate('OnlineBookingFlow');
   };
 
   const handleGoalPress = (goal) => {
@@ -282,6 +301,13 @@ const HomeTab = ({ navigation }) => {
           />
         </ScrollView>
       </View>
+
+      <SessionTypeModal
+        visible={showSessionTypeModal}
+        onClose={() => setShowSessionTypeModal(false)}
+        onSelectInPerson={handleInPersonSelect}
+        onSelectOnline={handleOnlineSelect}
+      />
     </GradientLayout>
   );
 };
