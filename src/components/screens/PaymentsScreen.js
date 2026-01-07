@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { H2Text, H3Text } from '../ui-atoms/Typography';
@@ -10,35 +11,40 @@ import { colors } from '../../theme/colors';
 import { SAMPLE_SAVED_PAYMENT_METHODS } from '../../utils/constants';
 import { twStyles } from '../../theme/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getUserInvoices, generateInvoicePDF } from '../../utils/network';
+import { getUserInvoices, generateInvoicePDF, getUserAdvances } from '../../utils/network';
 import { downloadInvoicePDF } from '../../utils/pdfDownload';
 
 const PaymentsScreen = () => {
   const [invoices, setInvoices] = useState([]);
+  const [advances, setAdvances] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [advancesLoading, setAdvancesLoading] = useState(true);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
 
   useEffect(() => {
-    loadInvoices();
+    loadData();
   }, []);
+
+  const loadData = async () => {
+    const userData = await getUserData();
+    const patientId = userData?.user?._id;
+    if (patientId) {
+      loadInvoices(patientId);
+      loadAdvances(patientId);
+    } else {
+      setLoading(false);
+      setAdvancesLoading(false);
+    }
+  };
 
   const getUserData = async () => {
     const userDataString = await AsyncStorage.getItem('userData');
     return JSON.parse(userDataString);
   };
 
-  const loadInvoices = async () => {
+  const loadInvoices = async (patientId) => {
     try {
       setLoading(true);
-      const userData = await getUserData();
-      const patientId = userData?.user?._id;
-
-      if (!patientId) {
-        console.log('No patient ID found');
-        setLoading(false);
-        return;
-      }
-
       const response = await getUserInvoices(patientId);
       const invoicesData = response?.invoices?.data || [];
       setInvoices(invoicesData);
@@ -47,6 +53,19 @@ const PaymentsScreen = () => {
       Alert.alert('Error', 'Failed to load payment history. Please try again.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadAdvances = async (patientId) => {
+    try {
+      setAdvancesLoading(true);
+      const response = await getUserAdvances(patientId);
+      const advancesData = response?.advances?.data || [];
+      setAdvances(advancesData);
+    } catch (error) {
+      console.error('Error loading advances:', error);
+    } finally {
+      setAdvancesLoading(false);
     }
   };
 
@@ -134,25 +153,56 @@ const PaymentsScreen = () => {
 
     return {
       title: paymentMode,
-      description: `INR ${Number(invoice.amount || 0).toLocaleString('en-IN')}`,
-      subtitle: formatDate(invoice.createdAt),
+      description: formatDate(invoice.createdAt),
       rightElement: (
-        <TouchableOpacity
-          onPress={() => handleDownloadInvoice(invoice)}
-          disabled={isDownloading}
-          style={styles.downloadButton}
-        >
-          {isDownloading ? (
-            <ActivityIndicator size="small" color={colors.primary} />
-          ) : (
-            <Ionicons name="download-outline" size={20} color={colors.primary} />
-          )}
-        </TouchableOpacity>
+        <View style={styles.rightContainer}>
+          <H3Text style={styles.amountText}>
+            INR {Number(invoice.amount || 0).toLocaleString('en-IN')}
+          </H3Text>
+          <TouchableOpacity
+            onPress={() => handleDownloadInvoice(invoice)}
+            disabled={isDownloading}
+            style={styles.downloadButton}
+          >
+            {isDownloading ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Ionicons name="download-outline" size={20} color={colors.primary} />
+            )}
+          </TouchableOpacity>
+        </View>
       ),
     };
   };
 
   const paymentHistoryItems = invoices.map(transformInvoiceToPaymentHistory);
+
+  // Calculate total package balance from all advances
+  const getTotalPackageBalance = () => {
+    return advances.reduce((total, advanceData) => {
+      return total + (advanceData.currentBalance || 0);
+    }, 0);
+  };
+
+  // Transform advances to package balance items for display
+  const transformAdvanceToBalanceItem = (advanceData) => {
+    const advance = advanceData.advance;
+    const paymentMode = advance?.receipt?.payment?.mode || 'CASH';
+
+    return {
+      title: paymentMode,
+      description: formatDate(advance?.createdAt),
+      rightElement: (
+        <H3Text style={styles.amountText}>
+          INR {Number(advanceData.currentBalance || 0).toLocaleString('en-IN')}
+        </H3Text>
+      ),
+    };
+  };
+
+  const packageBalanceItems = advances
+    .filter(advanceData => advanceData.currentBalance > 0)
+    .map(transformAdvanceToBalanceItem);
 
   const handleAddPaymentMethod = () => {
     console.log('Adding new payment method...');
@@ -172,6 +222,29 @@ const PaymentsScreen = () => {
             <MultipleInfoCard items={SAMPLE_SAVED_PAYMENT_METHODS} />
           </View>
 
+          {/* Package Balance Card */}
+          <View style={styles.section}>
+            <View style={styles.balanceHeader}>
+              <H3Text style={styles.balanceTitle}>Package Balance</H3Text>
+              <H2Text style={styles.balanceAmount}>
+                INR {Number(getTotalPackageBalance()).toLocaleString('en-IN')}
+              </H2Text>
+            </View>
+            {advancesLoading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={colors.primary} />
+              </View>
+            ) : packageBalanceItems.length > 0 ? (
+              <MultipleInfoCard items={packageBalanceItems} />
+            ) : (
+              <View style={styles.emptyContainer}>
+                <Ionicons name="wallet-outline" size={48} color={colors.borderGradient?.start || '#ccc'} />
+                <H3Text style={styles.emptyText}>No package balance</H3Text>
+              </View>
+            )}
+          </View>
+
+          {/* Previous Payments Card */}
           <View style={styles.section}>
             <H3Text style={styles.sectionTitle}>Previous Payments</H3Text>
             {loading ? (
@@ -213,6 +286,21 @@ const styles = StyleSheet.create({
     color: colors.primary,
     marginBottom: 16,
   },
+  balanceHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  balanceTitle: {
+    fontSize: 20,
+    color: colors.primary,
+  },
+  balanceAmount: {
+    fontSize: 18,
+    color: colors.primary,
+    fontWeight: '600',
+  },
   footer: {
     backgroundColor: '#FFFFFF',
     paddingVertical: 16,
@@ -228,6 +316,15 @@ const styles = StyleSheet.create({
     padding: 8,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  rightContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  amountText: {
+    fontSize: 14,
+    color: colors.primary,
+    fontWeight: '500',
   },
   loadingContainer: {
     padding: 40,

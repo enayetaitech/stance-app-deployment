@@ -1220,6 +1220,66 @@ export const GET_ADVANCES = `
   }
 `;
 
+// Get invoices query
+export const GET_INVOICES = `
+  query Invoices(
+    $filter: InvoiceFilter!
+    $search: String
+    $pagination: CursorPaginationInput
+    $sort: InvoiceSortInput
+  ) {
+    invoices(
+      filter: $filter
+      search: $search
+      pagination: $pagination
+      sort: $sort
+    ) {
+      data {
+        _id
+        seqNo
+        amount
+        status
+        createdAt
+        updatedAt
+        payment {
+          ... on Payment {
+            _id
+            mode
+            type
+            razorpayPaymentId
+            transactionId
+            status
+          }
+          ... on Payments {
+            payments {
+              _id
+              mode
+              type
+              razorpayPaymentId
+              transactionId
+              status
+            }
+          }
+        }
+      }
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
+      }
+    }
+  }
+`;
+
+// Generate invoice PDF on demand query
+export const GENERATE_INVOICE_PDF_ON_DEMAND = `
+  query GenerateInvoicePDFOnDemand($invoiceId: ObjectID!) {
+    generateInvoicePDFOnDemand(invoiceId: $invoiceId)
+  }
+`;
+
 // Update Patient Mutation
 export const UPDATE_PATIENT_MUTATION = `
   mutation UpdatePatient($id: ObjectID!, $input: UpdatePatient!) {
