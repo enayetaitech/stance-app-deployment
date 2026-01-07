@@ -241,7 +241,14 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
           </SmallText>
 
           <View style={styles.consultantTypeContainer}>
-            {CONSULTANT_TYPES.map((type) => {
+            {CONSULTANT_TYPES.filter((type) => {
+              // For new users, only show Physiotherapist option
+              if (isNewUser) {
+                return type.value === 'Physiotherapist';
+              }
+              // For existing users, show all options
+              return true;
+            }).map((type) => {
               const isSelected = selectedConsultantType === type.value;
               return (
                 <TouchableOpacity
