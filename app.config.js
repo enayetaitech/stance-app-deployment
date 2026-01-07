@@ -1,53 +1,57 @@
 module.exports = ({ config }) => {
   return {
     ...config,
-    "name": "stance",
-    "slug": "stance",
-    "version": "0.0.1",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+    name: 'stance',
+    slug: 'stance',
+    version: '0.0.1',
+    orientation: 'portrait',
+    icon: './assets/icon.png',
+    userInterfaceStyle: 'light',
+    newArchEnabled: true,
+    splash: {
+      image: './assets/splash-icon.png',
+      resizeMode: 'contain',
+      backgroundColor: '#ffffff',
     },
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.stance.health",
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
-      }
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+    ios: {
+      supportsTablet: true,
+      bundleIdentifier: 'com.stance.health',
+      infoPlist: {
+        ITSAppUsesNonExemptEncryption: false,
       },
-      "package": "com.stance.health"
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
+    android: {
+      adaptiveIcon: {
+        foregroundImage: './assets/adaptive-icon.png',
+        backgroundColor: '#ffffff',
+      },
+      package: 'com.stance.health',
     },
-    "fonts": {
-      "DMSans-Regular": "./assets/fonts/dmsans/DMSans-Regular.ttf",
-      "DMSans-Medium": "./assets/fonts/dmsans/DMSans-Medium.ttf",
-      "DMSans-Semi": "./assets/fonts/dmsans/DMSans-Semi.ttf",
-      "DMSans-Bold": "./assets/fonts/dmsans/DMSans-Bold.ttf",
-      "Unbounded-Regular": "./assets/fonts/unbounded/Unbounded-Regular.ttf",
-      "Unbounded-Medium": "./assets/fonts/unbounded/Unbounded-Medium.ttf",
-      "Unbounded-Semi": "./assets/fonts/unbounded/Unbounded-Semi.ttf",
-      "Unbounded-Bold": "./assets/fonts/unbounded/Unbounded-Bold.ttf"
+    web: {
+      favicon: './assets/favicon.png',
     },
-    "extra": {
-      "eas": {
-        "projectId": "b5266fbe-4b43-4032-a6b4-60a146e0ccf0"
+    fonts: {
+      'DMSans-Regular': './assets/fonts/dmsans/DMSans-Regular.ttf',
+      'DMSans-Medium': './assets/fonts/dmsans/DMSans-Medium.ttf',
+      'DMSans-Semi': './assets/fonts/dmsans/DMSans-Semi.ttf',
+      'DMSans-Bold': './assets/fonts/dmsans/DMSans-Bold.ttf',
+      'Unbounded-Regular': './assets/fonts/unbounded/Unbounded-Regular.ttf',
+      'Unbounded-Medium': './assets/fonts/unbounded/Unbounded-Medium.ttf',
+      'Unbounded-Semi': './assets/fonts/unbounded/Unbounded-Semi.ttf',
+      'Unbounded-Bold': './assets/fonts/unbounded/Unbounded-Bold.ttf',
+    },
+    extra: {
+      eas: {
+        projectId: 'b5266fbe-4b43-4032-a6b4-60a146e0ccf0',
       },
       // API Key for public GraphQL operations (matches stance-booking)
       // Set this via environment variable: EXPO_PUBLIC_API_KEY
-      "apiKey": process.env.EXPO_PUBLIC_API_KEY || ""
+      apiKey: process.env.EXPO_PUBLIC_API_KEY || '',
+      // API URL for GraphQL endpoint
+      // For local dev: EXPO_PUBLIC_API_URL=http://localhost:4000/graphql
+      // Or use your local IP: EXPO_PUBLIC_API_URL=http://192.168.0.71:4000/graphql
+      apiUrl: process.env.EXPO_PUBLIC_API_URL || 'https://devapi.stance.health/graphql',
     },
-    "owner": "healthflex"
-  }
-}
+    owner: 'healthflex',
+  };
+};

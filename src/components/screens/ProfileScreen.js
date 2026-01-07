@@ -60,10 +60,10 @@ const ProfileScreen = ({ navigation }) => {
         'organizationId',
         'userData',
       ]);
-      // Navigate to login screen
+      // Navigate to phone verification screen
       navigation.reset({
         index: 0,
-        routes: [{ name: 'Login' }],
+        routes: [{ name: 'PhoneVerification' }],
       });
     } catch (error) {
       console.log('Error during logout:', error);
