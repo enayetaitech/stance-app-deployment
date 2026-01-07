@@ -176,13 +176,25 @@ const BookUserFormScreen = () => {
       Alert.alert('Success', 'Profile created successfully!', [
         {
           text: 'OK',
-          onPress: () => {
-            // Navigate to main tabs or user details screen
-            if (patient.profileData?.firstName) {
-              navigation.navigate('MainTabs');
-            } else {
-              navigation.navigate('UserDetails');
+          onPress: async () => {
+            try {
+              // Clear any auth/session data so the user must login again
+              await AsyncStorage.multiRemove([
+                'token',
+                'refreshToken',
+                'centerId',
+                'organizationId',
+                'userData',
+              ]);
+            } catch (e) {
+              console.log('Error clearing auth data after registration:', e);
             }
+
+            // Force user back to Login; they need to login again after registration
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'Login' }],
+            });
           },
         },
       ]);
