@@ -13,7 +13,7 @@ import { colors } from '../../theme/colors';
 
 const { height: screenHeight } = Dimensions.get('window');
 
-const SessionTypeModal = ({ visible, onClose, onSelectInPerson, onSelectOnline }) => {
+const SessionTypeModal = ({ visible, onClose, onSelectInPerson, onSelectOnline, hideInPerson = false }) => {
   const handleInPersonPress = () => {
     onSelectInPerson();
   };
@@ -44,23 +44,25 @@ const SessionTypeModal = ({ visible, onClose, onSelectInPerson, onSelectOnline }
               {/* Options */}
               <View style={styles.optionsContainer}>
                 {/* In Person Option */}
-                <TouchableOpacity
-                  style={styles.optionCard}
-                  onPress={handleInPersonPress}
-                  activeOpacity={0.7}
-                >
-                  <View style={styles.optionContent}>
-                    <View style={styles.iconContainer}>
-                      <Ionicons name="business-outline" size={24} color={colors.primary} />
+                {!hideInPerson && (
+                  <TouchableOpacity
+                    style={styles.optionCard}
+                    onPress={handleInPersonPress}
+                    activeOpacity={0.7}
+                  >
+                    <View style={styles.optionContent}>
+                      <View style={styles.iconContainer}>
+                        <Ionicons name="business-outline" size={24} color={colors.primary} />
+                      </View>
+                      <View style={styles.textContainer}>
+                        <BodyText style={styles.optionTitle}>In Person</BodyText>
+                        <SmallText style={styles.optionDescription}>
+                          Visit our clinic for your session
+                        </SmallText>
+                      </View>
                     </View>
-                    <View style={styles.textContainer}>
-                      <BodyText style={styles.optionTitle}>In Person</BodyText>
-                      <SmallText style={styles.optionDescription}>
-                        Visit our clinic for your session
-                      </SmallText>
-                    </View>
-                  </View>
-                </TouchableOpacity>
+                  </TouchableOpacity>
+                )}
 
                 {/* Online Option */}
                 <TouchableOpacity

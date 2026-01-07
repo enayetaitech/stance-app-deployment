@@ -111,6 +111,7 @@ const SupportTab = ({ navigation }) => {
         onClose={() => setShowSessionTypeModal(false)}
         onSelectInPerson={handleInPersonSelect}
         onSelectOnline={handleOnlineSelect}
+        hideInPerson={true}
       />
     </GradientLayout>
   );
