@@ -32,8 +32,10 @@ import {
 } from './queries';
 import { DEFAULT_ORGANIZATION_ID, DEFAULT_CENTER_ID, API_KEY } from './constants';
 
-// const BASE_URL = 'http://192.168.0.71:4000/graphql';
-const BASE_URL = 'https://devapi.stance.health/graphql';
+// Use environment variable for API URL, fallback to dev API
+// For local development, set EXPO_PUBLIC_API_URL=http://localhost:4000/graphql
+// Or use your local IP: EXPO_PUBLIC_API_URL=http://192.168.0.71:4000/graphql
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://devapi.stance.health/graphql';
 
 // Create Apollo Client instance
 const client = new ApolloClient({
@@ -84,8 +86,8 @@ const handleLogout = async () => {
       'organizationId',
       'userData',
     ]);
-    // Navigate to login screen
-    navigate('Login');
+    // Navigate to phone verification screen
+    navigate('PhoneVerification');
   } catch (error) {
     console.log('Error during logout:', error);
   }
@@ -134,8 +136,9 @@ const refreshToken = async () => {
 // Includes x-api-key header like stance-booking mobile routes
 const getOrgHeaders = async () => {
   try {
-    const centerId = await AsyncStorage.getItem('centerId') || DEFAULT_CENTER_ID;
-    const organizationId = await AsyncStorage.getItem('organizationId') || DEFAULT_ORGANIZATION_ID;
+    const centerId = (await AsyncStorage.getItem('centerId')) || DEFAULT_CENTER_ID;
+    const organizationId =
+      (await AsyncStorage.getItem('organizationId')) || DEFAULT_ORGANIZATION_ID;
 
     const headers = {
       'x-center-id': centerId,
@@ -156,8 +159,9 @@ const getOrgHeaders = async () => {
 const getHeaders = async () => {
   try {
     const token = await AsyncStorage.getItem('token');
-    const centerId = await AsyncStorage.getItem('centerId') || DEFAULT_CENTER_ID;
-    const organizationId = await AsyncStorage.getItem('organizationId') || DEFAULT_ORGANIZATION_ID;
+    const centerId = (await AsyncStorage.getItem('centerId')) || DEFAULT_CENTER_ID;
+    const organizationId =
+      (await AsyncStorage.getItem('organizationId')) || DEFAULT_ORGANIZATION_ID;
 
     const headers = {
       Authorization: `Bearer ${token}`,
@@ -187,8 +191,8 @@ export const executeMutation = async (mutation, variables = {}, options = {}) =>
     mutationString.includes('verifyOTP') ||
     mutationString.includes('sendEmailOTP') ||
     mutationString.includes('verifyEmailOTP');
-  
-  const isPublicMutation = 
+
+  const isPublicMutation =
     mutationString.includes('createPatient') ||
     mutationString.includes('CreatePatient') ||
     options.skipAuth === true;
@@ -248,12 +252,12 @@ export const executeQuery = async (query, variables = {}, options = {}) => {
   // Skip headers for queries that don't require auth
   // Check the actual query string content
   const queryString = typeof query === 'string' ? query : '';
-  const isPublicQuery = 
-    queryString.includes('query Centers') || 
+  const isPublicQuery =
+    queryString.includes('query Centers') ||
     queryString.includes('query CheckPatientByPhone') ||
     queryString.includes('query PatientByPhone') ||
     options.skipAuth === true;
-  
+
   try {
     // For public queries, send org/center headers without auth token
     // For authenticated queries, send full headers with token
@@ -526,7 +530,7 @@ export const getUserAdvances = async (userId) => {
 export const getUserInvoices = async (patientId, options = {}) => {
   console.log('Fetching invoices for patientId:', patientId);
   const { limit = 100, cursor, direction = 'FORWARD' } = options;
-  
+
   const variables = {
     filter: { patient: patientId },
     pagination: {
