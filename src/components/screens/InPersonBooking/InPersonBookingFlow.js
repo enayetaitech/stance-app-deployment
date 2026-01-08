@@ -72,6 +72,7 @@ const InPersonBookingFlow = ({ navigation, route }) => {
       serviceDuration: data.serviceDuration,
       servicePrice: data.servicePrice,
       designation: data.designation,
+      isNewUser: data.isNewUser,
     }));
     setCurrentStep(STEPS.SLOT_SELECTION);
   };
