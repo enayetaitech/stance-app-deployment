@@ -5,7 +5,7 @@ import { H2Text, H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
 import { colors } from '../../../theme/colors';
 import { executeQuery } from '../../../utils/network';
-import { GET_CENTERS_QUERY, GET_SERVICES, GET_ALL_APPOINTMENTS } from '../../../utils/queries';
+import { GET_CENTERS_QUERY, GET_SERVICES, GET_APPOINTMENTS_SAFE } from '../../../utils/queries';
 import CenterSelectionModal from './CenterSelectionModal';
 import InPersonServiceSelectionModal from './InPersonServiceSelectionModal';
 
@@ -83,7 +83,7 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
         },
       };
 
-      const data = await executeQuery(GET_ALL_APPOINTMENTS, payload, { isPublicQuery: true });
+      const data = await executeQuery(GET_APPOINTMENTS_SAFE, payload, { skipAuth: true });
 
       // If patient has any appointments, they are an existing user
       const hasAppointments = data?.events?.data && data.events.data.length > 0;
@@ -163,6 +163,7 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
       serviceDuration: selectedService.duration,
       servicePrice: selectedService.bookingAmount || selectedService.price || 0,
       designation: backendDesignation,
+      isNewUser: isNewUser,
     });
   };
 

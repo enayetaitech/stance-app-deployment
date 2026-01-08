@@ -9,7 +9,7 @@ import { twStyles } from '../../theme/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const PaymentProcessingScreen = ({ navigation, route }) => {
-  const { amount, patientDetails, sessionType, selectedSlot, centerDetails, consultant } =
+  const { amount, patientDetails, sessionType, selectedSlot, centerDetails, consultant, serviceId, isNewUser } =
     route.params || {};
 
   const [isProcessing, setIsProcessing] = useState(false);
@@ -45,10 +45,15 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
         patient: userData.user._id,
         medium: sessionType === 'in-person' ? 'IN_PERSON' : 'ONLINE',
         center: centerDetails._id,
-        consultant: consultant?.id,
+        consultant: consultant?.id || null,
+        treatment: serviceId,
+        notes: '',
+        category: 'WEBSITE',
+        status: 'PRE_PAID',
+        visitType: isNewUser ? 'FIRST_VISIT' : 'FOLLOW_UP',
         event: {
-          startTime: new Date(selectedSlot.startTime).toISOString(),
-          endTime: new Date(selectedSlot.endTime).toISOString(),
+          startTime: new Date(selectedSlot.startTime).getTime(),
+          endTime: new Date(selectedSlot.endTime).getTime(),
         },
       };
 

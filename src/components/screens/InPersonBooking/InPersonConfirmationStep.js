@@ -66,10 +66,10 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
         center: bookingData.centerId,
         category: 'WEBSITE',
         status: 'BOOKED',
-        visitType: 'FOLLOW_UP',
+        visitType: bookingData.isNewUser ? 'FIRST_VISIT' : 'FOLLOW_UP',
         event: {
-          startTime: Math.floor(startTimeDate.getTime() / 1000),
-          endTime: Math.floor(endTimeDate.getTime() / 1000),
+          startTime: startTimeDate.getTime(),
+          endTime: endTimeDate.getTime(),
         },
       };
 

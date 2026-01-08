@@ -171,6 +171,7 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
       selectedSlot,
       centerDetails,
       consultant,
+      serviceId: serviceDetails?._id,
     });
   };
 
