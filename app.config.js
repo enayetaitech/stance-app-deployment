@@ -3,7 +3,7 @@ module.exports = ({ config }) => {
     ...config,
     name: 'stance',
     slug: 'stance',
-    version: '0.0.1',
+    version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
