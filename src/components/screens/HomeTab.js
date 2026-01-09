@@ -1,11 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prettier/prettier */
 import React, { useState, useRef, useEffect } from 'react';
-import { ScrollView, View, TouchableOpacity, Image, Alert } from 'react-native';
+import { ScrollView, View, TouchableOpacity, Image, Alert, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GoalCard } from '../ui-molecules/GoalCard';
 import GradientLayout from '../layouts/GradientLayout';
-import HealthChart from '../ui-molecules/HealthChart';
 import { H1Text, H2Text, H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import { Card } from '../ui-atoms/Card';
@@ -173,11 +172,6 @@ const HomeTab = ({ navigation }) => {
   const activeGoalSets = goalSets.filter((set) => set.status === 'IN_PROGRESS');
   const completedGoalSets = goalSets.filter((set) => set.status === 'COMPLETED');
 
-  // Sample data for the health chart
-  const strengthData = [110, 180, 140, 160, 200];
-  const flexibilityData = [200, 140, 200, 170, 140];
-  const monthLabels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
-
   // Build full name from first + last and clean to avoid duplicated punctuation
   const rawFullName = `${userData?.user?.profileData?.firstName || ''} ${
     userData?.user?.profileData?.lastName || ''
@@ -292,13 +286,16 @@ const HomeTab = ({ navigation }) => {
             </>
           )}
 
-          <HealthChart
-            data1={strengthData}
-            data2={flexibilityData}
-            labels={monthLabels}
-            title="Knee Extension: Seated (90)"
-            style={twStyles['mt-20']}
-          />
+          <View style={[twStyles['mt-20']]}>
+            <Card style={styles.chartCard}>
+              <View style={styles.comingSoonContainer}>
+                <H2Text style={styles.comingSoonText}>Coming Soon</H2Text>
+                <BodyText style={styles.comingSoonDescription}>
+                  We're working on bringing you detailed health charts and progress tracking. Check back soon!
+                </BodyText>
+              </View>
+            </Card>
+          </View>
         </ScrollView>
       </View>
 
@@ -311,5 +308,32 @@ const HomeTab = ({ navigation }) => {
     </GradientLayout>
   );
 };
+
+const styles = StyleSheet.create({
+  chartCard: {
+    padding: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 200,
+  },
+  comingSoonContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 20,
+  },
+  comingSoonText: {
+    color: colors.primary,
+    fontFamily: fonts.dmSans.medium,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  comingSoonDescription: {
+    color: colors.tertiary,
+    textAlign: 'center',
+    fontSize: 16,
+    lineHeight: 24,
+    paddingHorizontal: 20,
+  },
+});
 
 export default HomeTab;
