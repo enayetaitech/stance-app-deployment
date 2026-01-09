@@ -36,5 +36,5 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-/android
+# /android - REMOVED: We need to commit android folder to preserve targetSdkVersion settings
 /.idea
