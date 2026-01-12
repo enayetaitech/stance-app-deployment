@@ -5,7 +5,7 @@ module.exports = ({ config }) => {
     slug: 'stance',
     version: '1.0.0',
     orientation: 'portrait',
-    icon: './assets/icon.png',
+    icon: './assets/icon-new1024.png',
     userInterfaceStyle: 'light',
     newArchEnabled: true,
     splash: {
@@ -15,7 +15,7 @@ module.exports = ({ config }) => {
     },
     ios: {
       supportsTablet: true,
-      bundleIdentifier: 'com.stance.health',
+      bundleIdentifier: 'com.deftronin.stance.health',
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
       },
@@ -25,7 +25,7 @@ module.exports = ({ config }) => {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: '#ffffff',
       },
-      package: 'com.stance.health',
+      package: 'com.deftronin.stance.health',
     },
     web: {
       favicon: './assets/favicon.png',
