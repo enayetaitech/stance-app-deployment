@@ -9,7 +9,7 @@ module.exports = ({ config }) => {
     userInterfaceStyle: 'light',
     newArchEnabled: true,
     splash: {
-      image: './assets/splash-icon.png',
+      image: './assets/icon-new1024.png',
       resizeMode: 'contain',
       backgroundColor: '#ffffff',
     },
@@ -22,10 +22,10 @@ module.exports = ({ config }) => {
     },
     android: {
       adaptiveIcon: {
-        foregroundImage: './assets/adaptive-icon.png',
+        foregroundImage: './assets/icon-new1024.png',
         backgroundColor: '#ffffff',
       },
-      package: 'com.deftronin.stance.health',
+      package: 'com.stance.health',
     },
     web: {
       favicon: './assets/favicon.png',
