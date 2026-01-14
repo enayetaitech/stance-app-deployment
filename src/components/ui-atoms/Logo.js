@@ -12,7 +12,7 @@ export const Logo = ({ size = 'medium', style, ...props }) => {
   return (
     <View style={[twStyles.center, { width: logoSize, height: logoSize }, style]} {...props}>
       <Image
-        source={require('../../../assets/images/stance-logo-square.png')}
+        source={require('../../../assets/icon-new1024.png')}
         style={{ width: logoSize, height: logoSize }}
         resizeMode="contain"
       />
