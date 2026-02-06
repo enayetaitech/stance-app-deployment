@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
 import { PROFILE_IMAGE } from '../../utils/constants';
+import { getUserProfile } from '../../utils/network';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
 import { twStyles } from '../../theme/utils';
@@ -36,6 +37,17 @@ const ProfileScreen = ({ navigation }) => {
       if (userDataString) {
         const data = JSON.parse(userDataString);
         setUserData(data);
+
+        // Fetch fresh profile data from API to get consultant, centers etc.
+        const userId = data?.user?._id;
+        if (userId) {
+          const response = await getUserProfile(userId);
+          if (response?.user) {
+            const freshData = { ...data, user: { ...data.user, ...response.user, profileData: { ...data.user.profileData, ...response.user.profileData } } };
+            setUserData(freshData);
+            await AsyncStorage.setItem('userData', JSON.stringify(freshData));
+          }
+        }
       }
     } catch (error) {
       console.log('Error loading user data:', error);
@@ -47,6 +59,32 @@ const ProfileScreen = ({ navigation }) => {
     // dob is stored as timestamp in milliseconds
     const date = new Date(timestamp);
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  };
+
+  const calculateAge = (timestamp) => {
+    if (!timestamp) return 'N/A';
+    const birthDate = new Date(timestamp);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return `${age} years`;
+  };
+
+  const getConsultantName = () => {
+    const consultant = userData?.user?.profileData?.consultant;
+    if (!consultant?.profileData) return 'N/A';
+    const firstName = consultant.profileData.firstName || '';
+    const lastName = consultant.profileData.lastName || '';
+    return `${firstName} ${lastName}`.trim() || 'N/A';
+  };
+
+  const getCenterNames = () => {
+    const centers = userData?.user?.profileData?.centers;
+    if (!centers || centers.length === 0) return 'N/A';
+    return centers.map(c => c.name).filter(Boolean).join(', ') || 'N/A';
   };
 
   const handleLogout = async () => {
@@ -127,10 +165,17 @@ const ProfileScreen = ({ navigation }) => {
                   label="date of birth"
                 />
                 <DetailItem value={userData?.user?.phone || 'N/A'} label="phone" />
+                <DetailItem value={getConsultantName()} label="consultant" />
               </View>
               <View style={styles.statsColumn}>
                 <DetailItem value={userData?.user?.email || 'N/A'} label="email" />
                 <DetailItem value={userData?.user?.profileData?.gender || 'N/A'} label="gender" />
+                <DetailItem value={calculateAge(userData?.user?.profileData?.dob)} label="age" />
+              </View>
+            </View>
+            <View style={styles.statsGrid}>
+              <View style={{flex: 1}}>
+                <DetailItem value={getCenterNames()} label="centre" />
               </View>
             </View>
             {userData?.user?.profileData?.bio && (
