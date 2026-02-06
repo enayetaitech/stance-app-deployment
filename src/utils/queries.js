@@ -1644,3 +1644,114 @@ export const SEND_APPOINTMENT_EMAIL_MUTATION = `
     sendAppointmentEmail(input: $input)
   }
 `;
+
+// Preferred Timings
+export const GET_PREFERRED_TIMINGS = `
+  query GetPreferredTimings($userId: ObjectID!, $organizationId: ObjectID!) {
+    preferredTimings(userId: $userId, organizationId: $organizationId) {
+      _id
+      createdAt
+      isActive
+      startTime
+      endTime
+      isRecurring
+      priority
+      expiresAt
+      designation
+      recurrenceRule {
+        rrule
+        startDate
+        endDate
+      }
+      consultant {
+        _id
+        profileData {
+          ... on Consultant {
+            firstName
+            lastName
+          }
+        }
+      }
+      centers {
+        _id
+        name
+      }
+    }
+  }
+`;
+
+export const CREATE_PREFERRED_TIMING = `
+  mutation CreatePreferredTimingMutation(
+    $userId: ObjectID!
+    $organizationId: ObjectID!
+    $input: CreatePreferredTimingInput!
+  ) {
+    createPreferredTiming(
+      userId: $userId
+      organizationId: $organizationId
+      input: $input
+    ) {
+      _id
+      startTime
+      endTime
+      isRecurring
+      priority
+      expiresAt
+      consultant {
+        _id
+        profileData {
+          ... on Consultant {
+            firstName
+            lastName
+          }
+        }
+      }
+      centers {
+        _id
+        name
+      }
+    }
+  }
+`;
+
+export const DELETE_PREFERRED_TIMING = `
+  mutation DeletePreferredTiming($id: ObjectID!) {
+    deletePreferredTiming(id: $id)
+  }
+`;
+
+export const UPDATE_PREFERRED_TIMING = `
+  mutation UpdatePreferredTimingMutation(
+    $id: ObjectID!
+    $input: UpdatePreferredTimingInput!
+  ) {
+    updatePreferredTiming(id: $id, input: $input) {
+      _id
+      startTime
+      endTime
+      isRecurring
+      priority
+      expiresAt
+      designation
+      isActive
+      recurrenceRule {
+        rrule
+        startDate
+        endDate
+      }
+      consultant {
+        _id
+        profileData {
+          ... on Consultant {
+            firstName
+            lastName
+          }
+        }
+      }
+      centers {
+        _id
+        name
+      }
+    }
+  }
+`;

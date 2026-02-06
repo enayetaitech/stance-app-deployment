@@ -129,6 +129,11 @@ const ProfileScreen = ({ navigation }) => {
       leftElement: <Ionicons name="list-outline" size={20} color={colors.primary} />,
       onPress: () => navigation.navigate('Regimen'),
     },
+    {
+      title: 'Preferred Time',
+      leftElement: <Ionicons name="time-outline" size={20} color={colors.primary} />,
+      onPress: () => navigation.navigate('PreferredTime'),
+    },
   ];
 
   return (
