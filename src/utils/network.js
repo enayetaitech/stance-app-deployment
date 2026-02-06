@@ -29,6 +29,10 @@ import {
   PATIENT_BY_PHONE_QUERY,
   CREATE_PATIENT_MUTATION,
   GET_CENTERS_QUERY,
+  GET_PREFERRED_TIMINGS,
+  CREATE_PREFERRED_TIMING,
+  DELETE_PREFERRED_TIMING,
+  UPDATE_PREFERRED_TIMING,
 } from './queries';
 import { DEFAULT_ORGANIZATION_ID, DEFAULT_CENTER_ID, API_KEY } from './constants';
 
@@ -611,5 +615,31 @@ export const updatePatient = async (patientId, input) => {
   return executeMutation(UPDATE_PATIENT_MUTATION, {
     id: patientId,
     input,
+  });
+};
+
+// Preferred Timings
+export const getPreferredTimings = async (userId, organizationId) => {
+  return executeQuery(GET_PREFERRED_TIMINGS, { userId, organizationId });
+};
+
+export const createPreferredTiming = async (userId, organizationId, input) => {
+  return executeMutation(CREATE_PREFERRED_TIMING, { userId, organizationId, input });
+};
+
+export const deletePreferredTiming = async (id) => {
+  return executeMutation(DELETE_PREFERRED_TIMING, { id });
+};
+
+export const updatePreferredTiming = async (id, input) => {
+  return executeMutation(UPDATE_PREFERRED_TIMING, { id, input });
+};
+
+export const getConsultantsByCenters = async (centerIds) => {
+  if (!centerIds || centerIds.length === 0) return { users: { data: [] } };
+  return executeQuery(GET_CONSULTANTS, {
+    userType: 'CONSULTANT',
+    centerId: centerIds,
+    pagination: { limit: 100 },
   });
 };

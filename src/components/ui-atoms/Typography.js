@@ -138,7 +138,7 @@ export const BodyText = ({ children, style, ...props }) => {
   }
 
   // Render with minimal safe props
-  return <Text style={styles.body}>{textContent}</Text>;
+  return <Text style={[styles.body, style]} {...props}>{textContent}</Text>;
 };
 
 /**
@@ -171,7 +171,7 @@ export const SmallText = ({ children, style, ...props }) => {
   }
 
   // Render with minimal safe props
-  return <Text style={styles.small}>{textContent}</Text>;
+  return <Text style={[styles.small, style]} {...props}>{textContent}</Text>;
 };
 
 /**

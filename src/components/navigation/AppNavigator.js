@@ -39,6 +39,7 @@ import RegimenTab from '../screens/RegimenTab';
 import GoalDetailsScreen from '../screens/GoalDetailsScreen';
 import CalendarScreen from '../screens/CalendarScreen';
 import AppointmentEditScreen from '../screens/AppointmentEditScreen';
+import PreferredTimeScreen from '../screens/PreferredTimeScreen';
 import OnlineBookingFlow from '../screens/OnlineBooking/OnlineBookingFlow';
 import InPersonBookingFlow from '../screens/InPersonBooking/InPersonBookingFlow';
 
@@ -120,6 +121,7 @@ const AppNavigator = () => {
       <Stack.Screen name="GoalDetails" component={GoalDetailsScreen} />
       <Stack.Screen name="Calendar" component={CalendarScreen} />
       <Stack.Screen name="AppointmentEdit" component={AppointmentEditScreen} />
+      <Stack.Screen name="PreferredTime" component={PreferredTimeScreen} />
       <Stack.Screen name="OnlineBookingFlow" component={OnlineBookingFlow} />
       <Stack.Screen name="InPersonBookingFlow" component={InPersonBookingFlow} />
     </Stack.Navigator>
