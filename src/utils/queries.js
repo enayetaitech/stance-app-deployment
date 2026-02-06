@@ -44,6 +44,15 @@ export const VERIFY_OTP_MUTATION = `
                 phone
                 location
             }
+            consultant {
+                _id
+                profileData {
+                    ... on Consultant {
+                        firstName
+                        lastName
+                    }
+                }
+            }
             organization {
                 _id
                 logo
@@ -87,6 +96,15 @@ export const VERIFY_PHONE_OTP_MUTATION = `
                 name
                 phone
                 location
+            }
+            consultant {
+                _id
+                profileData {
+                    ... on Consultant {
+                        firstName
+                        lastName
+                    }
+                }
             }
             organization {
                 _id
