@@ -49,12 +49,21 @@ const DESIGNATIONS = [
   { label: 'S&C Coach', value: 'SNC_Coach' },
 ];
 
-const DURATION_OPTIONS = [
-  { label: '1 Week', days: 7 },
-  { label: '2 Weeks', days: 14 },
-  { label: '1 Month', days: 30 },
-  { label: '3 Months', days: 90 },
-];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const getDaysInMonth = (month, year) => new Date(year, month + 1, 0).getDate();
+
+const getEndOfDay = (date) => {
+  const d = new Date(date);
+  d.setHours(23, 59, 59, 999);
+  return d;
+};
+
+const isSameDay = (ts1, ts2) => {
+  const d1 = new Date(ts1);
+  const d2 = new Date(ts2);
+  return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
+};
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 const MINUTES = [0, 15, 30, 45];
@@ -151,7 +160,7 @@ const TimePicker = ({ label, value, onChange }) => {
       <View style={styles.timePickerRow}>
         <View style={styles.timeColumn}>
           <SmallText style={styles.timeColumnLabel}>Hr</SmallText>
-          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false}>
+          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
             {HOURS.map((h) => (
               <TouchableOpacity
                 key={h}
@@ -167,7 +176,7 @@ const TimePicker = ({ label, value, onChange }) => {
         </View>
         <View style={styles.timeColumn}>
           <SmallText style={styles.timeColumnLabel}>Min</SmallText>
-          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false}>
+          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
             {MINUTES.map((m) => (
               <TouchableOpacity
                 key={m}
@@ -199,6 +208,96 @@ const TimePicker = ({ label, value, onChange }) => {
         </View>
       </View>
       <BodyText style={styles.timePreview}>{formatHHMM(value)}</BodyText>
+    </View>
+  );
+};
+
+// --- DatePicker Component ---
+const DatePicker = ({ label, value, onChange, minDate }) => {
+  const [month, setMonth] = useState(value.getMonth());
+  const [day, setDay] = useState(value.getDate());
+  const [year, setYear] = useState(value.getFullYear());
+
+  useEffect(() => {
+    setMonth(value.getMonth());
+    setDay(value.getDate());
+    setYear(value.getFullYear());
+  }, [value]);
+
+  const currentYear = new Date().getFullYear();
+  const years = [currentYear, currentYear + 1, currentYear + 2];
+  const daysInMonth = getDaysInMonth(month, year);
+  const daysList = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
+  const update = (m, d, y) => {
+    const maxDay = getDaysInMonth(m, y);
+    const clampedDay = Math.min(d, maxDay);
+    let newDate = new Date(y, m, clampedDay);
+    if (minDate && newDate < minDate) {
+      newDate = new Date(minDate);
+    }
+    setMonth(newDate.getMonth());
+    setDay(newDate.getDate());
+    setYear(newDate.getFullYear());
+    onChange(newDate);
+  };
+
+  return (
+    <View style={styles.formField}>
+      <SmallText style={styles.formLabel}>{label}</SmallText>
+      <View style={styles.timePickerRow}>
+        <View style={styles.timeColumn}>
+          <SmallText style={styles.timeColumnLabel}>Month</SmallText>
+          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
+            {MONTHS.map((m, idx) => (
+              <TouchableOpacity
+                key={m}
+                style={[styles.timeOption, month === idx && styles.timeOptionSelected]}
+                onPress={() => update(idx, day, year)}
+              >
+                <BodyText style={[styles.timeOptionText, month === idx && styles.timeOptionTextSelected]}>
+                  {m}
+                </BodyText>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+        <View style={styles.timeColumn}>
+          <SmallText style={styles.timeColumnLabel}>Day</SmallText>
+          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
+            {daysList.map((d) => (
+              <TouchableOpacity
+                key={d}
+                style={[styles.timeOption, day === d && styles.timeOptionSelected]}
+                onPress={() => update(month, d, year)}
+              >
+                <BodyText style={[styles.timeOptionText, day === d && styles.timeOptionTextSelected]}>
+                  {d}
+                </BodyText>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+        <View style={styles.timeColumn}>
+          <SmallText style={styles.timeColumnLabel}>Year</SmallText>
+          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
+            {years.map((y) => (
+              <TouchableOpacity
+                key={y}
+                style={[styles.timeOption, year === y && styles.timeOptionSelected]}
+                onPress={() => update(month, day, y)}
+              >
+                <BodyText style={[styles.timeOptionText, year === y && styles.timeOptionTextSelected]}>
+                  {y}
+                </BodyText>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      </View>
+      <BodyText style={styles.timePreview}>
+        {MONTHS[month]} {day}, {year}
+      </BodyText>
     </View>
   );
 };
@@ -263,6 +362,11 @@ const TimingCard = ({ timing, onDelete, onEdit }) => {
               {'Recurring \u00B7 '}{recurrenceDays}
             </SmallText>
           </View>
+        ) : timing.expiresAt && isSameDay(timing.expiresAt, Date.now()) ? (
+          <View style={styles.detailRow}>
+            <Ionicons name="today-outline" size={14} color={colors.tertiary} />
+            <SmallText style={styles.detailText}>Just today</SmallText>
+          </View>
         ) : expiryInfo ? (
           <View style={styles.detailRow}>
             <Ionicons
@@ -325,9 +429,15 @@ const PreferredTimeScreen = ({ navigation }) => {
   const [startTime, setStartTime] = useState(900);
   const [endTime, setEndTime] = useState(1000);
   const [priority, setPriority] = useState('LOW');
-  const [scheduleType, setScheduleType] = useState('one-time');
+  const [scheduleType, setScheduleType] = useState('just-today');
   const [selectedDays, setSelectedDays] = useState([]);
-  const [durationDays, setDurationDays] = useState(7);
+  const [expiresAtDate, setExpiresAtDate] = useState(() => {
+    const d = new Date(); d.setDate(d.getDate() + 1); return d;
+  });
+  const [recurStartDate, setRecurStartDate] = useState(new Date());
+  const [recurEndDate, setRecurEndDate] = useState(() => {
+    const d = new Date(); d.setDate(d.getDate() + 30); return d;
+  });
   const [selectedCenterIds, setSelectedCenterIds] = useState([]);
   const [designation, setDesignation] = useState('');
   const [consultantId, setConsultantId] = useState('');
@@ -422,9 +532,13 @@ const PreferredTimeScreen = ({ navigation }) => {
     setStartTime(900);
     setEndTime(1000);
     setPriority('LOW');
-    setScheduleType('one-time');
+    setScheduleType('just-today');
     setSelectedDays([]);
-    setDurationDays(7);
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    setExpiresAtDate(tomorrow);
+    setRecurStartDate(new Date());
+    const endDefault = new Date(); endDefault.setDate(endDefault.getDate() + 30);
+    setRecurEndDate(endDefault);
     setSelectedCenterIds(userCenterId ? [userCenterId] : []);
     setDesignation('');
     setConsultantId('');
@@ -440,9 +554,25 @@ const PreferredTimeScreen = ({ navigation }) => {
     setStartTime(timing.startTime);
     setEndTime(timing.endTime);
     setPriority(timing.priority);
-    setScheduleType(timing.isRecurring ? 'recurring' : 'one-time');
-    setSelectedDays(timing.isRecurring ? parseRRuleDays(timing.recurrenceRule?.rrule) : []);
-    setDurationDays(7);
+
+    if (timing.isRecurring) {
+      setScheduleType('recurring');
+      setSelectedDays(parseRRuleDays(timing.recurrenceRule?.rrule));
+      if (timing.recurrenceRule?.startDate) {
+        setRecurStartDate(new Date(timing.recurrenceRule.startDate));
+      }
+      if (timing.recurrenceRule?.endDate) {
+        setRecurEndDate(new Date(timing.recurrenceRule.endDate));
+      }
+    } else if (timing.expiresAt && isSameDay(timing.expiresAt, Date.now())) {
+      setScheduleType('just-today');
+    } else {
+      setScheduleType('one-time');
+      if (timing.expiresAt) {
+        setExpiresAtDate(new Date(timing.expiresAt));
+      }
+    }
+
     setSelectedCenterIds(timing.centers?.map((c) => c._id) || []);
     setDesignation(timing.designation || '');
     setConsultantId(timing.consultant?._id || '');
@@ -477,14 +607,20 @@ const PreferredTimeScreen = ({ navigation }) => {
       if (consultantId) input.consultant = consultantId;
 
       if (scheduleType === 'recurring') {
-        const nowSec = Math.floor(Date.now() / 1000);
+        if (recurEndDate <= recurStartDate) {
+          Alert.alert('Invalid Dates', 'End date must be after start date.');
+          setSubmitting(false);
+          return;
+        }
         input.recurrenceRule = {
           rrule: buildRRule(selectedDays),
-          startDate: nowSec,
-          endDate: nowSec + durationDays * 86400,
+          startDate: recurStartDate.getTime(),
+          endDate: getEndOfDay(recurEndDate).getTime(),
         };
+      } else if (scheduleType === 'just-today') {
+        input.expiresAt = getEndOfDay(new Date()).getTime();
       } else {
-        input.expiresAt = Date.now() + durationDays * 86400000;
+        input.expiresAt = getEndOfDay(expiresAtDate).getTime();
       }
 
       if (editingTiming) {
@@ -589,23 +725,23 @@ const PreferredTimeScreen = ({ navigation }) => {
                 <TouchableOpacity
                   style={[
                     styles.toggleOption,
-                    scheduleType === 'recurring' && styles.toggleOptionActive,
+                    scheduleType === 'just-today' && styles.toggleOptionActive,
                   ]}
-                  onPress={() => setScheduleType('recurring')}
+                  onPress={() => setScheduleType('just-today')}
                 >
                   <Ionicons
-                    name="repeat-outline"
+                    name="today-outline"
                     size={14}
-                    color={scheduleType === 'recurring' ? colors.primary : colors.tertiary}
+                    color={scheduleType === 'just-today' ? colors.primary : colors.tertiary}
                     style={{ marginRight: 4 }}
                   />
                   <BodyText
                     style={[
                       styles.toggleText,
-                      scheduleType === 'recurring' && styles.toggleTextActive,
+                      scheduleType === 'just-today' && styles.toggleTextActive,
                     ]}
                   >
-                    Recurring
+                    Today
                   </BodyText>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -628,6 +764,28 @@ const PreferredTimeScreen = ({ navigation }) => {
                     ]}
                   >
                     One-time
+                  </BodyText>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.toggleOption,
+                    scheduleType === 'recurring' && styles.toggleOptionActive,
+                  ]}
+                  onPress={() => setScheduleType('recurring')}
+                >
+                  <Ionicons
+                    name="repeat-outline"
+                    size={14}
+                    color={scheduleType === 'recurring' ? colors.primary : colors.tertiary}
+                    style={{ marginRight: 4 }}
+                  />
+                  <BodyText
+                    style={[
+                      styles.toggleText,
+                      scheduleType === 'recurring' && styles.toggleTextActive,
+                    ]}
+                  >
+                    Recurring
                   </BodyText>
                 </TouchableOpacity>
               </View>
@@ -658,32 +816,30 @@ const PreferredTimeScreen = ({ navigation }) => {
               </View>
             )}
 
-            {/* Duration / Expiry */}
-            <View style={styles.formField}>
-              <SmallText style={styles.formLabel}>
-                {scheduleType === 'recurring' ? 'Duration' : 'Expires in'}
-              </SmallText>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View style={styles.chipRow}>
-                  {DURATION_OPTIONS.map((opt) => (
-                    <TouchableOpacity
-                      key={opt.days}
-                      style={[styles.chip, durationDays === opt.days && styles.chipSelected]}
-                      onPress={() => setDurationDays(opt.days)}
-                    >
-                      <SmallText
-                        style={[
-                          styles.chipText,
-                          durationDays === opt.days && styles.chipTextSelected,
-                        ]}
-                      >
-                        {opt.label}
-                      </SmallText>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </ScrollView>
-            </View>
+            {/* Date controls based on schedule type */}
+            {scheduleType === 'one-time' && (
+              <DatePicker
+                label="Expires On"
+                value={expiresAtDate}
+                onChange={setExpiresAtDate}
+                minDate={new Date()}
+              />
+            )}
+            {scheduleType === 'recurring' && (
+              <>
+                <DatePicker
+                  label="Start Date"
+                  value={recurStartDate}
+                  onChange={setRecurStartDate}
+                />
+                <DatePicker
+                  label="End Date"
+                  value={recurEndDate}
+                  onChange={setRecurEndDate}
+                  minDate={recurStartDate}
+                />
+              </>
+            )}
 
             {/* Centers */}
             <View style={styles.formField}>
