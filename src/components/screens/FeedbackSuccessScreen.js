@@ -1,8 +1,6 @@
 import { View, Image, ScrollView } from 'react-native';
-import { H3Text, BodyText, H2Text, JumboText, SmallText } from '../ui-atoms/Typography';
+import { BodyText, JumboText, SmallText } from '../ui-atoms/Typography';
 import { twStyles } from '../../theme/utils';
-import { colors } from '../../theme/colors';
-import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import GradientLayout from '../layouts/GradientLayout';
 import { ContentContainer } from '../ui-atoms/Card';
@@ -62,9 +60,11 @@ const FeedbackSuccessScreen = ({ route }) => {
               style={{ width: 100, height: 100 }}
               resizeMode="contain"
             />
-            <JumboText style={[twStyles['mt-40']]}>Thank you for sharing</JumboText>
+            <JumboText style={[twStyles['mt-40'], { fontWeight: '700' }]}>
+              Thank you for sharing
+            </JumboText>
             <BodyText style={[twStyles['mt-10'], twStyles['px-48'], twStyles['text-center']]}>
-              We eagerly await your appointment. Have a great day.
+              We eagerly await your appointment.{'\n'}Have a great day.
             </BodyText>
           </View>
           <SmallText style={[twStyles['mt-40']]}>
