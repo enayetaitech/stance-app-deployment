@@ -267,17 +267,21 @@ export const executeQuery = async (query, variables = {}, options = {}) => {
     // For authenticated queries, send full headers with token
     const headers = isPublicQuery ? await getOrgHeaders() : await getHeaders();
 
-    const { data } = await client.query({
+    const result = await client.query({
       query: gql`
         ${query}
       `,
       variables,
       fetchPolicy: options.fetchPolicy || 'network-only', // Default to network-only for fresh data
+      errorPolicy: options.errorPolicy || 'none',
       context: {
         headers,
       },
     });
-    return data;
+    if (result.errors?.length) {
+      console.log('GraphQL partial errors:', result.errors.map(e => e.message).join(', '));
+    }
+    return result.data;
   } catch (error) {
     console.log('Query error details:', JSON.stringify(error, null, 2));
 
@@ -392,7 +396,7 @@ export const getAllAppointments = async (patientId, search = '', cursor = null, 
     search: search,
     pagination: pagination,
   };
-  return executeQuery(GET_ALL_APPOINTMENTS, final_payload);
+  return executeQuery(GET_ALL_APPOINTMENTS, final_payload, { errorPolicy: 'all' });
 };
 
 export const getAppointmentById = async (appointmentId) => {

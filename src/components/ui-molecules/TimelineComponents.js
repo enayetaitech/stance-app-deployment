@@ -4,7 +4,7 @@ import { H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme/colors';
 import { twStyles } from '../../theme/utils';
-import { DOCTOR_IMAGE, SAMPLE_EXERCISES } from '../../utils/constants';
+import { DOCTOR_IMAGE } from '../../utils/constants';
 import { fonts } from '../../theme/fonts';
 import Svg, { Rect, Circle, Text } from 'react-native-svg';
 import { AppointmentStatus } from '../../generated/graphql';
@@ -64,9 +64,15 @@ const getAppointmentTitle = (appointment) => {
   return `Visit ${statusText}`;
 };
 
-export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm = '' }) => {
+export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm = '', reportData, exerciseFilter }) => {
   const appointment = event.appointment;
   const appointmentDateMs = event?.startTime ?? appointment?.event?.startTime ?? event?.createdAt;
+
+  // Find matched exercise when filter is active
+  const matchedExercise = exerciseFilter && reportData?.exercises
+    ? reportData.exercises.find((ex) => ex.name?.toLowerCase() === exerciseFilter.toLowerCase())
+    : null;
+
   return (
     <TouchableOpacity
       style={[styles.appointmentCard, getStatusStyles(appointment.status)]}
@@ -123,6 +129,15 @@ export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm =
           • {appointment?.medium === 'ONLINE' ? 'online' : 'in clinic'}
         </SmallText>
       </View>
+      {/* Exercise highlight badge when filter is active */}
+      {matchedExercise && (
+        <View style={styles.exerciseBadge}>
+          <FontAwesome6 name="dumbbell" size={10} color={colors.primary} />
+          <SmallText style={styles.exerciseBadgeText}>
+            {matchedExercise.name}{matchedExercise.weight ? ` • ${matchedExercise.weight}` : ''}
+          </SmallText>
+        </View>
+      )}
     </TouchableOpacity>
   );
 };
@@ -214,10 +229,14 @@ export const AppointmentDetails = ({ appointment, searchTerm = '' }) => {
   );
 };
 
-export const AppointmentExercises = ({ searchTerm = '', exercises = SAMPLE_EXERCISES }) => {
+export const AppointmentExercises = ({ searchTerm = '', exercises }) => {
   // Don't render if no exercises available
   if (!exercises || exercises.length === 0) {
-    return null;
+    return (
+      <SmallText style={{ color: colors.disabledText, marginBottom: 8, fontSize: 12 }}>
+        No exercises recorded
+      </SmallText>
+    );
   }
 
   return (
@@ -227,49 +246,59 @@ export const AppointmentExercises = ({ searchTerm = '', exercises = SAMPLE_EXERC
       </SmallText>
 
       {exercises.map((exercise, index) => (
-        <View
-          key={index}
-          style={[
-            twStyles.row,
-            twStyles['flex-wrap'],
-            twStyles['space-between'],
-            twStyles['mb-12'],
-          ]}
-        >
-          <View style={[twStyles['basis-1/2']]}>
+        <View key={index} style={{ marginBottom: 12 }}>
+          <View style={[twStyles.row, twStyles['space-between'], { marginBottom: 4 }]}>
             <SmallText style={[{ fontFamily: fonts.dmSans.semi, color: colors.primary }]}>
               {highlightText(exercise.name, searchTerm)}
             </SmallText>
+            {exercise.weight ? (
+              <SmallText style={{ fontFamily: fonts.dmSans.semi, color: colors.primary }}>
+                {highlightText(exercise.weight, searchTerm)}
+              </SmallText>
+            ) : null}
           </View>
-          <View style={[twStyles['basis-1/2']]}>
-            <SmallText
-              style={[
-                twStyles['text-right'],
-                { fontFamily: fonts.dmSans.semi, color: colors.primary },
-              ]}
-            >
-              {highlightText(exercise.weight, searchTerm)}
-            </SmallText>
-          </View>
+          {/* Show individual sets if available */}
+          {exercise.sets && exercise.sets.length > 0 && (
+            <View style={{ paddingLeft: 8 }}>
+              {exercise.sets.map((set, setIdx) => (
+                <SmallText key={setIdx} style={{ color: colors.tertiary, fontSize: 11, marginTop: 2 }}>
+                  Set {setIdx + 1}: {set.reps ? `${set.reps} reps` : ''}{set.reps && set.weight ? ' x ' : ''}{set.weight ? `${set.weight} ${set.unit || 'kg'}` : ''}
+                </SmallText>
+              ))}
+            </View>
+          )}
         </View>
       ))}
     </>
   );
 };
 
-export const RPEScale = ({ value = 4 }) => {
+export const RPEScale = ({ value = null }) => {
+  if (value === null || value === undefined) {
+    return (
+      <View style={[twStyles['mb-8']]}>
+        <SmallText style={[twStyles['text-12'], { color: colors.disabledText }]}>R.P.E</SmallText>
+        <SmallText style={{ color: colors.disabledText, marginTop: 4, marginBottom: 8, fontSize: 12 }}>
+          No RPE recorded
+        </SmallText>
+      </View>
+    );
+  }
+
+  const clampedValue = Math.max(0, Math.min(10, value));
+
   return (
     <View style={[twStyles['mb-8']]}>
       <SmallText style={[twStyles['text-12'], { color: colors.disabledText }]}>R.P.E</SmallText>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-        <H3Text style={{ fontSize: 20, lineHeight: 24 }}>{value}</H3Text>
+        <H3Text style={{ fontSize: 20, lineHeight: 24 }}>{clampedValue}</H3Text>
         <View style={{ flex: 1 }}>
           {/* SVG Bar Chart */}
           <Svg width="100%" height={32} viewBox="0 0 240 32">
             {/* Background bar */}
             <Rect x="0" y="14" width="240" height="4" rx="2" fill="#E6EEF2" />
             {/* Highlighted RPE bar */}
-            <Rect x="0" y="14" width={value * 24} height="4" rx="2" fill={colors.primary} />
+            <Rect x="0" y="14" width={clampedValue * 24} height="4" rx="2" fill={colors.primary} />
             {/* Dashed area for 5-7 */}
             <Rect
               x={5 * 24}
@@ -282,7 +311,7 @@ export const RPEScale = ({ value = 4 }) => {
             />
             {/* RPE value marker */}
             <Circle
-              cx={value * 24}
+              cx={clampedValue * 24}
               cy="16"
               r="8"
               fill="#fff"
@@ -290,14 +319,14 @@ export const RPEScale = ({ value = 4 }) => {
               strokeWidth="2"
             />
             <Text
-              x={value * 24}
+              x={clampedValue * 24}
               y="21"
               textAnchor="middle"
               fontSize="12"
               fontWeight="bold"
               fill={colors.primary}
             >
-              {value}
+              {clampedValue}
             </Text>
             {/* Labels */}
             <Text x="0" y="30" fontSize="10" fill="#A0A0A0">
@@ -319,7 +348,7 @@ export const RPEScale = ({ value = 4 }) => {
   );
 };
 
-export const TimelineItem = ({ event, onPress, isLastItem, searchTerm = '' }) => {
+export const TimelineItem = ({ event, onPress, isLastItem, searchTerm = '', reportData, exerciseFilter }) => {
   const appointmentDateMs =
     event?.startTime ?? event?.appointment?.event?.startTime ?? event?.createdAt;
   return (
@@ -334,7 +363,7 @@ export const TimelineItem = ({ event, onPress, isLastItem, searchTerm = '' }) =>
         {!isLastItem && <View style={[styles.timelineLine]} />}
       </View>
       <View style={styles.appointmentColumn}>
-        <AppointmentCard event={event} onPress={onPress} searchTerm={searchTerm} />
+        <AppointmentCard event={event} onPress={onPress} searchTerm={searchTerm} reportData={reportData} exerciseFilter={exerciseFilter} />
       </View>
     </View>
   );
@@ -380,5 +409,21 @@ const styles = {
   appointmentColumn: {
     flex: 1,
     paddingLeft: 16,
+  },
+  exerciseBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(217, 252, 115, 0.3)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginTop: 6,
+    alignSelf: 'flex-start',
+  },
+  exerciseBadgeText: {
+    fontSize: 10,
+    color: colors.primary,
+    marginLeft: 4,
+    fontFamily: fonts.dmSans.semi,
   },
 };
