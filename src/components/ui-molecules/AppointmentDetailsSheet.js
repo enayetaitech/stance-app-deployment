@@ -19,6 +19,17 @@ import { downloadReportPDF } from '../../utils/download';
 // Statuses that can be edited/cancelled (upcoming appointments)
 const EDITABLE_STATUSES = ['BOOKED', 'TOKEN_PAID', 'INVOICE_GENERATED'];
 
+const sectionLabelStyle = { color: colors.disabledText, fontSize: 12, marginBottom: 8 };
+const fieldLabelStyle = { color: colors.disabledText, fontSize: 11, marginBottom: 2 };
+const fieldValueStyle = { color: colors.primary, fontSize: 13 };
+
+const ReportSection = ({ title, content }) => (
+  <View style={{ marginBottom: 8 }}>
+    <SmallText style={sectionLabelStyle}>{title}</SmallText>
+    <BodyText style={fieldValueStyle}>{content}</BodyText>
+  </View>
+);
+
 const AppointmentDetailsSheet = ({
   event,
   onClose,
@@ -26,6 +37,7 @@ const AppointmentDetailsSheet = ({
   onEdit,
   onCancelSuccess,
   navigation,
+  reportData,
 }) => {
   // Validate that event and appointment data exist
   if (!event || !event.appointment) {
@@ -128,7 +140,7 @@ const AppointmentDetailsSheet = ({
 
       <DashedDivider style={[twStyles['mb-8'], twStyles['mt-12']]} />
 
-      <RPEScale value={appointment?.rpe ?? 4} />
+      <RPEScale value={reportData?.rpe ?? null} />
 
       <DashedDivider />
 
@@ -174,29 +186,150 @@ const AppointmentDetailsSheet = ({
         </>
       )}
 
-      {/* Exercises Section (only show if exercises exist) */}
-      {/* TODO: Replace with actual appointment exercises data when available, e.g., appointment.report?.records?.exercises */}
-      {/* To hide exercises section when no exercises are available, pass exercises={[]} */}
-      {(() => {
-        // Get exercises from appointment data when available, otherwise use SAMPLE_EXERCISES default
-        // Set to [] to hide the section when no exercises are available
-        const exercises = undefined; // Replace with: appointment?.report?.records?.exercises || []
+      {/* Exercises Section */}
+      <DashedDivider style={[twStyles['mb-12']]} />
+      <AppointmentExercises searchTerm={searchTerm} exercises={reportData?.exercises} />
 
-        // Check if exercises will be shown (undefined uses SAMPLE_EXERCISES, empty array hides it)
-        const willShowExercises =
-          exercises === undefined || (Array.isArray(exercises) && exercises.length > 0);
+      {/* Advice */}
+      {reportData?.advice ? (
+        <>
+          <DashedDivider style={[twStyles['mb-12']]} />
+          <ReportSection title="Advice" content={reportData.advice} />
+        </>
+      ) : null}
 
-        if (!willShowExercises) {
-          return null;
-        }
+      {/* Clinical Details */}
+      {reportData?.clinicalDetails && (reportData.clinicalDetails.chiefComplaints || reportData.clinicalDetails.clientHistory || reportData.clinicalDetails.duration) ? (
+        <>
+          <DashedDivider style={[twStyles['mb-12']]} />
+          <SmallText style={sectionLabelStyle}>Clinical Details</SmallText>
+          {reportData.clinicalDetails.chiefComplaints ? (
+            <View style={{ marginBottom: 8 }}>
+              <SmallText style={fieldLabelStyle}>Chief Complaints</SmallText>
+              <BodyText style={fieldValueStyle}>{reportData.clinicalDetails.chiefComplaints}</BodyText>
+            </View>
+          ) : null}
+          {reportData.clinicalDetails.clientHistory ? (
+            <View style={{ marginBottom: 8 }}>
+              <SmallText style={fieldLabelStyle}>Client History</SmallText>
+              <BodyText style={fieldValueStyle}>{reportData.clinicalDetails.clientHistory}</BodyText>
+            </View>
+          ) : null}
+          {reportData.clinicalDetails.duration ? (
+            <View style={{ marginBottom: 8 }}>
+              <SmallText style={fieldLabelStyle}>Duration</SmallText>
+              <BodyText style={fieldValueStyle}>{reportData.clinicalDetails.duration}</BodyText>
+            </View>
+          ) : null}
+        </>
+      ) : null}
 
-        return (
-          <>
-            <DashedDivider style={[twStyles['mb-12']]} />
-            <AppointmentExercises searchTerm={searchTerm} exercises={exercises} />
-          </>
-        );
-      })()}
+      {/* Subjective Assessment */}
+      {reportData?.subjectiveAssessment?.assessment ? (
+        <>
+          <DashedDivider style={[twStyles['mb-12']]} />
+          <ReportSection title="Subjective Assessment" content={reportData.subjectiveAssessment.assessment} />
+        </>
+      ) : null}
+
+      {/* Objective Assessment - Tests */}
+      {reportData?.objectiveAssessment?.tests?.length > 0 ? (
+        <>
+          <DashedDivider style={[twStyles['mb-12']]} />
+          <SmallText style={sectionLabelStyle}>Objective Assessment</SmallText>
+          {reportData.objectiveAssessment.tests.map((test, idx) => (
+            <View key={idx} style={{ marginBottom: 8, paddingLeft: 4 }}>
+              <SmallText style={{ fontFamily: fonts.dmSans.semi, color: colors.primary, fontSize: 13 }}>
+                {test.testName}{test.unitName ? ` (${test.unitName})` : ''}
+              </SmallText>
+              <View style={[twStyles.row, { marginTop: 2 }]}>
+                {test.value ? <SmallText style={fieldValueStyle}>Value: {test.value}  </SmallText> : null}
+                {test.left ? <SmallText style={fieldValueStyle}>L: {test.left}  </SmallText> : null}
+                {test.right ? <SmallText style={fieldValueStyle}>R: {test.right}  </SmallText> : null}
+              </View>
+              {test.comments ? <SmallText style={{ color: colors.tertiary, fontSize: 11 }}>{test.comments}</SmallText> : null}
+            </View>
+          ))}
+        </>
+      ) : null}
+
+      {/* Provisional Diagnosis */}
+      {reportData?.provisionalDiagnosis?.diagnosis ? (
+        <>
+          <DashedDivider style={[twStyles['mb-12']]} />
+          <ReportSection title="Provisional Diagnosis" content={reportData.provisionalDiagnosis.diagnosis} />
+        </>
+      ) : null}
+
+      {/* Goals */}
+      {(reportData?.subjectiveGoals?.length > 0 || reportData?.objectiveGoals?.length > 0) ? (
+        <>
+          <DashedDivider style={[twStyles['mb-12']]} />
+          <SmallText style={sectionLabelStyle}>Goals</SmallText>
+          {reportData.subjectiveGoals?.map((goal, idx) => (
+            <View key={`sg-${idx}`} style={{ marginBottom: 8, paddingLeft: 4 }}>
+              <BodyText style={fieldValueStyle}>{goal.goal}</BodyText>
+              {goal.targetDate ? (
+                <SmallText style={{ color: colors.tertiary, fontSize: 11 }}>
+                  Target: {new Date(goal.targetDate).toLocaleDateString()}
+                </SmallText>
+              ) : null}
+            </View>
+          ))}
+          {reportData.objectiveGoals?.map((goal, idx) => (
+            <View key={`og-${idx}`} style={{ marginBottom: 8, paddingLeft: 4 }}>
+              <SmallText style={{ fontFamily: fonts.dmSans.semi, color: colors.primary, fontSize: 13 }}>
+                {goal.goalName}{goal.unitName ? ` (${goal.unitName})` : ''}
+              </SmallText>
+              <View style={[twStyles.row, { marginTop: 2 }]}>
+                {goal.value ? <SmallText style={fieldValueStyle}>Value: {goal.value}  </SmallText> : null}
+                {goal.goalCategory ? <SmallText style={fieldValueStyle}>Category: {goal.goalCategory}  </SmallText> : null}
+              </View>
+              {goal.targetDate ? (
+                <SmallText style={{ color: colors.tertiary, fontSize: 11 }}>
+                  Target: {new Date(goal.targetDate).toLocaleDateString()}
+                </SmallText>
+              ) : null}
+            </View>
+          ))}
+        </>
+      ) : null}
+
+      {/* Recommendations */}
+      {reportData?.recommendations && (reportData.recommendations.sessionType || reportData.recommendations.frequency || reportData.recommendations.sessionCount) ? (
+        <>
+          <DashedDivider style={[twStyles['mb-12']]} />
+          <SmallText style={sectionLabelStyle}>Recommendations</SmallText>
+          <View style={[twStyles.row, twStyles['flex-wrap'], { marginBottom: 8 }]}>
+            {reportData.recommendations.sessionType ? (
+              <View style={[twStyles['basis-1/2'], { marginBottom: 8 }]}>
+                <SmallText style={fieldLabelStyle}>Session Type</SmallText>
+                <BodyText style={fieldValueStyle}>{reportData.recommendations.sessionType}</BodyText>
+              </View>
+            ) : null}
+            {reportData.recommendations.frequency ? (
+              <View style={[twStyles['basis-1/2'], { marginBottom: 8 }]}>
+                <SmallText style={fieldLabelStyle}>Frequency</SmallText>
+                <BodyText style={fieldValueStyle}>{reportData.recommendations.frequency}</BodyText>
+              </View>
+            ) : null}
+            {reportData.recommendations.sessionCount ? (
+              <View style={[twStyles['basis-1/2'], { marginBottom: 8 }]}>
+                <SmallText style={fieldLabelStyle}>Session Count</SmallText>
+                <BodyText style={fieldValueStyle}>{reportData.recommendations.sessionCount}</BodyText>
+              </View>
+            ) : null}
+          </View>
+        </>
+      ) : null}
+
+      {/* Doctor's Note */}
+      {reportData?.doctorsNote ? (
+        <>
+          <DashedDivider style={[twStyles['mb-12']]} />
+          <ReportSection title="Doctor's Note" content={reportData.doctorsNote} />
+        </>
+      ) : null}
 
       {/* Cancel Button (only for editable appointments) */}
       {isEditable && (

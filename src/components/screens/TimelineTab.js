@@ -3,24 +3,26 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Image,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ContentContainer } from '../ui-atoms/Card';
-import { H1Text, H2Text, BodyText, H3Text, SmallText } from '../ui-atoms/Typography';
-import { TextInputField } from '../ui-atoms/Inputs';
+import { BodyText, SmallText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import { colors } from '../../theme/colors';
+import { fonts } from '../../theme/fonts';
 import { twStyles } from '../../theme/utils';
-import { getAllAppointments } from '../../utils/network';
+import { getAllAppointments, getAllReports } from '../../utils/network';
 import { AppointmentStatus } from '../../generated/graphql';
 import BottomSheet from '../ui-molecules/BottomSheet';
 import AppointmentDetailsSheet from '../ui-molecules/AppointmentDetailsSheet';
+import TimelineSearchSheet from '../ui-molecules/TimelineSearchSheet';
 import { TimelineItem } from '../ui-molecules/TimelineComponents';
+
+const SEARCH_HISTORY_KEY = 'timeline_search_history';
+const MAX_HISTORY_ITEMS = 10;
 
 const FILTER_TYPES = {
   ALL: 'all',
@@ -60,11 +62,6 @@ const FILTER_CONFIG = {
   },
 };
 
-const getStatusStyles = (status) => ({
-  backgroundColor: STATUS_COLORS[status] || '#FFFFFF',
-  borderColor: colors.borderGradient.start,
-});
-
 const StatusFilter = ({ title, active, onPress, color }) => (
   <TouchableOpacity
     style={[
@@ -90,8 +87,18 @@ const TimelineTab = ({ navigation }) => {
   const [isDetailsSheetVisible, setDetailsSheetVisible] = useState(false);
   const [searchValue, setSearchValue] = useState('');
 
+  // Report data state
+  const [reportMap, setReportMap] = useState({});
+  const [allExerciseNames, setAllExerciseNames] = useState([]);
+  const [exerciseFilter, setExerciseFilter] = useState(null);
+
+  // Search sheet state
+  const [isSearchSheetVisible, setSearchSheetVisible] = useState(false);
+  const [searchHistory, setSearchHistory] = useState([]);
+
   useEffect(() => {
     loadUserData();
+    loadSearchHistory();
   }, []);
 
   const loadUserData = async () => {
@@ -106,12 +113,100 @@ const TimelineTab = ({ navigation }) => {
     }
   };
 
+  const loadSearchHistory = async () => {
+    try {
+      const historyString = await AsyncStorage.getItem(SEARCH_HISTORY_KEY);
+      if (historyString) {
+        setSearchHistory(JSON.parse(historyString));
+      }
+    } catch (error) {
+      console.log('Error loading search history:', error);
+    }
+  };
+
+  const saveSearchHistory = async (term) => {
+    if (!term || !term.trim()) return;
+    try {
+      const updated = [term, ...searchHistory.filter((h) => h !== term)].slice(0, MAX_HISTORY_ITEMS);
+      setSearchHistory(updated);
+      await AsyncStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(updated));
+    } catch (error) {
+      console.log('Error saving search history:', error);
+    }
+  };
+
+  // Load reports and build reportMap
+  const loadReports = useCallback(async () => {
+    if (!userData?.user?._id) return;
+
+    try {
+      const response = await getAllReports(userData.user._id);
+      const reports = response?.reports || [];
+      const map = {};
+      const exerciseNamesSet = new Set();
+
+      for (const report of reports) {
+        if (!report?.appointment?._id) continue;
+
+        const appointmentId = report.appointment._id;
+        const plans = report.records?.plan?.plans || [];
+        const rpeValue = report.records?.rpe?.value ?? null;
+
+        const exercises = plans
+          .filter((plan) => plan.exercise)
+          .map((plan) => {
+            const exerciseName = typeof plan.exercise === 'string'
+              ? plan.exercise
+              : plan.exercise?.name || 'Unknown Exercise';
+
+            if (exerciseName && exerciseName !== 'Unknown Exercise') {
+              exerciseNamesSet.add(exerciseName);
+            }
+
+            const sets = (plan.set || []).map((s) => ({
+              reps: s.repetitions,
+              weight: s.load,
+              unit: s.unit || 'kg',
+            }));
+
+            // Calculate total weight for display
+            const totalWeight = sets.length > 0
+              ? `${sets[0].weight || 0}${sets[0].unit || 'kg'}`
+              : '';
+
+            return {
+              name: exerciseName,
+              weight: totalWeight,
+              sets,
+            };
+          });
+
+        map[appointmentId] = {
+          exercises,
+          rpe: rpeValue,
+          clinicalDetails: report.records?.clinicalDetails || null,
+          subjectiveAssessment: report.records?.subjectiveAssessment || null,
+          objectiveAssessment: report.records?.objectiveAssessment || null,
+          provisionalDiagnosis: report.records?.provisionalDiagnosis || null,
+          subjectiveGoals: report.records?.subjectiveGoals || [],
+          objectiveGoals: report.records?.objectiveGoals || [],
+          recommendations: report.records?.recommendations || null,
+          advice: report.records?.plan?.advice || null,
+          doctorsNote: report.records?.doctorsNote || null,
+          documents: report.records?.document || [],
+        };
+      }
+
+      setReportMap(map);
+      setAllExerciseNames([...exerciseNamesSet].sort());
+    } catch (error) {
+      console.log('Error loading reports:', error);
+    }
+  }, [userData?.user?._id]);
+
   const loadAppointments = useCallback(
     async (cursor = null, append = false) => {
-      if (!userData?.user?._id) {
-        console.log('Cannot load appointments: userData not available');
-        return;
-      }
+      if (!userData?.user?._id) return;
 
       try {
         if (append) {
@@ -120,65 +215,32 @@ const TimelineTab = ({ navigation }) => {
           setLoading(true);
         }
 
-        console.log('Loading appointments with cursor:', cursor, 'append:', append);
-
-        // TODO: Remove this. It's a hack to get all appointments without cache.
         const response = await getAllAppointments(userData.user._id, 'a', cursor, 20);
 
-        console.log('Appointments response:', {
-          dataLength: response?.events?.data?.length,
-          pagination: response?.events?.pagination,
-        });
-
         if (response?.events?.data) {
-          // Filter out any events without valid appointment data
-          // This prevents blank drawers from opening when appointment data is missing
           const validEvents = response.events.data.filter(
             (event) => event?.appointment && event?.appointment?.status,
           );
 
-          console.log('Valid events after filtering:', validEvents.length);
-
           if (append) {
-            setEvents((prevEvents) => {
-              const newEvents = [...prevEvents, ...validEvents];
-              console.log('Appended events. Total now:', newEvents.length);
-              return newEvents;
-            });
+            setEvents((prevEvents) => [...prevEvents, ...validEvents]);
           } else {
             setEvents(validEvents);
-            console.log('Set initial events:', validEvents.length);
           }
 
-          // Update pagination state
-          // Handle empty string cursor - if hasNext is true but cursor is empty,
-          // we'll generate a cursor from the last event
           let nextCursorValue = response.events.pagination?.nextCursor;
           const hasNextValue = response.events.pagination?.hasNext || false;
 
-          // If cursor is empty/null but we have more data, generate cursor from last event
           if (
             (!nextCursorValue || nextCursorValue === '') &&
             hasNextValue &&
             validEvents.length > 0
           ) {
             const lastEvent = validEvents[validEvents.length - 1];
-            // Use the event's _id as cursor (backend accepts ObjectId as cursor)
             if (lastEvent._id) {
               nextCursorValue = lastEvent._id;
-              console.log('Generated cursor from last event _id:', nextCursorValue);
             } else if (lastEvent.createdAt) {
-              // Fallback: create base64 encoded cursor in format "createdAt:timestamp"
-              try {
-                const cursorString = `createdAt:${lastEvent.createdAt}`;
-                // Note: In React Native, we can't use Buffer, so we'll use btoa if available
-                // or just use the timestamp directly
-                nextCursorValue = lastEvent.createdAt.toString();
-                console.log('Generated cursor from last event createdAt:', nextCursorValue);
-              } catch (error) {
-                console.log('Error generating cursor:', error);
-                nextCursorValue = null;
-              }
+              nextCursorValue = lastEvent.createdAt.toString();
             } else {
               nextCursorValue = null;
             }
@@ -186,27 +248,16 @@ const TimelineTab = ({ navigation }) => {
             nextCursorValue = null;
           }
 
-          console.log('Pagination state:', {
-            nextCursor: nextCursorValue,
-            hasNext: hasNextValue,
-            originalCursor: response.events.pagination?.nextCursor,
-            validEventsCount: validEvents.length,
-          });
-
           setNextCursor(nextCursorValue);
           setHasNext(hasNextValue);
         } else {
-          if (!append) {
-            setEvents([]);
-          }
+          if (!append) setEvents([]);
           setNextCursor(null);
           setHasNext(false);
         }
       } catch (error) {
         console.log('Error loading appointments:', error);
-        if (!append) {
-          setEvents([]);
-        }
+        if (!append) setEvents([]);
         setNextCursor(null);
         setHasNext(false);
       } finally {
@@ -220,55 +271,26 @@ const TimelineTab = ({ navigation }) => {
   useEffect(() => {
     if (userData?.user?._id) {
       loadAppointments();
+      loadReports();
     }
-  }, [userData, loadAppointments]);
+  }, [userData, loadAppointments, loadReports]);
 
   const handleLoadMore = () => {
-    console.log('Load More clicked:', {
-      nextCursor,
-      hasNext,
-      loadingMore,
-      eventsCount: events.length,
-    });
-
-    // If we don't have a cursor but have more data, try to generate one from the last event
     let cursorToUse = nextCursor;
     if (!cursorToUse && events.length > 0 && hasNext) {
       const lastEvent = events[events.length - 1];
       cursorToUse = lastEvent._id || lastEvent.createdAt || null;
-      console.log('Generated cursor from last event for load more:', cursorToUse);
     }
 
     if (cursorToUse && !loadingMore) {
-      console.log('Calling loadAppointments with cursor:', cursorToUse);
       loadAppointments(cursorToUse, true);
-    } else {
-      console.log('Load More conditions not met:', {
-        hasCursor: !!cursorToUse,
-        notLoading: !loadingMore,
-        hasNext,
-      });
     }
-  };
-
-  const filterAppointmentsBySearch = (appointments, searchTerm) => {
-    if (!searchTerm.trim()) return appointments;
-
-    const lowerSearchTerm = searchTerm.toLowerCase();
-    return appointments.filter((event) => {
-      const consultantName = event.appointment?.consultant?.profileData
-        ? `${event.appointment.consultant.profileData.firstName || ''} ${event.appointment.consultant.profileData.lastName || ''}`.toLowerCase()
-        : '';
-      const treatmentName = event.appointment?.treatment?.name?.toLowerCase() || '';
-
-      return consultantName.includes(lowerSearchTerm) || treatmentName.includes(lowerSearchTerm);
-    });
   };
 
   const getFilteredAppointments = () => {
     let filteredEvents = events;
 
-    // First filter by status
+    // Filter by status
     if (activeFilter !== FILTER_TYPES.ALL) {
       const filterConfig = FILTER_CONFIG[activeFilter];
       if (filterConfig) {
@@ -287,8 +309,30 @@ const TimelineTab = ({ navigation }) => {
       }
     }
 
-    // Then filter by search term
-    return filterAppointmentsBySearch(filteredEvents, searchValue);
+    // Filter by exercise name
+    if (exerciseFilter) {
+      const lowerFilter = exerciseFilter.toLowerCase();
+      filteredEvents = filteredEvents.filter((event) => {
+        const appointmentId = event?.appointment?._id;
+        const data = appointmentId ? reportMap[appointmentId] : null;
+        if (!data?.exercises) return false;
+        return data.exercises.some((ex) => ex.name?.toLowerCase() === lowerFilter);
+      });
+    }
+
+    // Filter by text search
+    if (searchValue.trim()) {
+      const lowerSearchTerm = searchValue.toLowerCase();
+      filteredEvents = filteredEvents.filter((event) => {
+        const consultantName = event.appointment?.consultant?.profileData
+          ? `${event.appointment.consultant.profileData.firstName || ''} ${event.appointment.consultant.profileData.lastName || ''}`.toLowerCase()
+          : '';
+        const treatmentName = event.appointment?.treatment?.name?.toLowerCase() || '';
+        return consultantName.includes(lowerSearchTerm) || treatmentName.includes(lowerSearchTerm);
+      });
+    }
+
+    return filteredEvents;
   };
 
   const handleFilterPress = (filter) => {
@@ -296,12 +340,9 @@ const TimelineTab = ({ navigation }) => {
   };
 
   const handleAppointmentPress = (event) => {
-    // Validate that the event has valid appointment data before opening drawer
     if (event?.appointment && event?.appointment?.status) {
       setSelectedAppointment(event);
       setDetailsSheetVisible(true);
-    } else {
-      console.warn('Cannot open appointment details: missing appointment data', event);
     }
   };
 
@@ -310,9 +351,31 @@ const TimelineTab = ({ navigation }) => {
     setSelectedAppointment(null);
   };
 
+  const handleSearchPress = () => {
+    setSearchSheetVisible(true);
+  };
+
+  const handleExerciseSelect = (exerciseName) => {
+    setExerciseFilter(exerciseName);
+    setSearchValue('');
+    saveSearchHistory(exerciseName);
+  };
+
+  const handleTextSearch = (text) => {
+    setSearchValue(text);
+    setExerciseFilter(null);
+    if (text) saveSearchHistory(text);
+  };
+
+  const handleClearExerciseFilter = () => {
+    setExerciseFilter(null);
+  };
+
   const handleClearSearch = () => {
     setSearchValue('');
   };
+
+  const filteredAppointments = getFilteredAppointments();
 
   const rightActions = [
     {
@@ -341,36 +404,52 @@ const TimelineTab = ({ navigation }) => {
             </View>
           ) : (
             <>
-              {/* Search Field */}
-              <View style={[styles.searchContainer, twStyles['mb-16']]}>
+              {/* Search Bar - Tappable to open search sheet */}
+              <TouchableOpacity
+                style={[styles.searchContainer, twStyles['mb-16']]}
+                onPress={handleSearchPress}
+                activeOpacity={0.7}
+              >
                 <Ionicons
                   name="search"
                   size={20}
                   color={colors.tertiary}
                   style={styles.searchIcon}
                 />
-                <TextInputField
-                  value={searchValue}
-                  onChangeText={setSearchValue}
-                  placeholder="Search by consultant name or appointment name"
-                  style={{ marginBottom: 0, flex: 1 }}
-                  inputStyle={styles.searchInput}
-                />
+                <BodyText style={styles.searchPlaceholder}>
+                  {searchValue || 'Search exercises, consultants...'}
+                </BodyText>
                 {searchValue ? (
                   <TouchableOpacity onPress={handleClearSearch} style={styles.clearIcon}>
                     <Ionicons name="close" size={20} color={colors.tertiary} />
                   </TouchableOpacity>
                 ) : null}
-              </View>
+              </TouchableOpacity>
 
-              {searchValue && getFilteredAppointments().length > 0 && (
+              {/* Active exercise filter chip */}
+              {exerciseFilter && (
+                <View style={[styles.exerciseFilterRow, twStyles['mb-12']]}>
+                  <View style={styles.exerciseFilterChip}>
+                    <FontAwesome6 name="dumbbell" size={12} color={colors.primary} />
+                    <BodyText style={styles.exerciseFilterText}>{exerciseFilter}</BodyText>
+                    <TouchableOpacity onPress={handleClearExerciseFilter} style={{ marginLeft: 6 }}>
+                      <Ionicons name="close-circle" size={18} color={colors.primary} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+
+              {/* Search results count */}
+              {(searchValue || exerciseFilter) && filteredAppointments.length > 0 && (
                 <View style={[styles.searchPill, twStyles['mb-16']]}>
                   <BodyText style={styles.searchPillText}>
-                    {getFilteredAppointments().length} result(s) for '{searchValue}'
+                    {filteredAppointments.length} result(s)
+                    {exerciseFilter ? ` for '${exerciseFilter}'` : searchValue ? ` for '${searchValue}'` : ''}
                   </BodyText>
                 </View>
               )}
 
+              {/* Status Filters */}
               <View style={[twStyles.row, twStyles['mb-20']]}>
                 {Object.entries(FILTER_CONFIG).map(([filter, config]) => (
                   <StatusFilter
@@ -383,24 +462,34 @@ const TimelineTab = ({ navigation }) => {
                 ))}
               </View>
 
+              {/* Timeline Items */}
               <View>
-                {getFilteredAppointments().map((event, index) => (
+                {filteredAppointments.map((event, index) => (
                   <TimelineItem
                     key={event._id}
                     event={event}
                     onPress={handleAppointmentPress}
-                    isLastItem={index === getFilteredAppointments().length - 1}
+                    isLastItem={index === filteredAppointments.length - 1}
                     searchTerm={searchValue}
-                    navigation={navigation}
-                    onCancelSuccess={() => {
-                      handleCloseDetailsSheet();
-                      loadAppointments();
-                    }}
+                    reportData={reportMap[event?.appointment?._id]}
+                    exerciseFilter={exerciseFilter}
                   />
                 ))}
+
+                {filteredAppointments.length === 0 && !loading && (
+                  <View style={[twStyles.center, twStyles['py-40']]}>
+                    <SmallText style={{ color: colors.disabledText }}>
+                      {exerciseFilter
+                        ? `No appointments found with '${exerciseFilter}'`
+                        : searchValue
+                          ? `No results for '${searchValue}'`
+                          : 'No appointments found'}
+                    </SmallText>
+                  </View>
+                )}
               </View>
 
-              {/* Load More Button - Show if we have more data available */}
+              {/* Load More Button */}
               {hasNext && !loading && (
                 <View style={[twStyles.center, twStyles['py-20']]}>
                   <TouchableOpacity
@@ -421,6 +510,7 @@ const TimelineTab = ({ navigation }) => {
         </ScrollView>
       </View>
 
+      {/* Appointment Details Bottom Sheet */}
       <BottomSheet isVisible={isDetailsSheetVisible} onClose={handleCloseDetailsSheet}>
         {selectedAppointment && (
           <AppointmentDetailsSheet
@@ -428,6 +518,7 @@ const TimelineTab = ({ navigation }) => {
             onClose={handleCloseDetailsSheet}
             searchTerm={searchValue}
             navigation={navigation}
+            reportData={reportMap[selectedAppointment?.appointment?._id]}
             onCancelSuccess={() => {
               handleCloseDetailsSheet();
               loadAppointments();
@@ -435,6 +526,16 @@ const TimelineTab = ({ navigation }) => {
           />
         )}
       </BottomSheet>
+
+      {/* Search Bottom Sheet */}
+      <TimelineSearchSheet
+        isVisible={isSearchSheetVisible}
+        onClose={() => setSearchSheetVisible(false)}
+        searchHistory={searchHistory}
+        exerciseNames={allExerciseNames}
+        onExerciseSelect={handleExerciseSelect}
+        onTextSearch={handleTextSearch}
+      />
     </GradientLayout>
   );
 };
@@ -448,14 +549,16 @@ const styles = StyleSheet.create({
     borderColor: colors.borderGradient.start,
     borderRadius: 12,
     paddingHorizontal: 16,
+    paddingVertical: 14,
   },
   searchIcon: {
     marginRight: 12,
   },
-  searchInput: {
-    borderWidth: 0,
-    padding: 0,
-    margin: 0,
+  searchPlaceholder: {
+    flex: 1,
+    color: colors.tertiary,
+    fontSize: 14,
+    marginBottom: 0,
   },
   clearIcon: {
     marginLeft: 12,
@@ -501,6 +604,27 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 14,
     marginRight: 8,
+  },
+  exerciseFilterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  exerciseFilterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(217, 252, 115, 0.3)',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.primaryButtonGradient.start,
+  },
+  exerciseFilterText: {
+    color: colors.primary,
+    fontSize: 14,
+    marginLeft: 8,
+    marginBottom: 0,
+    fontFamily: fonts.dmSans.semi,
   },
   loadMoreButton: {
     paddingVertical: 12,
