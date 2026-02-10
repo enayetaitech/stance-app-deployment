@@ -43,6 +43,7 @@ import AppointmentEditScreen from '../screens/AppointmentEditScreen';
 import PreferredTimeScreen from '../screens/PreferredTimeScreen';
 import OnlineBookingFlow from '../screens/OnlineBooking/OnlineBookingFlow';
 import InPersonBookingFlow from '../screens/InPersonBooking/InPersonBookingFlow';
+import YourConcernScreen from '../screens/YourConcernScreen';
 
 // Create navigators
 const Stack = createStackNavigator();
@@ -58,6 +59,10 @@ const AppNavigator = () => {
 
   const checkAuthStatus = async () => {
     try {
+      // TEMPORARY: Uncomment one of these lines to test the new screens
+      // setInitialRoute('YourConcern'); // Test YourConcern screen
+      // setInitialRoute('FeedbackSuccess'); // Test FeedbackSuccess screen
+
       const token = await AsyncStorage.getItem('token');
       const userData = await AsyncStorage.getItem('userData');
 
@@ -109,6 +114,7 @@ const AppNavigator = () => {
       <Stack.Screen name="PaymentProcessing" component={PaymentProcessingScreen} />
       <Stack.Screen name="PaymentSuccess" component={PaymentSuccessScreen} />
       <Stack.Screen name="UserFeedback" component={UserFeedbackScreen} />
+      <Stack.Screen name="YourConcern" component={YourConcernScreen} />
       <Stack.Screen name="FeedbackSuccess" component={FeedbackSuccessScreen} />
       <Stack.Screen name="RegimenDetails" component={RegimenDetailsScreen} />
       <Stack.Screen name="VideoConsultation" component={VideoConsultationScreen} />
