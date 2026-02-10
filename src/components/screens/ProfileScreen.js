@@ -115,6 +115,11 @@ const ProfileScreen = ({ navigation }) => {
       onPress: () => navigation.navigate('ClinicalRecords'),
     },
     {
+      title: 'Clinical Documents',
+      leftElement: <Ionicons name="cloud-upload-outline" size={20} color={colors.primary} />,
+      onPress: () => navigation.navigate('Uploads'),
+    },
+    {
       title: 'My Appointments',
       leftElement: <Ionicons name="calendar-outline" size={20} color={colors.primary} />,
       onPress: () => navigation.navigate('Timeline'),

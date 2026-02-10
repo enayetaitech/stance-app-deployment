@@ -24,6 +24,7 @@ import ProfileScreen from '../screens/ProfileScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
 import PaymentsScreen from '../screens/PaymentsScreen';
 import ClinicalRecordsScreen from '../screens/ClinicalRecordsScreen';
+import UploadsScreen from '../screens/UploadsScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OTPScreen from '../screens/OTPScreen';
 import UserDetailsScreen from '../screens/UserDetailsScreen';
@@ -118,6 +119,7 @@ const AppNavigator = () => {
       <Stack.Screen name="EditProfile" component={EditProfileScreen} />
       <Stack.Screen name="Payments" component={PaymentsScreen} />
       <Stack.Screen name="ClinicalRecords" component={ClinicalRecordsScreen} />
+      <Stack.Screen name="Uploads" component={UploadsScreen} />
       <Stack.Screen name="GoalDetails" component={GoalDetailsScreen} />
       <Stack.Screen name="Calendar" component={CalendarScreen} />
       <Stack.Screen name="AppointmentEdit" component={AppointmentEditScreen} />

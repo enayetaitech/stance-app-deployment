@@ -33,6 +33,8 @@ import {
   CREATE_PREFERRED_TIMING,
   DELETE_PREFERRED_TIMING,
   UPDATE_PREFERRED_TIMING,
+  UPLOAD_FILE_MUTATION,
+  GET_FILES_QUERY,
 } from './queries';
 import { DEFAULT_ORGANIZATION_ID, DEFAULT_CENTER_ID, API_KEY } from './constants';
 
@@ -646,4 +648,86 @@ export const getConsultantsByCenters = async (centerIds) => {
     centerId: centerIds,
     pagination: { limit: 100 },
   });
+};
+
+// Get files for a user
+export const getFiles = async (ownerId, ownerType = 'USER', documentType = 'PATIENT_UPLOAD') => {
+  console.log('Fetching files for ownerId:', ownerId);
+  return executeQuery(GET_FILES_QUERY, {
+    filter: {
+      ownerId,
+      ownerType,
+      documentType,
+    },
+  });
+};
+
+// Upload file using multipart form data (cannot use Apollo for file uploads)
+export const uploadFile = async (fileUploadInput) => {
+  try {
+    console.log('Uploading file:', fileUploadInput);
+
+    // Get authentication headers
+    const token = await AsyncStorage.getItem('token');
+    const centerId = (await AsyncStorage.getItem('centerId')) || DEFAULT_CENTER_ID;
+    const organizationId = (await AsyncStorage.getItem('organizationId')) || DEFAULT_ORGANIZATION_ID;
+
+    // Create FormData for multipart upload
+    const formData = new FormData();
+
+    // Create operations JSON (GraphQL mutation)
+    const operations = {
+      query: UPLOAD_FILE_MUTATION,
+      variables: {
+        input: {
+          name: fileUploadInput.name,
+          details: fileUploadInput.details,
+          ownerId: fileUploadInput.ownerId,
+          ownerType: fileUploadInput.ownerType,
+          documentType: fileUploadInput.documentType,
+        },
+      },
+    };
+
+    // Append operations (must be first)
+    formData.append('operations', JSON.stringify(operations));
+
+    // Append map (must be second) - maps file position to GraphQL variable path
+    formData.append('map', JSON.stringify({ '0': ['variables.input.file'] }));
+
+    // Append file (must be last)
+    formData.append('0', {
+      uri: fileUploadInput.file.uri,
+      type: fileUploadInput.file.type || 'application/octet-stream',
+      name: fileUploadInput.file.name,
+    });
+
+    // Make fetch request (React Native FormData handles multipart/form-data automatically)
+    const response = await fetch(BASE_URL, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'x-center-id': centerId,
+        'x-organization-id': organizationId,
+        // DON'T set Content-Type - let FormData set it with boundary
+      },
+    });
+
+    const result = await response.json();
+
+    if (result.errors) {
+      console.error('Upload errors:', result.errors);
+      throw new Error(result.errors[0]?.message || 'Upload failed');
+    }
+
+    if (!result.data?.uploadFile) {
+      throw new Error('Upload failed - no data returned');
+    }
+
+    return result.data.uploadFile;
+  } catch (error) {
+    console.error('Error uploading file:', error);
+    throw error;
+  }
 };
