@@ -1755,3 +1755,44 @@ export const UPDATE_PREFERRED_TIMING = `
     }
   }
 `;
+
+// Upload file mutation
+export const UPLOAD_FILE_MUTATION = `
+  mutation UploadFile($input: FileUploadInput!) {
+    uploadFile(input: $input) {
+      _id
+      filename
+      mimetype
+      encoding
+      url
+      size
+      createdAt
+      name
+      details
+      ownerType
+      documentType
+    }
+  }
+`;
+
+// Get files query
+export const GET_FILES_QUERY = `
+  query Files($filter: FileFilterInput!) {
+    files(filter: $filter) {
+      version
+      _id
+      createdAt
+      updatedAt
+      isActive
+      filename
+      mimetype
+      encoding
+      url
+      size
+      ownerType
+      documentType
+      name
+      details
+    }
+  }
+`;
