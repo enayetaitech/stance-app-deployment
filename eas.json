@@ -10,10 +10,18 @@
     },
     "preview": {
       "distribution": "internal",
-      "developmentClient": false
+      "developmentClient": false,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://devapi.stance.health/graphql",
+        "EXPO_PUBLIC_API_KEY": "03f13afb0494eda27a4fb6dd985eac8de44e0ee4a6143205fa09472f0a2af722"
+      }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.stance.health/graphql",
+        "EXPO_PUBLIC_API_KEY": "03f13afb0494eda27a4fb6dd985eac8de44e0ee4a6143205fa09472f0a2af722"
+      }
     }
   },
   "submit": {
