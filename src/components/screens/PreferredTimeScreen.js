@@ -96,7 +96,21 @@ const parseHHMM = (hhmm) => {
 
 const getPriorityInfo = (p) => PRIORITIES.find((x) => x.value === p) || PRIORITIES[0];
 
-const buildRRule = (days) => `FREQ=WEEKLY;BYDAY=${days.join(',')}`;
+const formatRRuleDate = (date) => {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  const h = String(date.getUTCHours()).padStart(2, '0');
+  const min = String(date.getUTCMinutes()).padStart(2, '0');
+  const s = String(date.getUTCSeconds()).padStart(2, '0');
+  return `${y}${m}${d}T${h}${min}${s}Z`;
+};
+
+const buildRRule = (days, startDate, endDate) => {
+  const dtStart = formatRRuleDate(startDate);
+  const until = formatRRuleDate(endDate);
+  return `DTSTART:${dtStart}\nRRULE:FREQ=WEEKLY;UNTIL=${until};BYDAY=${days.join(',')}`;
+};
 
 const parseRRuleDays = (rrule) => {
   if (!rrule) return [];
@@ -121,10 +135,8 @@ const getExpiryInfo = (expiresAt) => {
   const diff = expiresAt - Date.now();
   const days = Math.ceil(diff / 86400000);
   if (days < 0) return { label: 'Expired', expired: true };
-  if (days === 0) return { label: 'Expires today', expired: false };
-  if (days === 1) return { label: 'Expires tomorrow', expired: false };
-  if (days <= 7) return { label: `Expires in ${days} days`, expired: false };
-  return { label: `Expires ${new Date(expiresAt).toLocaleDateString()}`, expired: false };
+  const dateStr = new Date(expiresAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return { label: `Expires ${dateStr}`, expired: false };
 };
 
 const getDesignationLabel = (d) => {
@@ -213,19 +225,36 @@ const TimePicker = ({ label, value, onChange }) => {
 };
 
 // --- DatePicker Component ---
+const DATE_ITEM_HEIGHT = 32; // paddingVertical(6*2) + text(~18) + marginBottom(2)
+
 const DatePicker = ({ label, value, onChange, minDate }) => {
   const [month, setMonth] = useState(value.getMonth());
   const [day, setDay] = useState(value.getDate());
   const [year, setYear] = useState(value.getFullYear());
 
+  const monthRef = React.useRef(null);
+  const dayRef = React.useRef(null);
+  const yearRef = React.useRef(null);
+
+  const currentYear = new Date().getFullYear();
+  const years = [currentYear, currentYear + 1, currentYear + 2];
+
+  const scrollToSelected = (m, d, y) => {
+    setTimeout(() => {
+      monthRef.current?.scrollTo({ y: m * DATE_ITEM_HEIGHT, animated: true });
+      dayRef.current?.scrollTo({ y: (d - 1) * DATE_ITEM_HEIGHT, animated: true });
+      const yearIdx = years.indexOf(y);
+      if (yearIdx >= 0) yearRef.current?.scrollTo({ y: yearIdx * DATE_ITEM_HEIGHT, animated: true });
+    }, 50);
+  };
+
   useEffect(() => {
     setMonth(value.getMonth());
     setDay(value.getDate());
     setYear(value.getFullYear());
+    scrollToSelected(value.getMonth(), value.getDate(), value.getFullYear());
   }, [value]);
 
-  const currentYear = new Date().getFullYear();
-  const years = [currentYear, currentYear + 1, currentYear + 2];
   const daysInMonth = getDaysInMonth(month, year);
   const daysList = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
@@ -248,7 +277,7 @@ const DatePicker = ({ label, value, onChange, minDate }) => {
       <View style={styles.timePickerRow}>
         <View style={styles.timeColumn}>
           <SmallText style={styles.timeColumnLabel}>Month</SmallText>
-          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
+          <ScrollView ref={monthRef} style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
             {MONTHS.map((m, idx) => (
               <TouchableOpacity
                 key={m}
@@ -264,7 +293,7 @@ const DatePicker = ({ label, value, onChange, minDate }) => {
         </View>
         <View style={styles.timeColumn}>
           <SmallText style={styles.timeColumnLabel}>Day</SmallText>
-          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
+          <ScrollView ref={dayRef} style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
             {daysList.map((d) => (
               <TouchableOpacity
                 key={d}
@@ -280,7 +309,7 @@ const DatePicker = ({ label, value, onChange, minDate }) => {
         </View>
         <View style={styles.timeColumn}>
           <SmallText style={styles.timeColumnLabel}>Year</SmallText>
-          <ScrollView style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
+          <ScrollView ref={yearRef} style={styles.timeScroll} showsVerticalScrollIndicator={false} nestedScrollEnabled>
             {years.map((y) => (
               <TouchableOpacity
                 key={y}
@@ -356,12 +385,24 @@ const TimingCard = ({ timing, onDelete, onEdit }) => {
 
       <View style={styles.timingDetails}>
         {timing.isRecurring ? (
-          <View style={styles.detailRow}>
-            <Ionicons name="repeat-outline" size={14} color={colors.tertiary} />
-            <SmallText style={styles.detailText}>
-              {'Recurring \u00B7 '}{recurrenceDays}
-            </SmallText>
-          </View>
+          <>
+            <View style={styles.detailRow}>
+              <Ionicons name="repeat-outline" size={14} color={colors.tertiary} />
+              <SmallText style={styles.detailText}>
+                {'Recurring \u00B7 '}{recurrenceDays}
+              </SmallText>
+            </View>
+            {timing.recurrenceRule?.startDate && timing.recurrenceRule?.endDate && (
+              <View style={styles.detailRow}>
+                <Ionicons name="calendar-outline" size={14} color={colors.tertiary} />
+                <SmallText style={styles.detailText}>
+                  {new Date(timing.recurrenceRule.startDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  {' \u2013 '}
+                  {new Date(timing.recurrenceRule.endDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                </SmallText>
+              </View>
+            )}
+          </>
         ) : timing.expiresAt && isSameDay(timing.expiresAt, Date.now()) ? (
           <View style={styles.detailRow}>
             <Ionicons name="today-outline" size={14} color={colors.tertiary} />
@@ -431,6 +472,8 @@ const PreferredTimeScreen = ({ navigation }) => {
   const [priority, setPriority] = useState('LOW');
   const [scheduleType, setScheduleType] = useState('just-today');
   const [selectedDays, setSelectedDays] = useState([]);
+  const [expiresAtConfirmed, setExpiresAtConfirmed] = useState(false);
+  const [recurDatesConfirmed, setRecurDatesConfirmed] = useState(false);
   const [expiresAtDate, setExpiresAtDate] = useState(() => {
     const d = new Date(); d.setDate(d.getDate() + 1); return d;
   });
@@ -534,6 +577,8 @@ const PreferredTimeScreen = ({ navigation }) => {
     setPriority('LOW');
     setScheduleType('just-today');
     setSelectedDays([]);
+    setExpiresAtConfirmed(false);
+    setRecurDatesConfirmed(false);
     const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
     setExpiresAtDate(tomorrow);
     setRecurStartDate(new Date());
@@ -576,6 +621,8 @@ const PreferredTimeScreen = ({ navigation }) => {
     setSelectedCenterIds(timing.centers?.map((c) => c._id) || []);
     setDesignation(timing.designation || '');
     setConsultantId(timing.consultant?._id || '');
+    setExpiresAtConfirmed(true);
+    setRecurDatesConfirmed(true);
     setEditingTiming(timing);
     setShowFormSheet(true);
   };
@@ -591,6 +638,14 @@ const PreferredTimeScreen = ({ navigation }) => {
     }
     if (scheduleType === 'recurring' && selectedDays.length === 0) {
       Alert.alert('Required', 'Please select at least one day for recurring schedule.');
+      return;
+    }
+    if (scheduleType === 'one-time' && !expiresAtConfirmed) {
+      Alert.alert('Required', 'Please select an expiry date.');
+      return;
+    }
+    if (scheduleType === 'recurring' && !recurDatesConfirmed) {
+      Alert.alert('Required', 'Please select start and end dates.');
       return;
     }
 
@@ -612,10 +667,11 @@ const PreferredTimeScreen = ({ navigation }) => {
           setSubmitting(false);
           return;
         }
+        const endOfDay = getEndOfDay(recurEndDate);
         input.recurrenceRule = {
-          rrule: buildRRule(selectedDays),
-          startDate: recurStartDate.getTime(),
-          endDate: getEndOfDay(recurEndDate).getTime(),
+          rrule: buildRRule(selectedDays, recurStartDate, endOfDay),
+          startDate: recurStartDate.toISOString(),
+          endDate: endOfDay.toISOString(),
         };
       } else if (scheduleType === 'just-today') {
         input.expiresAt = getEndOfDay(new Date()).getTime();
@@ -817,25 +873,42 @@ const PreferredTimeScreen = ({ navigation }) => {
             )}
 
             {/* Date controls based on schedule type */}
+            {scheduleType === 'just-today' && (
+              <View style={styles.formField}>
+                <SmallText style={styles.formLabel}>Date</SmallText>
+                <View style={styles.infoRow}>
+                  <Ionicons name="today-outline" size={16} color={colors.primary} />
+                  <BodyText style={styles.infoText}>
+                    {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  </BodyText>
+                </View>
+              </View>
+            )}
             {scheduleType === 'one-time' && (
               <DatePicker
-                label="Expires On"
+                label="Expires On *"
                 value={expiresAtDate}
-                onChange={setExpiresAtDate}
+                onChange={(d) => { setExpiresAtDate(d); setExpiresAtConfirmed(true); }}
                 minDate={new Date()}
               />
             )}
             {scheduleType === 'recurring' && (
               <>
                 <DatePicker
-                  label="Start Date"
+                  label="Start Date *"
                   value={recurStartDate}
-                  onChange={setRecurStartDate}
+                  onChange={(newStart) => {
+                    setRecurStartDate(newStart);
+                    const newEnd = new Date(newStart);
+                    newEnd.setDate(newEnd.getDate() + 30);
+                    setRecurEndDate(newEnd);
+                    setRecurDatesConfirmed(true);
+                  }}
                 />
                 <DatePicker
-                  label="End Date"
+                  label="End Date *"
                   value={recurEndDate}
-                  onChange={setRecurEndDate}
+                  onChange={(d) => { setRecurEndDate(d); setRecurDatesConfirmed(true); }}
                   minDate={recurStartDate}
                 />
               </>
@@ -1123,6 +1196,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#6B7280',
     marginBottom: 8,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    backgroundColor: '#F5F7F0',
+    borderRadius: 8,
+  },
+  infoText: {
+    color: colors.primary,
+    fontSize: 14,
   },
   // --- Time Picker ---
   timePickerRow: {

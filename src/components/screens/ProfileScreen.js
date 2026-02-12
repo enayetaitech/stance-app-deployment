@@ -10,7 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
 import { PROFILE_IMAGE } from '../../utils/constants';
-import { getUserProfile } from '../../utils/network';
+import { getUserProfile, getLastPaidAppointment } from '../../utils/network';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
 import { twStyles } from '../../theme/utils';
@@ -24,6 +24,7 @@ const DetailItem = ({ value, label }) => (
 
 const ProfileScreen = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
+  const [lastPaidConsultant, setLastPaidConsultant] = useState(null);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -41,12 +42,18 @@ const ProfileScreen = ({ navigation }) => {
         // Fetch fresh profile data from API to get consultant, centers etc.
         const userId = data?.user?._id;
         if (userId) {
-          const response = await getUserProfile(userId);
-          if (response?.user) {
-            const freshData = { ...data, user: { ...data.user, ...response.user, profileData: { ...data.user.profileData, ...response.user.profileData } } };
+          const [profileResponse, paidApptResponse] = await Promise.all([
+            getUserProfile(userId),
+            getLastPaidAppointment(userId),
+          ]);
+          if (profileResponse?.user) {
+            const freshData = { ...data, user: { ...data.user, ...profileResponse.user, profileData: { ...data.user.profileData, ...profileResponse.user.profileData } } };
             setUserData(freshData);
             await AsyncStorage.setItem('userData', JSON.stringify(freshData));
           }
+          const events = paidApptResponse?.events?.data || [];
+          const lastPaid = events[0]?.appointment?.consultant || null;
+          setLastPaidConsultant(lastPaid);
         }
       }
     } catch (error) {
@@ -74,7 +81,7 @@ const ProfileScreen = ({ navigation }) => {
   };
 
   const getConsultantName = () => {
-    const consultant = userData?.user?.profileData?.consultant;
+    const consultant = lastPaidConsultant || userData?.user?.profileData?.consultant;
     if (!consultant?.profileData) return 'N/A';
     const firstName = consultant.profileData.firstName || '';
     const lastName = consultant.profileData.lastName || '';
