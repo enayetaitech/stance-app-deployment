@@ -405,6 +405,21 @@ export const getAppointmentById = async (appointmentId) => {
   return executeQuery(GET_APPOINTMENT_BY_ID, { id: appointmentId });
 };
 
+export const getLastPaidAppointment = async (patientId) => {
+  const now = new Date();
+  return executeQuery(GET_ALL_APPOINTMENTS, {
+    filter: {
+      startDate: new Date(now.getFullYear() - 20, 0, 1).getTime(),
+      endDate: now.getTime(),
+      eventType: 'APPOINTMENT',
+      attendees: [patientId],
+      appointmentFilter: { status: 'PAID' },
+    },
+    pagination: { limit: 1 },
+    sort: { field: 'START_TIME', order: 'DESC' },
+  }, { errorPolicy: 'all' });
+};
+
 export const createAppointment = async (input) => {
   return executeMutation(CREATE_APPOINTMENT_MUTATION, { input });
 };
