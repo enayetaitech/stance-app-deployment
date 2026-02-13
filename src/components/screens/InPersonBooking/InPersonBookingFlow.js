@@ -97,7 +97,7 @@ const InPersonBookingFlow = ({ navigation, route }) => {
   };
 
   const handleDone = () => {
-    navigation.goBack();
+    navigation.navigate('YourConcern');
   };
 
   const renderStep = () => {
