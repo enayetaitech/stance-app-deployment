@@ -36,7 +36,7 @@ const YourConcernScreen = ({ navigation, route }) => {
   return (
     <GradientLayout>
       <ScreenHeader
-        title="Your Concern"
+        title="Customer Feedback"
         onBack={() => navigation.goBack()}
       />
       <ScrollView
