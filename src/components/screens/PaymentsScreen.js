@@ -217,10 +217,12 @@ const PaymentsScreen = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={[styles.section, twStyles['mt-16']]}>
-            <H3Text style={styles.sectionTitle}>Saved Payment methods</H3Text>
-            <MultipleInfoCard items={SAMPLE_SAVED_PAYMENT_METHODS} />
-          </View>
+          {false && (
+            <View style={[styles.section, twStyles['mt-16']]}>
+              <H3Text style={styles.sectionTitle}>Saved Payment methods</H3Text>
+              <MultipleInfoCard items={SAMPLE_SAVED_PAYMENT_METHODS} />
+            </View>
+          )}
 
           {/* Package Balance Card */}
           <View style={styles.section}>
