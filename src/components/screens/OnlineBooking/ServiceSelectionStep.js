@@ -6,7 +6,7 @@ import { H2Text, H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
 import { colors } from '../../../theme/colors';
 import { executeQuery } from '../../../utils/network';
-import { GET_ONLINE_SERVICES, GET_ALL_APPOINTMENTS } from '../../../utils/queries';
+import { GET_ONLINE_SERVICES, GET_APPOINTMENTS_SAFE } from '../../../utils/queries';
 import ServiceSelectionModal from './ServiceSelectionModal';
 
 const CONSULTANT_TYPES = [
@@ -69,7 +69,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
         },
       };
 
-      const data = await executeQuery(GET_ALL_APPOINTMENTS, payload, { isPublicQuery: true });
+      const data = await executeQuery(GET_APPOINTMENTS_SAFE, payload, { isPublicQuery: true });
 
       // If patient has any appointments, they are an existing user
       const hasAppointments = data?.events?.data && data.events.data.length > 0;
