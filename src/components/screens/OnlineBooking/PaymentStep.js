@@ -75,6 +75,8 @@ const PaymentStep = ({
         treatment: service?._id,
         medium: 'ONLINE',
         status: 'BOOKED',
+        category: 'WEBSITE',
+        visitType: 'FIRST_VISIT',
         event: {
           startTime: slot.startTimeRaw,
           endTime: slot.endTimeRaw,
