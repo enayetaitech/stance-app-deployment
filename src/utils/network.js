@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { ApolloClient, InMemoryCache, gql } from '@apollo/client';
+import { ApolloClient, InMemoryCache, gql, createHttpLink } from '@apollo/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 import { navigate } from './navigation';
@@ -43,9 +43,9 @@ import { DEFAULT_ORGANIZATION_ID, DEFAULT_CENTER_ID, API_KEY } from './constants
 // Or use your local IP: EXPO_PUBLIC_API_URL=http://192.168.0.71:4000/graphql
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://devapi.stance.health/graphql';
 
-// Create Apollo Client instance
+// Create Apollo Client instance (use HttpLink with uri per Apollo Client 3.14+)
 const client = new ApolloClient({
-  uri: BASE_URL,
+  link: createHttpLink({ uri: BASE_URL }),
   cache: new InMemoryCache({
     resultCaching: false,
     typePolicies: {
@@ -281,7 +281,7 @@ export const executeQuery = async (query, variables = {}, options = {}) => {
       },
     });
     if (result.errors?.length) {
-      console.log('GraphQL partial errors:', result.errors.map(e => e.message).join(', '));
+      console.log('GraphQL partial errors:', result.errors.map((e) => e.message).join(', '));
     }
     return result.data;
   } catch (error) {
@@ -407,17 +407,21 @@ export const getAppointmentById = async (appointmentId) => {
 
 export const getLastPaidAppointment = async (patientId) => {
   const now = new Date();
-  return executeQuery(GET_ALL_APPOINTMENTS, {
-    filter: {
-      startDate: new Date(now.getFullYear() - 20, 0, 1).getTime(),
-      endDate: now.getTime(),
-      eventType: 'APPOINTMENT',
-      attendees: [patientId],
-      appointmentFilter: { status: 'PAID' },
+  return executeQuery(
+    GET_ALL_APPOINTMENTS,
+    {
+      filter: {
+        startDate: new Date(now.getFullYear() - 20, 0, 1).getTime(),
+        endDate: now.getTime(),
+        eventType: 'APPOINTMENT',
+        attendees: [patientId],
+        appointmentFilter: { status: 'PAID' },
+      },
+      pagination: { limit: 1 },
+      sort: { field: 'START_TIME', order: 'DESC' },
     },
-    pagination: { limit: 1 },
-    sort: { field: 'START_TIME', order: 'DESC' },
-  }, { errorPolicy: 'all' });
+    { errorPolicy: 'all' },
+  );
 };
 
 export const createAppointment = async (input) => {
@@ -685,7 +689,8 @@ export const uploadFile = async (fileUploadInput) => {
     // Get authentication headers
     const token = await AsyncStorage.getItem('token');
     const centerId = (await AsyncStorage.getItem('centerId')) || DEFAULT_CENTER_ID;
-    const organizationId = (await AsyncStorage.getItem('organizationId')) || DEFAULT_ORGANIZATION_ID;
+    const organizationId =
+      (await AsyncStorage.getItem('organizationId')) || DEFAULT_ORGANIZATION_ID;
 
     // Create FormData for multipart upload
     const formData = new FormData();
@@ -708,7 +713,7 @@ export const uploadFile = async (fileUploadInput) => {
     formData.append('operations', JSON.stringify(operations));
 
     // Append map (must be second) - maps file position to GraphQL variable path
-    formData.append('map', JSON.stringify({ '0': ['variables.input.file'] }));
+    formData.append('map', JSON.stringify({ 0: ['variables.input.file'] }));
 
     // Append file (must be last)
     formData.append('0', {
@@ -722,7 +727,7 @@ export const uploadFile = async (fileUploadInput) => {
       method: 'POST',
       body: formData,
       headers: {
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         'x-center-id': centerId,
         'x-organization-id': organizationId,
         // DON'T set Content-Type - let FormData set it with boundary
