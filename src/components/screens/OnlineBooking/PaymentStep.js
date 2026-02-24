@@ -377,7 +377,7 @@ const PaymentStep = ({
 
           <View style={styles.summaryRow}>
             <BodyText style={styles.summaryLabel}>Service</BodyText>
-            <BodyText style={styles.summaryValue}>{service?.name}</BodyText>
+            <BodyText style={[styles.summaryValue, styles.summaryService]}>{service?.name}</BodyText>
           </View>
 
           <View style={styles.summaryRow}>
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 12,
   },
   summaryLabel: {
@@ -467,6 +467,10 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     flex: 1,
     marginLeft: 16,
+  },
+  summaryService: {
+    maxWidth: '70%',
+    flexShrink: 1,
   },
   onlineBadge: {
     flexDirection: 'row',
