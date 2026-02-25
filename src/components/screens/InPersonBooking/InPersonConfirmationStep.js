@@ -5,7 +5,7 @@ import { H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
 import { colors } from '../../../theme/colors';
 import { executeQuery, executeMutation } from '../../../utils/network';
-import { GET_USER, CREATE_APPOINTMENT_MUTATION } from '../../../utils/queries';
+import { GET_USER, CREATE_APPOINTMENT_MUTATION, SEND_APPOINTMENT_EMAIL_MUTATION } from '../../../utils/queries';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
@@ -81,6 +81,42 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
 
       if (result?.createAppointment?._id) {
         const appointmentId = result.createAppointment._id;
+
+        // Send confirmation email to patient (non-blocking)
+        if (patientData?.email) {
+          const patientName =
+            patientData?.profileData
+              ? `${patientData.profileData.firstName || ''} ${patientData.profileData.lastName || ''}`.trim()
+              : '';
+          const timeSlot = bookingData.selectedTimeSlot;
+          try {
+            await executeMutation(
+              SEND_APPOINTMENT_EMAIL_MUTATION,
+              {
+                input: {
+                  email: patientData.email,
+                  patientName: patientName || 'Patient',
+                  date: bookingData.selectedDate,
+                  time: timeSlot.displayTime,
+                  centerName: bookingData.centerName || 'Stance Health',
+                  centerAddress: '',
+                  centerPhone: '',
+                  treatmentName: bookingData.serviceName || 'In Person Consultation',
+                  amount: bookingData.servicePrice || 0,
+                  centerLocation: '',
+                  startDateTime: timeSlot.startTimeRaw,
+                  endDateTime: timeSlot.endTimeRaw,
+                  isOnlineAssessment: false,
+                  meetingLink: '',
+                },
+              },
+              { token },
+            );
+          } catch (emailErr) {
+            console.error('Error sending confirmation email:', emailErr);
+          }
+        }
+
         onConfirm(appointmentId);
       } else {
         throw new Error('Failed to create appointment');

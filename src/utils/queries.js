@@ -1641,7 +1641,10 @@ export const CREATE_ONLINE_APPOINTMENT_MUTATION = `
 // Send appointment email
 export const SEND_APPOINTMENT_EMAIL_MUTATION = `
   mutation SendAppointmentEmail($input: SendAppointmentEmailInput!) {
-    sendAppointmentEmail(input: $input)
+    sendAppointmentEmail(input: $input) {
+      success
+      message
+    }
   }
 `;
 
