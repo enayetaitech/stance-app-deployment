@@ -628,6 +628,29 @@ const PreferredTimeScreen = ({ navigation }) => {
   };
 
   const handleSubmit = async () => {
+    const normalizeCenterIds = (ids) => {
+      if (!ids || ids.length === 0) return [];
+      return [...ids].map(String).sort();
+    };
+
+    const isSameCenters = (existingCenters, newCenterIds) => {
+      const existingIds = normalizeCenterIds(existingCenters?.map((c) => c._id));
+      const newIds = normalizeCenterIds(newCenterIds);
+      if (existingIds.length !== newIds.length) return false;
+      for (let i = 0; i < existingIds.length; i += 1) {
+        if (existingIds[i] !== newIds[i]) return false;
+      }
+      return true;
+    };
+
+    const computePlannedExpiry = () => {
+      if (scheduleType === 'recurring') return undefined;
+      if (scheduleType === 'just-today') {
+        return getEndOfDay(new Date()).getTime();
+      }
+      return getEndOfDay(expiresAtDate).getTime();
+    };
+
     if (startTime >= endTime) {
       Alert.alert('Invalid Time', 'Start time must be before end time.');
       return;
@@ -651,6 +674,48 @@ const PreferredTimeScreen = ({ navigation }) => {
 
     try {
       setSubmitting(true);
+
+      const plannedExpiry = computePlannedExpiry();
+      const willBeRecurring = scheduleType === 'recurring';
+      const plannedRecurrenceRule =
+        willBeRecurring && selectedDays.length > 0
+          ? buildRRule(selectedDays, recurStartDate, getEndOfDay(recurEndDate))
+          : null;
+
+      const hasDuplicate = timings.some((t) => {
+        if (!t.isActive) return false;
+        if (editingTiming && t._id === editingTiming._id) return false;
+        if (t.startTime !== startTime || t.endTime !== endTime) return false;
+        if (!isSameCenters(t.centers, selectedCenterIds)) return false;
+
+        const tIsRecurring = !!t.isRecurring && !!t.recurrenceRule;
+        if (willBeRecurring !== tIsRecurring) return false;
+
+        if (willBeRecurring && t.recurrenceRule?.rrule && plannedRecurrenceRule) {
+          if (t.recurrenceRule.rrule !== plannedRecurrenceRule) return false;
+        }
+
+        if (!willBeRecurring) {
+          if (!t.expiresAt || !plannedExpiry) return false;
+          if (t.expiresAt !== plannedExpiry) return false;
+        }
+
+        if ((t.designation || '') !== (designation || '')) return false;
+        if ((t.consultant?._id || '') !== (consultantId || '')) return false;
+        if ((t.priority || 'LOW') !== (priority || 'LOW')) return false;
+
+        return true;
+      });
+
+      if (hasDuplicate) {
+        setSubmitting(false);
+        Alert.alert(
+          'Duplicate Timing',
+          'You already have the same preferred time for the selected centers.',
+        );
+        return;
+      }
+
       const input = {
         startTime,
         endTime,
@@ -669,14 +734,14 @@ const PreferredTimeScreen = ({ navigation }) => {
         }
         const endOfDay = getEndOfDay(recurEndDate);
         input.recurrenceRule = {
-          rrule: buildRRule(selectedDays, recurStartDate, endOfDay),
+          rrule: plannedRecurrenceRule || buildRRule(selectedDays, recurStartDate, endOfDay),
           startDate: recurStartDate.toISOString(),
           endDate: endOfDay.toISOString(),
         };
       } else if (scheduleType === 'just-today') {
-        input.expiresAt = getEndOfDay(new Date()).getTime();
+        input.expiresAt = plannedExpiry;
       } else {
-        input.expiresAt = getEndOfDay(expiresAtDate).getTime();
+        input.expiresAt = plannedExpiry;
       }
 
       if (editingTiming) {
