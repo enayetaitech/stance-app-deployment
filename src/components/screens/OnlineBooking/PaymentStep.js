@@ -13,6 +13,7 @@ import {
   UPDATE_ORDER_MUTATION,
   CREATE_ONLINE_APPOINTMENT_MUTATION,
 } from '../../../utils/queries';
+import { SEND_APPOINTMENT_EMAIL_MUTATION } from '../../../utils/queries';
 import RazorLoader from '../../ui-molecules/RazorLoader';
 
 const PaymentStep = ({
@@ -91,7 +92,37 @@ const PaymentStep = ({
 
       console.log('✅ Appointment created:', data);
 
-      return data?.createAppointment;
+      const appointment = data?.createAppointment;
+
+      // Fire-and-forget confirmation email to patient (if email present)
+      try {
+        const patientEmail = patientDetails.email;
+        if (appointment && patientEmail) {
+          const timeSlot = slot;
+          await executeMutation(SEND_APPOINTMENT_EMAIL_MUTATION, {
+            input: {
+              email: patientEmail,
+              patientName: patientDetails.name || 'Patient',
+              date: bookingData.selectedDate,
+              time: timeSlot.displayTime,
+              centerName: centerName || 'Stance Online Services',
+              centerAddress: 'Online',
+              centerPhone: '',
+              treatmentName: service?.name || 'Online Consultation',
+              amount: price || 0,
+              centerLocation: '',
+              startDateTime: timeSlot.startTimeRaw,
+              endDateTime: timeSlot.endTimeRaw,
+              isOnlineAssessment: true,
+              meetingLink: appointment.meetingLink || '',
+            },
+          });
+        }
+      } catch (emailError) {
+        console.error('❌ Error sending online appointment email:', emailError);
+      }
+
+      return appointment;
     } catch (error) {
       console.error('❌ Error creating appointment:', error);
       throw error;
