@@ -335,9 +335,10 @@ const TimelineTab = ({ navigation }) => {
       });
     }
 
-    // Filter by text search
-    if (searchValue.trim()) {
-      const lowerSearchTerm = searchValue.toLowerCase();
+    // Filter by text search (case-insensitive, ignores leading/trailing spaces)
+    const trimmedSearch = searchValue.trim();
+    if (trimmedSearch) {
+      const lowerSearchTerm = trimmedSearch.toLowerCase();
       filteredEvents = filteredEvents.filter((event) => {
         const consultantName = event.appointment?.consultant?.profileData
           ? `${event.appointment.consultant.profileData.firstName || ''} ${event.appointment.consultant.profileData.lastName || ''}`.toLowerCase()

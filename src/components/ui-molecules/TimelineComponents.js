@@ -176,12 +176,10 @@ export const AppointmentHeader = ({ appointment, event, searchTerm = '' }) => {
             </SmallText>
             <FontAwesome6 name="user-doctor" size={10} color={colors.tertiary} />
             <SmallText style={[{ color: colors.tertiary, marginLeft: 4, marginRight: 12 }]}>
-              {highlightText(
-                appointment?.consultant?.profileData?.firstName +
-                  ' ' +
-                  appointment?.consultant?.profileData?.lastName || 'No doctor assigned',
-                searchTerm,
-              )}
+              {appointment?.consultant?.profileData
+                ? `${appointment.consultant.profileData.firstName || ''} ${appointment.consultant.profileData.lastName || ''}`.trim() ||
+                  'No doctor assigned'
+                : 'No doctor assigned'}
             </SmallText>
           </View>
         </View>
@@ -201,12 +199,10 @@ export const AppointmentDetails = ({ appointment, searchTerm = '' }) => {
             Consultant
           </SmallText>
           <BodyText style={{ color: colors.primary }}>
-            {highlightText(
-              appointment?.consultant
-                ? `${appointment?.consultant?.profileData?.firstName} ${appointment?.consultant?.profileData?.lastName}`
-                : 'No doctor assigned',
-              searchTerm,
-            )}
+            {appointment?.consultant?.profileData
+              ? `${appointment.consultant.profileData.firstName || ''} ${appointment.consultant.profileData.lastName || ''}`.trim() ||
+                'No doctor assigned'
+              : 'No doctor assigned'}
           </BodyText>
         </View>
         <View style={[twStyles['basis-1/2'], twStyles['mb-10']]}>
