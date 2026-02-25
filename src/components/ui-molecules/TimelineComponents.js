@@ -87,7 +87,16 @@ export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm =
         </SmallText>
       )}
       <View style={styles.appointmentHeader}>
-        <H3Text style={{ fontSize: 12 }}>
+        <H3Text
+          style={{
+            fontSize: 12,
+            flex: 1,
+            flexShrink: 1,
+            marginRight: 8,
+          }}
+          numberOfLines={2}
+          ellipsizeMode="tail"
+        >
           {highlightText(getAppointmentTitle(appointment), searchTerm)}
         </H3Text>
         <View style={[twStyles.row, twStyles['items-center']]}>
