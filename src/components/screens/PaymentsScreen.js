@@ -110,7 +110,7 @@ const PaymentsScreen = () => {
       
       // Single payment - check if it has mode
       if ('mode' in payment && payment.mode) {
-        return payment.mode;
+        return String(payment.mode).replace(/_/g, ' ');
       }
       
       // If payment is an ObjectId (single payment reference), default to RAZORPAY

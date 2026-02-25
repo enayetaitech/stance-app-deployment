@@ -9,6 +9,8 @@ import { createPatient, getCenters } from '../../utils/network';
 import { twStyles } from '../../theme/utils';
 import GradientLayout from '../layouts/GradientLayout';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import BottomSheet from '../ui-molecules/BottomSheet';
+import LocationSelector from '../ui-molecules/LocationSelector';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { DEFAULT_ORGANIZATION_ID, DEFAULT_CENTER_ID } from '../../utils/constants';
 
@@ -29,6 +31,10 @@ const BookUserFormScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [centerId, setCenterId] = useState(null);
   const [organizationId, setOrganizationId] = useState(null);
+  const [centers, setCenters] = useState([]);
+  const [selectedCenterName, setSelectedCenterName] = useState('');
+  const [isCenterSheetVisible, setCenterSheetVisible] = useState(false);
+  const [isCentersLoading, setIsCentersLoading] = useState(false);
 
   useEffect(() => {
     loadCenterAndOrg();
@@ -36,55 +42,69 @@ const BookUserFormScreen = () => {
 
   const loadCenterAndOrg = async () => {
     try {
-      let center = await AsyncStorage.getItem('centerId');
-      let org = await AsyncStorage.getItem('organizationId');
+      setIsCentersLoading(true);
 
-      if (!center || !org) {
-        try {
-          const centersData = await getCenters();
-          if (centersData?.centers && centersData.centers.length > 0) {
-            const firstCenter = centersData.centers[0];
-            center = firstCenter._id;
-            org = firstCenter.organization?._id;
-            
-            if (center) await AsyncStorage.setItem('centerId', center);
-            if (org) await AsyncStorage.setItem('organizationId', org);
-          }
-        } catch (error) {
-          console.log('Error getting centers, using defaults:', error);
-          // Fallback to default organization ID and center ID if API fails
-          if (!org) {
-            org = DEFAULT_ORGANIZATION_ID;
-            await AsyncStorage.setItem('organizationId', org);
-          }
-          if (!center) {
-            center = DEFAULT_CENTER_ID;
-            await AsyncStorage.setItem('centerId', center);
-          }
+      let storedCenter = await AsyncStorage.getItem('centerId');
+      let storedOrg = await AsyncStorage.getItem('organizationId');
+
+      let centersList = [];
+      try {
+        const centersData = await getCenters();
+        if (centersData?.centers && centersData.centers.length > 0) {
+          centersList = centersData.centers;
+          setCenters(centersList);
+        }
+      } catch (error) {
+        console.log('Error getting centers list:', error);
+      }
+
+      if ((!storedCenter || !storedOrg) && centersList.length > 0) {
+        const firstCenter = centersList[0];
+        if (!storedCenter && firstCenter?._id) {
+          storedCenter = firstCenter._id;
+        }
+        if (!storedOrg && firstCenter?.organization?._id) {
+          storedOrg = firstCenter.organization._id;
         }
       }
 
-      // Final fallback to defaults if still missing
-      if (!org) {
-        org = DEFAULT_ORGANIZATION_ID;
-        await AsyncStorage.setItem('organizationId', org);
+      if (!storedOrg) {
+        storedOrg = DEFAULT_ORGANIZATION_ID;
       }
-      if (!center) {
-        center = DEFAULT_CENTER_ID;
-        await AsyncStorage.setItem('centerId', center);
+      if (!storedCenter) {
+        storedCenter = DEFAULT_CENTER_ID;
       }
 
-      setCenterId(center);
-      setOrganizationId(org);
+      try {
+        await AsyncStorage.setItem('centerId', storedCenter);
+        await AsyncStorage.setItem('organizationId', storedOrg);
+      } catch (storageError) {
+        console.log('Error saving center/org to storage:', storageError);
+      }
+
+      setCenterId(storedCenter);
+      setOrganizationId(storedOrg);
+
+      if (centersList.length > 0) {
+        const displayCenter = centersList.find((c) => c._id === storedCenter);
+        if (displayCenter?.name) {
+          setSelectedCenterName(String(displayCenter.name));
+        }
+      }
     } catch (error) {
       console.log('Error loading center/org, using defaults:', error);
-      // Set default organization ID and center ID on error
       const defaultOrg = DEFAULT_ORGANIZATION_ID;
       const defaultCenter = DEFAULT_CENTER_ID;
-      await AsyncStorage.setItem('organizationId', defaultOrg);
-      await AsyncStorage.setItem('centerId', defaultCenter);
       setOrganizationId(defaultOrg);
       setCenterId(defaultCenter);
+      try {
+        await AsyncStorage.setItem('organizationId', defaultOrg);
+        await AsyncStorage.setItem('centerId', defaultCenter);
+      } catch (storageError) {
+        console.log('Error saving default center/org to storage:', storageError);
+      }
+    } finally {
+      setIsCentersLoading(false);
     }
   };
 
@@ -106,6 +126,10 @@ const BookUserFormScreen = () => {
     }
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = 'Invalid email address';
+    }
+
+    if (!centerId) {
+      errors.center = 'Please select a center';
     }
 
     setFormErrors(errors);
@@ -258,6 +282,36 @@ const BookUserFormScreen = () => {
             />
 
             <View style={styles.input}>
+              <BodyText style={styles.label}>Center *</BodyText>
+              <TouchableOpacity
+                style={[
+                  styles.centerSelector,
+                  formErrors.center && styles.centerSelectorError,
+                ]}
+                onPress={() => {
+                  if (!centers || centers.length === 0) {
+                    Alert.alert(
+                      'Centers not available',
+                      'Unable to load centers right now. Please try again.',
+                    );
+                    return;
+                  }
+                  setCenterSheetVisible(true);
+                }}
+                disabled={isCentersLoading}
+              >
+                <BodyText style={styles.centerSelectorText}>
+                  {isCentersLoading
+                    ? 'Loading centers...'
+                    : selectedCenterName || 'Select Center'}
+                </BodyText>
+              </TouchableOpacity>
+              {formErrors.center && (
+                <SmallText style={styles.errorText}>{formErrors.center}</SmallText>
+              )}
+            </View>
+
+            <View style={styles.input}>
               <BodyText style={styles.label}>Gender</BodyText>
               <View style={styles.genderContainer}>
                 {[
@@ -317,6 +371,53 @@ const BookUserFormScreen = () => {
           />
         </View>
       </KeyboardAvoidingView>
+
+      <BottomSheet
+        isVisible={isCenterSheetVisible}
+        onClose={() => setCenterSheetVisible(false)}
+        title="Select Center"
+      >
+        <LocationSelector
+          locations={(centers || []).map((center) => {
+            const centerName = String(center?.name || 'Unknown Center');
+            const centerAddress = center?.address
+              ? `${String(center.address.street || '')}, ${String(center.address.city || '')}, ${String(center.address.state || '')} ${String(center.address.zip || '')}`
+                  .trim() || 'No address available'
+              : 'No address available';
+
+            return {
+              name: centerName,
+              address: centerAddress,
+            };
+          })}
+          selectedLocation={String(selectedCenterName || '')}
+          onLocationSelect={async (locationName) => {
+            const selectedCenter = (centers || []).find(
+              (c) => String(c?.name || '') === locationName,
+            );
+
+            if (selectedCenter?._id) {
+              setCenterId(selectedCenter._id);
+              setSelectedCenterName(String(selectedCenter.name || ''));
+              setFormErrors((prev) => ({ ...prev, center: undefined }));
+
+              try {
+                await AsyncStorage.setItem('centerId', selectedCenter._id);
+                const orgId =
+                  selectedCenter.organization?._id ||
+                  organizationId ||
+                  DEFAULT_ORGANIZATION_ID;
+                setOrganizationId(orgId);
+                await AsyncStorage.setItem('organizationId', orgId);
+              } catch (error) {
+                console.log('Error saving selected center/org:', error);
+              }
+            }
+
+            setCenterSheetVisible(false);
+          }}
+        />
+      </BottomSheet>
     </GradientLayout>
   );
 };
@@ -332,6 +433,20 @@ const styles = StyleSheet.create({
   },
   input: {
     marginBottom: 20,
+  },
+  centerSelector: {
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    backgroundColor: 'white',
+  },
+  centerSelectorError: {
+    borderColor: '#FF3B30',
+  },
+  centerSelectorText: {
+    color: '#132644',
   },
   label: {
     marginBottom: 8,
@@ -372,6 +487,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'DMSans-Regular',
     color: '#132644',
+  },
+  errorText: {
+    color: '#FF3B30',
+    marginTop: 4,
   },
   footer: {
     position: 'absolute',
