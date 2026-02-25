@@ -610,7 +610,7 @@ export const GET_USER_PROFILE = `
                         zip
                     }
                 }
-                consultant {
+            consultant {
                     _id
                     createdAt
                     updatedAt
@@ -628,18 +628,6 @@ export const GET_USER_PROFILE = `
                             gender
                             designation
                             specialization
-                            services {
-                                _id
-                                createdAt
-                                updatedAt
-                                isActive
-                                seqNo
-                                name
-                                internalName
-                                price
-                                duration
-                                description
-                            }
                         }
                     }
                 }

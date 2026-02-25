@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, Image } from 'react-native';
 import { H2Text, H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
@@ -161,8 +161,10 @@ const ClinicalRecordsScreen = ({ navigation }) => {
             {hasRecords ? (
               <View style={styles.section}>
                 <H3Text style={styles.sectionTitle}>Clinical feedback</H3Text>
+
                 {firstAssessmentReport?.records?.clinicalDetails && (
                   <View style={styles.subSection}>
+                    <H3Text style={styles.groupTitle}>Clinical details</H3Text>
                     <SmallText style={styles.subSectionLabel}>Chief complaints</SmallText>
                     <BodyText style={styles.subSectionValue}>
                       {firstAssessmentReport.records.clinicalDetails.chiefComplaints || 'No data yet'}
@@ -179,44 +181,247 @@ const ClinicalRecordsScreen = ({ navigation }) => {
                     <BodyText style={styles.subSectionValue}>
                       {firstAssessmentReport.records.clinicalDetails.duration || 'No data yet'}
                     </BodyText>
+                    {firstAssessmentReport.records.clinicalDetails.bodyChart && (
+                      <View style={{ marginTop: 12 }}>
+                        <SmallText style={styles.subSectionLabel}>Body chart</SmallText>
+                        <Image
+                          source={{ uri: firstAssessmentReport.records.clinicalDetails.bodyChart }}
+                          style={styles.bodyChartImage}
+                          resizeMode="contain"
+                        />
+                      </View>
+                    )}
                   </View>
                 )}
 
+                {firstAssessmentReport?.records?.subjectiveAssessment?.assessment && (
+                  <View style={styles.subSection}>
+                    <H3Text style={styles.groupTitle}>Subjective assessment</H3Text>
+                    <BodyText style={styles.subSectionValue}>
+                      {firstAssessmentReport.records.subjectiveAssessment.assessment}
+                    </BodyText>
+                  </View>
+                )}
+
+                {firstAssessmentReport?.records?.objectiveAssessment?.tests &&
+                  firstAssessmentReport.records.objectiveAssessment.tests.length > 0 && (
+                    <View style={styles.subSection}>
+                      <H3Text style={styles.groupTitle}>Objective assessment</H3Text>
+                      {firstAssessmentReport.records.objectiveAssessment.tests.map((test, index) => (
+                        <View key={index} style={{ marginBottom: 12 }}>
+                          <SmallText style={styles.subSectionLabel}>Test name</SmallText>
+                          <BodyText style={styles.subSectionValue}>
+                            {test.testName || 'No data yet'}
+                          </BodyText>
+
+                          <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                            Value
+                          </SmallText>
+                          <BodyText style={styles.subSectionValue}>
+                            {test.value != null
+                              ? `${test.value} ${test.unitName || ''}`.trim()
+                              : 'No data yet'}
+                          </BodyText>
+
+                          <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                            Left
+                          </SmallText>
+                          <BodyText style={styles.subSectionValue}>
+                            {test.left || 'No data yet'}
+                          </BodyText>
+
+                          <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                            Right
+                          </SmallText>
+                          <BodyText style={styles.subSectionValue}>
+                            {test.right || 'No data yet'}
+                          </BodyText>
+
+                          <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                            Comments
+                          </SmallText>
+                          <BodyText style={styles.subSectionValue}>
+                            {test.comments || 'No data yet'}
+                          </BodyText>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+
                 {firstAssessmentReport?.records?.provisionalDiagnosis && (
                   <View style={styles.subSection}>
-                    <SmallText style={styles.subSectionLabel}>Provisional diagnosis</SmallText>
+                    <H3Text style={styles.groupTitle}>Provisional diagnosis</H3Text>
+                    <SmallText style={styles.subSectionLabel}>Diagnosis</SmallText>
                     <BodyText style={styles.subSectionValue}>
                       {firstAssessmentReport.records.provisionalDiagnosis.diagnosis || 'No data yet'}
                     </BodyText>
                   </View>
                 )}
 
+                {firstAssessmentReport?.records?.subjectiveGoals &&
+                  firstAssessmentReport.records.subjectiveGoals.length > 0 && (
+                    <View style={styles.subSection}>
+                      <H3Text style={styles.groupTitle}>Subjective goals</H3Text>
+                      {firstAssessmentReport.records.subjectiveGoals.map((goal, index) => (
+                        <BodyText key={index} style={styles.subSectionValue}>
+                          {goal.goal || 'Goal'}
+                          {goal.targetDate
+                            ? ` (target: ${new Date(goal.targetDate).toLocaleDateString()})`
+                            : ''}
+                        </BodyText>
+                      ))}
+                    </View>
+                  )}
+
+                {firstAssessmentReport?.records?.objectiveGoals &&
+                  firstAssessmentReport.records.objectiveGoals.length > 0 && (
+                    <View style={styles.subSection}>
+                      <H3Text style={styles.groupTitle}>Objective goals</H3Text>
+                      {firstAssessmentReport.records.objectiveGoals.map((goal, index) => (
+                        <View key={index} style={{ marginBottom: 12 }}>
+                          {goal.goalName && (
+                            <>
+                              <SmallText style={styles.subSectionLabel}>Goal name</SmallText>
+                              <BodyText style={styles.subSectionValue}>{goal.goalName}</BodyText>
+                            </>
+                          )}
+                          {goal.goalCategory && (
+                            <>
+                              <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                                Goal category
+                              </SmallText>
+                              <BodyText style={styles.subSectionValue}>
+                                {goal.goalCategory}
+                              </BodyText>
+                            </>
+                          )}
+                          {goal.unitName && (
+                            <>
+                              <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                                Unit
+                              </SmallText>
+                              <BodyText style={styles.subSectionValue}>{goal.unitName}</BodyText>
+                            </>
+                          )}
+                          {typeof goal.value === 'number' && (
+                            <>
+                              <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                                Value
+                              </SmallText>
+                              <BodyText style={styles.subSectionValue}>{goal.value}</BodyText>
+                            </>
+                          )}
+                          {goal.targetDate && (
+                            <>
+                              <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                                Target date
+                              </SmallText>
+                              <BodyText style={styles.subSectionValue}>
+                                {new Date(goal.targetDate).toLocaleDateString()}
+                              </BodyText>
+                            </>
+                          )}
+                        </View>
+                      ))}
+                    </View>
+                  )}
+
+                {firstAssessmentReport?.records?.recommendations &&
+                  firstAssessmentReport.records.recommendations.length > 0 && (
+                    <View style={styles.subSection}>
+                      <H3Text style={styles.groupTitle}>Recommendations</H3Text>
+                      {firstAssessmentReport.records.recommendations.map((rec, index) => (
+                        <View key={index} style={{ marginBottom: 12 }}>
+                          {rec.sessionType && (
+                            <>
+                              <SmallText style={styles.subSectionLabel}>Session type</SmallText>
+                              <BodyText style={styles.subSectionValue}>{rec.sessionType}</BodyText>
+                            </>
+                          )}
+                          {rec.frequency && (
+                            <>
+                              <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                                Frequency
+                              </SmallText>
+                              <BodyText style={styles.subSectionValue}>{rec.frequency}</BodyText>
+                            </>
+                          )}
+                          {typeof rec.sessionCount === 'number' && (
+                            <>
+                              <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                                Count
+                              </SmallText>
+                              <BodyText style={styles.subSectionValue}>{rec.sessionCount}</BodyText>
+                            </>
+                          )}
+                          {rec.plans && (
+                            <>
+                              <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                                Plans
+                              </SmallText>
+                              <BodyText style={styles.subSectionValue}>{rec.plans}</BodyText>
+                            </>
+                          )}
+                        </View>
+                      ))}
+                    </View>
+                  )}
+
                 {firstAssessmentReport?.records?.plan && (
                   <View style={styles.subSection}>
-                    <SmallText style={styles.subSectionLabel}>Treatment plan (advice)</SmallText>
+                    <H3Text style={styles.groupTitle}>Treatment plan</H3Text>
+                    <SmallText style={styles.subSectionLabel}>Advice</SmallText>
                     <BodyText style={styles.subSectionValue}>
                       {firstAssessmentReport.records.plan.advice || 'No data yet'}
                     </BodyText>
                   </View>
                 )}
 
+                {firstAssessmentReport?.records?.document &&
+                  firstAssessmentReport.records.document.length > 0 && (
+                    <View style={styles.subSection}>
+                      <H3Text style={styles.groupTitle}>Documents</H3Text>
+                      {firstAssessmentReport.records.document.map((doc, index) => (
+                        <View key={index} style={{ marginBottom: 12 }}>
+                          {doc.documentName && (
+                            <>
+                              <SmallText style={styles.subSectionLabel}>Document name</SmallText>
+                              <BodyText style={styles.subSectionValue}>
+                                {doc.documentName}
+                              </BodyText>
+                            </>
+                          )}
+                          {doc.details && (
+                            <>
+                              <SmallText style={[styles.subSectionLabel, { marginTop: 4 }]}>
+                                Details
+                              </SmallText>
+                              <BodyText style={styles.subSectionValue}>{doc.details}</BodyText>
+                            </>
+                          )}
+                        </View>
+                      ))}
+                    </View>
+                  )}
+
+                {firstAssessmentReport?.records?.rpe?.value && (
+                  <View style={styles.subSection}>
+                    <H3Text style={styles.groupTitle}>RPE</H3Text>
+                    <BodyText style={styles.subSectionValue}>
+                      {firstAssessmentReport.records.rpe.value}
+                    </BodyText>
+                  </View>
+                )}
+
                 {firstAssessmentReport?.records?.doctorsNote && (
                   <View style={styles.subSection}>
-                    <SmallText style={styles.subSectionLabel}>Doctor&apos;s notes</SmallText>
+                    <H3Text style={styles.groupTitle}>Doctor&apos;s notes</H3Text>
+                    <SmallText style={styles.subSectionLabel}>Notes</SmallText>
                     <BodyText style={styles.subSectionValue}>
                       {firstAssessmentReport.records.doctorsNote}
                     </BodyText>
                   </View>
                 )}
-
-                {!firstAssessmentReport.records.clinicalDetails &&
-                  !firstAssessmentReport.records.provisionalDiagnosis &&
-                  !firstAssessmentReport.records.plan &&
-                  !firstAssessmentReport.records.doctorsNote && (
-                    <BodyText style={{ color: colors.tertiary }}>
-                      No detailed clinical records have been added yet.
-                    </BodyText>
-                  )}
               </View>
             ) : (
               <View style={styles.section}>
@@ -257,6 +462,18 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: colors.primary,
     marginBottom: 16,
+  },
+  groupTitle: {
+    fontSize: 16,
+    color: colors.primary,
+    marginBottom: 4,
+  },
+  bodyChartImage: {
+    width: '100%',
+    height: 220,
+    marginTop: 8,
+    borderRadius: 8,
+    backgroundColor: '#fff',
   },
 });
 
