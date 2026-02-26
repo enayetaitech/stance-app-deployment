@@ -16,7 +16,9 @@ import {
   getServices,
   getPackages,
   getUserAdvances,
+  executeQuery,
 } from '../../utils/network';
+import { GET_APPOINTMENTS_SAFE } from '../../utils/queries';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
@@ -76,9 +78,14 @@ const BookAppointmentScreen = ({ navigation }) => {
   const [consultantSearch, setConsultantSearch] = useState('');
   const [serviceSearch, setServiceSearch] = useState('');
   const [serviceFilter, setServiceFilter] = useState(null); // 'package', 'non-package', null for no filter
+  const [isNewUser, setIsNewUser] = useState(true); // Default to new user, will check appointments
 
   useEffect(() => {
     loadPatientCenter();
+  }, []);
+
+  useEffect(() => {
+    checkIfNewUser();
   }, []);
 
   useEffect(() => {
@@ -192,6 +199,114 @@ const BookAppointmentScreen = ({ navigation }) => {
       console.log('⚠️ Services state is empty');
     }
   }, [services]);
+
+  const checkIfNewUser = async () => {
+    try {
+      // Prefer explicit classification set during phone verification (from booking widget)
+      const storedType = await AsyncStorage.getItem('booking-user-type');
+      if (storedType === 'repeat') {
+        setIsNewUser(false);
+        return;
+      }
+      if (storedType === 'new') {
+        setIsNewUser(true);
+        return;
+      }
+    } catch (storageError) {
+      console.log('Error reading booking-user-type from AsyncStorage:', storageError);
+      // Fallback to API-based check below
+    }
+
+    try {
+      const userDataString = await AsyncStorage.getItem('userData');
+      if (!userDataString) {
+        setIsNewUser(true);
+        return;
+      }
+
+      const userData = JSON.parse(userDataString);
+      const patientId = userData?.user?._id;
+
+      if (!patientId) {
+        setIsNewUser(true);
+        return;
+      }
+
+      // Fallback: infer from previous appointments (any appointment in a wide date range)
+      const currentDate = new Date();
+      const startDate = new Date(
+        currentDate.getFullYear() - 20,
+        currentDate.getMonth(),
+        currentDate.getDate(),
+      );
+      const endDate = new Date(
+        currentDate.getFullYear() + 20,
+        currentDate.getMonth(),
+        currentDate.getDate(),
+      );
+
+      const payload = {
+        filter: {
+          startDate: startDate.getTime(),
+          endDate: endDate.getTime(),
+          eventType: 'APPOINTMENT',
+          attendees: [patientId],
+        },
+        pagination: {
+          limit: 1,
+        },
+      };
+
+      const data = await executeQuery(GET_APPOINTMENTS_SAFE, payload, { isPublicQuery: true });
+
+      const hasAppointments = data?.events?.data && data.events.data.length > 0;
+      setIsNewUser(!hasAppointments);
+    } catch (err) {
+      console.error('Error checking user status:', err);
+      setIsNewUser(true);
+    }
+  };
+
+  const filterServicesForSessionAndUser = (rawServices) => {
+    if (!Array.isArray(rawServices)) {
+      return [];
+    }
+
+    return rawServices.filter((service) => {
+      // Only services that are enabled for online booking flows
+      if (!service.allowOnlineBooking) {
+        return false;
+      }
+
+      // Exclude prepaid services from this generic booking flow
+      if (service.isPrePaid) {
+        return false;
+      }
+
+      // New vs repeat user filtering (match stance-booking behavior)
+      if (isNewUser && !service.isNewUserService) {
+        return false;
+      }
+      if (!isNewUser && service.isNewUserService) {
+        return false;
+      }
+
+      // Session-type specific filtering
+      if (sessionType === 'online') {
+        // Online: must allow online delivery
+        if (!service.allowOnlineDelivery) {
+          return false;
+        }
+      } else {
+        // In-person: should not be marked for online delivery
+        if (service.allowOnlineDelivery) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  };
 
   const loadPatientCenter = async () => {
     try {
@@ -371,15 +486,18 @@ const BookAppointmentScreen = ({ navigation }) => {
         setCenterServices(response.services);
         console.log('✅ Center services state updated with', response.services.length, 'services');
 
-        // Dashboard behavior: Service dropdown is center-scoped only (no consultant filtering).
-        // Still keep package tagging for UI filters (PACKAGE / NON-PACKAGE).
+        // Apply session-type and new/repeat user filtering, then tag package services for UI filters
+        const filteredForSession = filterServicesForSessionAndUser(response.services);
         const packageServiceIdsSet = new Set(userPackages || []);
-        const allCenterServices = response.services.map((service) => ({
+        const allCenterServices = filteredForSession.map((service) => ({
           ...service,
           isPackage: packageServiceIdsSet.has(service._id),
         }));
         setServices(allCenterServices);
-        console.log('✅ Services state updated with all center services:', allCenterServices.length);
+        console.log(
+          '✅ Services state updated with filtered center services:',
+          allCenterServices.length,
+        );
       } else {
         console.log('⚠️ No services found - response structure:', {
           hasResponse: !!response,
@@ -613,9 +731,10 @@ const BookAppointmentScreen = ({ navigation }) => {
   const fetchConsultantServicesWithPackageIds = async (consultantId, packageServiceIds) => {
     try {
       // Dashboard behavior: do NOT filter services by consultant.
-      // Always show all center services (optionally tagged by package status).
+      // Always show center services for the current session type/user group (tagged by package status).
       const packageServiceIdsSet = new Set(packageServiceIds || []);
-      const allCenterServices = centerServices.map((service) => ({
+      const baseServices = filterServicesForSessionAndUser(centerServices);
+      const allCenterServices = baseServices.map((service) => ({
         ...service,
         isPackage: packageServiceIdsSet.has(service._id),
       }));
@@ -631,7 +750,8 @@ const BookAppointmentScreen = ({ navigation }) => {
     try {
       // Dashboard behavior: do NOT filter services by consultant.
       const packageServiceIds = new Set(userPackages || []);
-      const taggedServices = centerServices.map((service) => ({
+      const baseServices = filterServicesForSessionAndUser(centerServices);
+      const taggedServices = baseServices.map((service) => ({
         ...service,
         isPackage: packageServiceIds.has(service._id),
       }));
@@ -651,8 +771,9 @@ const BookAppointmentScreen = ({ navigation }) => {
       console.log('🔧 Services response:', response);
 
       if (response.services && response.services.length > 0) {
-        setServices(response.services);
-        const firstService = response.services[0];
+        const baseServices = filterServicesForSessionAndUser(response.services);
+        setServices(baseServices);
+        const firstService = baseServices[0];
         setSelectedService(firstService);
         console.log('✅ Auto-selected service:', firstService._id);
         setShouldLoadSlots(true);
@@ -736,8 +857,9 @@ const BookAppointmentScreen = ({ navigation }) => {
     console.log('📦 Package service IDs for tagging:', Array.from(packageServiceIds));
     console.log('📦 Total package service IDs:', packageServiceIds.size);
 
-    // Dashboard behavior: show all center services, regardless of consultant selection.
-    const taggedServices = currentCenterServices.map((service) => {
+      // Dashboard behavior: show center services for the current session type/user group.
+      const baseServices = filterServicesForSessionAndUser(currentCenterServices);
+      const taggedServices = baseServices.map((service) => {
       const isPackage = packageServiceIds.has(service._id);
       console.log(`🏷️ Service "${service.name}"`);
       console.log(`   🆔 Service ID: ${service._id}`);

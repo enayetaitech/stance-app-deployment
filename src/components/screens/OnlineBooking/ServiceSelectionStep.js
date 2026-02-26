@@ -255,6 +255,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
         selectedService={selectedService}
         onSelectService={handleServiceSelect}
         designation={selectedConsultantType}
+        isNewUser={isNewUser}
       />
     </View>
   );

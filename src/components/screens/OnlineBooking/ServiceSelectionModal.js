@@ -21,9 +21,38 @@ const ServiceSelectionModal = ({
   selectedService,
   onSelectService,
   designation,
+  isNewUser = false,
 }) => {
-  // Filter services based on designation
-  const filteredServices = services.filter((service) => {
+  // Base filtering: match stance-booking online service rules and new vs repeat users
+  const baseFilteredServices = (services || []).filter((service) => {
+    // Must have online booking enabled
+    if (!service.allowOnlineBooking) {
+      return false;
+    }
+
+    // Only non-prepaid services in this flow
+    if (service.isPrePaid) {
+      return false;
+    }
+
+    // Must support online delivery
+    if (!service.allowOnlineDelivery) {
+      return false;
+    }
+
+    // Filter by new user vs repeat user
+    if (isNewUser && !service.isNewUserService) {
+      return false;
+    }
+    if (!isNewUser && service.isNewUserService) {
+      return false;
+    }
+
+    return true;
+  });
+
+  // Apply designation filtering after base filtering (similar to stance-booking)
+  const filteredServices = baseFilteredServices.filter((service) => {
     const serviceName = service.name?.toLowerCase() || '';
     const serviceDesignation = service.designation?.toLowerCase() || '';
 
@@ -38,7 +67,7 @@ const ServiceSelectionModal = ({
         serviceDesignation === '' ||
         !serviceDesignation
       );
-    } else if (designation === 'S&C Coach') {
+    } else if (designation === 'S&C Coach' || designation === 'SNC_Coach') {
       // S&C Coach services
       return (
         serviceName.includes('strength') ||
