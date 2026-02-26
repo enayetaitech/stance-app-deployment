@@ -118,6 +118,7 @@ const PhoneVerificationScreen = ({ navigation }) => {
       }
       
       const { exists, isInDifferentOrg, patient } = checkResult?.checkPatientByPhone || {};
+      const patientEmail = patient?.email || '';
 
       if (exists && !isInDifferentOrg) {
         // Existing user - navigate to email input screen (LoginScreen)
@@ -125,6 +126,7 @@ const PhoneVerificationScreen = ({ navigation }) => {
         navigation.navigate('Login', {
           isExistingUser: true,
           phone: phone,
+          ...(patientEmail ? { email: patientEmail } : {}),
         });
       } else if (exists && isInDifferentOrg) {
         // User exists in different organization - navigate to email input screen
@@ -134,6 +136,7 @@ const PhoneVerificationScreen = ({ navigation }) => {
           isExistingUser: true,
           phone: phone,
           isCrossOrg: true,
+          ...(patientEmail ? { email: patientEmail } : {}),
         });
       } else {
         // New user - navigate to book user form

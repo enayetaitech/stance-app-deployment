@@ -11,7 +11,8 @@ import GradientLayout from '../layouts/GradientLayout';
 
 const LoginScreen = ({ onSubmit, navigation }) => {
   const route = useRoute();
-  const [email, setEmail] = useState('');
+  const initialEmail = route?.params?.email || '';
+  const [email, setEmail] = useState(initialEmail);
   const [isLoading, setIsLoading] = useState(false);
   
   // Get route params if available (for existing users coming from phone verification)
