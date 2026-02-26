@@ -155,9 +155,19 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
     const backendDesignation =
       selectedConsultantType === 'S&C Coach' ? 'SNC_Coach' : selectedConsultantType;
 
+    // Format full address for email
+    const centerAddress = selectedCenter.address
+      ? [selectedCenter.address.street, selectedCenter.address.city, selectedCenter.address.state, selectedCenter.address.zip]
+          .filter(Boolean)
+          .join(', ')
+      : '';
+
     onContinue({
       centerId: selectedCenter._id,
       centerName: selectedCenter.name,
+      centerAddress: centerAddress || undefined,
+      centerPhone: selectedCenter.phone || '',
+      centerLocation: selectedCenter.location || '',
       serviceId: selectedService._id,
       serviceName: selectedService.name,
       serviceDuration: selectedService.duration,

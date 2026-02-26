@@ -13,7 +13,8 @@ import {
   UPDATE_ORDER_MUTATION,
   CREATE_ONLINE_APPOINTMENT_MUTATION,
 } from '../../../utils/queries';
-import { SEND_APPOINTMENT_EMAIL_MUTATION } from '../../../utils/queries';
+import { SEND_APPOINTMENT_EMAIL_MUTATION, GET_CENTERS_QUERY } from '../../../utils/queries';
+import { executeQuery } from '../../../utils/network';
 import RazorLoader from '../../ui-molecules/RazorLoader';
 
 const PaymentStep = ({
@@ -99,18 +100,41 @@ const PaymentStep = ({
         const patientEmail = patientDetails.email;
         if (appointment && patientEmail) {
           const timeSlot = slot;
+          // Resolve center address/phone for email (online centers may still have contact info)
+          let centerAddress = 'Online';
+          let centerPhone = '';
+          let centerLocation = '';
+          if (centerId) {
+            try {
+              const centersData = await executeQuery(GET_CENTERS_QUERY, {}, { isPublicQuery: true });
+              const center = centersData?.centers?.find((c) => String(c._id) === String(centerId));
+              if (center) {
+                if (center.address) {
+                  centerAddress = [center.address.street, center.address.city, center.address.state, center.address.zip]
+                    .filter(Boolean)
+                    .join(', ') || 'Online';
+                }
+                centerPhone = center.phone || '';
+                centerLocation = center.location || '';
+              }
+            } catch (e) {
+              console.warn('Could not fetch center details for email:', e);
+            }
+          }
           await executeMutation(SEND_APPOINTMENT_EMAIL_MUTATION, {
             input: {
               email: patientEmail,
               patientName: patientDetails.name || 'Patient',
-              date: bookingData.selectedDate,
+              date: bookingData.selectedDate || (timeSlot?.startTimeRaw
+                ? new Date(timeSlot.startTimeRaw).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' })
+                : ''),
               time: timeSlot.displayTime,
               centerName: centerName || 'Stance Online Services',
-              centerAddress: 'Online',
-              centerPhone: '',
+              centerAddress,
+              centerPhone,
               treatmentName: service?.name || 'Online Consultation',
               amount: price || 0,
-              centerLocation: '',
+              centerLocation,
               startDateTime: timeSlot.startTimeRaw,
               endDateTime: timeSlot.endTimeRaw,
               isOnlineAssessment: true,
