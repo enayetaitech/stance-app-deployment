@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { H2Text, H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
@@ -51,14 +52,29 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
   }, [selectedConsultantType]);
 
   const checkIfNewUser = async () => {
+    try {
+      // Prefer explicit classification set during phone verification
+      const storedType = await AsyncStorage.getItem('booking-user-type');
+      if (storedType === 'repeat') {
+        setIsNewUser(false);
+        return;
+      }
+      if (storedType === 'new') {
+        setIsNewUser(true);
+        return;
+      }
+    } catch (storageError) {
+      console.log('Error reading booking-user-type from AsyncStorage:', storageError);
+      // Fallback to API-based check below
+    }
+
     if (!patientId) {
       setIsNewUser(true);
       return;
     }
 
     try {
-      // Check if patient has any previous appointments
-      // We only need to check if at least one exists, so limit to 1
+      // Fallback: infer from previous appointments
       const currentDate = new Date();
       const startDate = new Date(
         currentDate.getFullYear() - 20,
@@ -79,18 +95,16 @@ const InPersonSessionDetailsStep = ({ patientId, organizationId, onContinue, onB
           attendees: [patientId],
         },
         pagination: {
-          limit: 1, // Only need to check if any exist
+          limit: 1,
         },
       };
 
       const data = await executeQuery(GET_APPOINTMENTS_SAFE, payload, { skipAuth: true });
 
-      // If patient has any appointments, they are an existing user
       const hasAppointments = data?.events?.data && data.events.data.length > 0;
       setIsNewUser(!hasAppointments);
     } catch (err) {
       console.error('Error checking user status:', err);
-      // Default to new user if check fails
       setIsNewUser(true);
     }
   };

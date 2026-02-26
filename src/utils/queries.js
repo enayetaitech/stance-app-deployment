@@ -1455,6 +1455,7 @@ export const CHECK_PATIENT_BY_PHONE_QUERY = `
             lastName
             gender
             dob
+            status
           }
         }
       }
