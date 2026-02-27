@@ -36,33 +36,29 @@ const ClinicalRecordsScreen = ({ navigation }) => {
 
         // Prefer reports explicitly marked as first assessment; if multiple exist,
         // pick the earliest one by appointment date. If none are marked, fall back
-        // to the earliest report by appointment/creation date.
+        // to the earliest report that actually has clinical/assessment data.
         const firstAssessmentCandidates = reports.filter((r) => r.isFirstAssessment);
 
-        const getReportTime = (report) =>
-          report?.appointment?.event?.startTime ||
-          report?.appointment?.createdAt ||
-          report?.createdAt ||
-          0;
+        const getReportTimeMs = (report) => {
+          const raw =
+            report?.appointment?.event?.startTime ||
+            report?.appointment?.createdAt ||
+            report?.createdAt;
 
-        let firstAssessment = null;
+          const ms = raw ? new Date(raw).getTime() : Number.POSITIVE_INFINITY;
+          return Number.isFinite(ms) ? ms : Number.POSITIVE_INFINITY;
+        };
 
-        if (firstAssessmentCandidates.length > 0) {
-          firstAssessment = [...firstAssessmentCandidates].sort(
-            (a, b) => new Date(getReportTime(a)) - new Date(getReportTime(b)),
-          )[0];
-        } else if (reports.length > 0) {
-          firstAssessment = [...reports].sort(
-            (a, b) => new Date(getReportTime(a)) - new Date(getReportTime(b)),
-          )[0];
-        }
+        const hasAnyClinicalRecords = (report) => {
+          const r = report?.records;
+          if (!r) return false;
 
-        setFirstAssessmentReport(firstAssessment || null);
-
-        if (firstAssessment && firstAssessment.records) {
-          const r = firstAssessment.records;
-          const hasAny =
-            !!(r.clinicalDetails && (r.clinicalDetails.chiefComplaints || r.clinicalDetails.clientHistory || r.clinicalDetails.duration || r.clinicalDetails.bodyChart)) ||
+          return (
+            !!(r.clinicalDetails &&
+              (r.clinicalDetails.chiefComplaints ||
+                r.clinicalDetails.clientHistory ||
+                r.clinicalDetails.duration ||
+                r.clinicalDetails.bodyChart)) ||
             !!(r.subjectiveAssessment && r.subjectiveAssessment.assessment) ||
             !!(r.objectiveAssessment && r.objectiveAssessment.tests && r.objectiveAssessment.tests.length > 0) ||
             !!(r.provisionalDiagnosis && r.provisionalDiagnosis.diagnosis) ||
@@ -72,11 +68,29 @@ const ClinicalRecordsScreen = ({ navigation }) => {
             !!(r.plan && (r.plan.advice || (r.plan.plans && r.plan.plans.length > 0))) ||
             !!(r.document && r.document.length > 0) ||
             !!(r.rpe && r.rpe.value) ||
-            !!r.doctorsNote;
-          setHasRecords(hasAny);
+            !!r.doctorsNote
+          );
+        };
+
+        const pickEarliest = (list) =>
+          [...list].sort((a, b) => getReportTimeMs(a) - getReportTimeMs(b))[0] || null;
+
+        let firstAssessment = null;
+
+        if (firstAssessmentCandidates.length > 0) {
+          firstAssessment = pickEarliest(firstAssessmentCandidates);
         } else {
-          setHasRecords(false);
+          const reportsWithRecords = reports.filter(hasAnyClinicalRecords);
+          if (reportsWithRecords.length > 0) {
+            firstAssessment = pickEarliest(reportsWithRecords);
+          } else if (reports.length > 0) {
+            // As a last resort, still show the earliest report (even if empty)
+            firstAssessment = pickEarliest(reports);
+          }
         }
+
+        setFirstAssessmentReport(firstAssessment || null);
+        setHasRecords(firstAssessment ? hasAnyClinicalRecords(firstAssessment) : false);
       }
     } catch (error) {
       console.log('Error loading user profile:', error);
