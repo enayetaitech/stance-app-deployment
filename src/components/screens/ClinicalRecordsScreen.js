@@ -160,8 +160,6 @@ const ClinicalRecordsScreen = ({ navigation }) => {
 
             {hasRecords ? (
               <View style={styles.section}>
-                <H3Text style={styles.sectionTitle}>Clinical feedback</H3Text>
-
                 {firstAssessmentReport?.records?.clinicalDetails && (
                   <View style={styles.subSection}>
                     <H3Text style={styles.groupTitle}>Clinical details</H3Text>
@@ -425,7 +423,6 @@ const ClinicalRecordsScreen = ({ navigation }) => {
               </View>
             ) : (
               <View style={styles.section}>
-                <H3Text style={styles.sectionTitle}>Clinical feedback</H3Text>
                 <BodyText style={{ color: colors.tertiary }}>
                   No detailed clinical records have been added yet.
                 </BodyText>
