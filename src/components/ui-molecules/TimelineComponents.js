@@ -320,7 +320,7 @@ export const RPEScale = ({ value = null }) => {
             <Circle
               cx={clampedValue * scaleFactor}
               cy="16"
-              r="8"
+              r="11"
               fill="#fff"
               stroke={colors.primary}
               strokeWidth="2"
