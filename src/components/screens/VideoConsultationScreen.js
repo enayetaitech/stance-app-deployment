@@ -360,6 +360,7 @@ const VideoConsultationScreen = ({ navigation }) => {
               title="Date & Time"
               selectedCenterId={selectedCenter?._id || null}
               deliveryMode="ONLINE"
+              designation={selectedConsultantType}
             />
           </View>
         </View>

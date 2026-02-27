@@ -27,6 +27,11 @@ import { VisitDetailsSelector } from '../ui-molecules/VisitDetailsSelector';
 import { Ionicons } from '@expo/vector-icons';
 import { TextInput } from 'react-native';
 
+const CONSULTANT_TYPES = [
+  { id: 'physiotherapist', label: 'Physiotherapist', value: 'Physiotherapist' },
+  { id: 'snc_coach', label: 'S&C Coach', value: 'SNC_Coach' },
+];
+
 const BookAppointmentScreen = ({ navigation }) => {
   const [sessionType, setSessionType] = useState('in-person');
   const [selectedTime, setSelectedTime] = useState(null);
@@ -79,6 +84,7 @@ const BookAppointmentScreen = ({ navigation }) => {
   const [serviceSearch, setServiceSearch] = useState('');
   const [serviceFilter, setServiceFilter] = useState(null); // 'package', 'non-package', null for no filter
   const [isNewUser, setIsNewUser] = useState(true); // Default to new user, will check appointments
+  const [selectedConsultantType, setSelectedConsultantType] = useState('Physiotherapist');
 
   useEffect(() => {
     loadPatientCenter();
@@ -87,6 +93,16 @@ const BookAppointmentScreen = ({ navigation }) => {
   useEffect(() => {
     checkIfNewUser();
   }, []);
+
+  // For new users, force Physiotherapist-only (matching stance-booking)
+  useEffect(() => {
+    if (isNewUser && selectedConsultantType !== 'Physiotherapist') {
+      setSelectedConsultantType('Physiotherapist');
+      setSelectedConsultant(null);
+      setSelectedService(null);
+      setShouldLoadSlots(false);
+    }
+  }, [isNewUser, selectedConsultantType]);
 
   useEffect(() => {
     if (patientCenter) {
@@ -137,6 +153,14 @@ const BookAppointmentScreen = ({ navigation }) => {
       }
 
       const deliveryMode = consultant.profileData?.allowOnlineDelivery;
+      const consultantDesignation = consultant.profileData?.designation;
+
+      // Filter by designation (Physiotherapist vs SNC_Coach)
+      if (selectedConsultantType) {
+        if (consultantDesignation && consultantDesignation !== selectedConsultantType) {
+          return false;
+        }
+      }
 
       if (sessionType === 'online') {
         // For online: only show ONLINE or BOTH
@@ -164,7 +188,7 @@ const BookAppointmentScreen = ({ navigation }) => {
         setShouldLoadSlots(false);
       }
     }
-  }, [sessionType, allConsultants, selectedConsultant]);
+  }, [sessionType, allConsultants, selectedConsultant, selectedConsultantType]);
 
   // Refetch consultants when sessionType changes and center is selected
   useEffect(() => {
@@ -962,6 +986,46 @@ const BookAppointmentScreen = ({ navigation }) => {
             </H3Text>
 
             <Card style={{ padding: 16, marginBottom: 12 }}>
+              <SmallText style={{ color: colors.tertiary, marginBottom: 8 }}>
+                Consultant Type *
+              </SmallText>
+              <View style={[twStyles.row, { gap: 8 }]}>
+                {CONSULTANT_TYPES.filter((type) => {
+                  if (isNewUser) return type.value === 'Physiotherapist';
+                  return true;
+                }).map((type) => {
+                  const isSelected = selectedConsultantType === type.value;
+                  return (
+                    <TouchableOpacity
+                      key={type.id}
+                      onPress={() => {
+                        setSelectedConsultantType(type.value);
+                        setSelectedConsultant(null);
+                        setSelectedService(null);
+                        setShouldLoadSlots(false);
+                      }}
+                      style={{
+                        flex: 1,
+                        paddingVertical: 10,
+                        borderRadius: 12,
+                        borderWidth: 2,
+                        borderColor: isSelected ? '#DDFE71' : colors.border,
+                        backgroundColor: isSelected ? '#DDFE71' : 'transparent',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <BodyText style={{ fontFamily: fonts.dmSans.medium }}>
+                        {type.label}
+                      </BodyText>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </Card>
+
+            <Card style={{ padding: 16, marginBottom: 12 }}>
               <TouchableOpacity onPress={() => setCenterSheetVisible(true)}>
                 <View style={[twStyles.row, twStyles['items-center'], twStyles['justify-between']]}>
                   <View style={{ flex: 1 }}>
@@ -1095,6 +1159,7 @@ const BookAppointmentScreen = ({ navigation }) => {
                 selectedServiceId={selectedService?._id}
                 initialSelectedDate={selectedDate}
                 deliveryMode={sessionType === 'online' ? 'ONLINE' : 'IN_PERSON'}
+                designation={selectedConsultantType}
               />
             </View>
           )}
@@ -1324,6 +1389,30 @@ const BookAppointmentScreen = ({ navigation }) => {
 
                 // Filter services based on search and filter
                 let filteredServices = services;
+
+                // Apply designation filter (matching stance-booking)
+                if (selectedConsultantType) {
+                  const physioKeywords = ['physio', 'physiotherapy', 'msk'];
+                  const sncKeywords = [
+                    'strength',
+                    's & c',
+                    's&c',
+                    'snc',
+                    'strength and conditioning',
+                    'strength & conditioning',
+                  ];
+
+                  filteredServices = filteredServices.filter((service) => {
+                    const name = (service.name || '').toLowerCase();
+                    if (selectedConsultantType === 'Physiotherapist') {
+                      return physioKeywords.some((k) => name.includes(k));
+                    }
+                    if (selectedConsultantType === 'SNC_Coach') {
+                      return sncKeywords.some((k) => name.includes(k));
+                    }
+                    return true;
+                  });
+                }
 
                 // Apply search filter
                 if (serviceSearch.trim()) {
@@ -1555,7 +1644,8 @@ const BookAppointmentScreen = ({ navigation }) => {
                             currentUserPackages,
                           );
                           const packageServiceIds = new Set(currentUserPackages);
-                          const allCenterServices = centerServices.map((service) => ({
+                          const baseServices = filterServicesForSessionAndUser(centerServices);
+                          const allCenterServices = baseServices.map((service) => ({
                             ...service,
                             isPackage: packageServiceIds.has(service._id),
                           }));
