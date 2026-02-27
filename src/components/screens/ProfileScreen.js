@@ -63,14 +63,15 @@ const ProfileScreen = ({ navigation }) => {
 
   const formatDateOfBirth = (timestamp) => {
     if (!timestamp) return 'N/A';
-    // dob is stored as timestamp in milliseconds
-    const date = new Date(timestamp);
+    // dob is stored as seconds since epoch
+    const date = new Date(timestamp * 1000);
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
   const calculateAge = (timestamp) => {
     if (!timestamp) return 'N/A';
-    const birthDate = new Date(timestamp);
+    // dob is stored as seconds since epoch
+    const birthDate = new Date(timestamp * 1000);
     const today = new Date();
     let age = today.getFullYear() - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
