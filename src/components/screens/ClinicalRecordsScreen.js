@@ -33,7 +33,30 @@ const ClinicalRecordsScreen = ({ navigation }) => {
         setUserProfile(profileResponse?.user);
 
         const reports = reportsResponse?.reports || [];
-        const firstAssessment = reports.find((r) => r.isFirstAssessment);
+
+        // Prefer reports explicitly marked as first assessment; if multiple exist,
+        // pick the earliest one by appointment date. If none are marked, fall back
+        // to the earliest report by appointment/creation date.
+        const firstAssessmentCandidates = reports.filter((r) => r.isFirstAssessment);
+
+        const getReportTime = (report) =>
+          report?.appointment?.event?.startTime ||
+          report?.appointment?.createdAt ||
+          report?.createdAt ||
+          0;
+
+        let firstAssessment = null;
+
+        if (firstAssessmentCandidates.length > 0) {
+          firstAssessment = [...firstAssessmentCandidates].sort(
+            (a, b) => new Date(getReportTime(a)) - new Date(getReportTime(b)),
+          )[0];
+        } else if (reports.length > 0) {
+          firstAssessment = [...reports].sort(
+            (a, b) => new Date(getReportTime(a)) - new Date(getReportTime(b)),
+          )[0];
+        }
+
         setFirstAssessmentReport(firstAssessment || null);
 
         if (firstAssessment && firstAssessment.records) {
