@@ -103,7 +103,8 @@ const InPersonBookingFlow = ({ navigation, route }) => {
   };
 
   const handleDone = () => {
-    navigation.navigate('YourConcern');
+    // Temporarily disable feedback flow and go back to home
+    navigation.navigate('MainTabs', { screen: 'Home' });
   };
 
   const renderStep = () => {

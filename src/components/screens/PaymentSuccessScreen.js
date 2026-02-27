@@ -211,13 +211,7 @@ const PaymentSuccessScreen = ({ navigation, route }) => {
         {/* Action Buttons */}
         <View style={{ marginTop: 'auto', paddingBottom: 32 }}>
           <PrimaryButton
-            title="Share Your Feedback"
-            onPress={() => navigation.navigate('YourConcern')}
-            style={{ marginBottom: 12 }}
-          />
-
-          <SecondaryButton
-            title="Skip"
+            title="Done"
             onPress={() => navigation.navigate('MainTabs', { screen: 'Home' })}
           />
         </View>
