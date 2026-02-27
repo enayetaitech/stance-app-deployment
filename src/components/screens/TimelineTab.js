@@ -20,6 +20,7 @@ import BottomSheet from '../ui-molecules/BottomSheet';
 import AppointmentDetailsSheet from '../ui-molecules/AppointmentDetailsSheet';
 import TimelineSearchSheet from '../ui-molecules/TimelineSearchSheet';
 import { TimelineItem } from '../ui-molecules/TimelineComponents';
+import StanceHealthLoader from '../ui-molecules/StanceHealthLoader';
 
 const SEARCH_HISTORY_KEY = 'timeline_search_history';
 const MAX_HISTORY_ITEMS = 10;
@@ -399,8 +400,8 @@ const TimelineTab = ({ navigation }) => {
           showsVerticalScrollIndicator={false}
         >
           {loading ? (
-            <View style={[twStyles.center, twStyles['py-40']]}>
-              <ActivityIndicator size="large" color="#132644" />
+            <View style={[twStyles.center, twStyles['py-40'], { minHeight: 300 }]}>
+              <StanceHealthLoader data="appointments" />
             </View>
           ) : (
             <>
