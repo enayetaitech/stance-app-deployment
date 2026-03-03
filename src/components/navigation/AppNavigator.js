@@ -38,6 +38,8 @@ import HomeTab from '../screens/HomeTab';
 import TimelineTab from '../screens/TimelineTab';
 import RegimenTab from '../screens/RegimenTab';
 import GoalDetailsScreen from '../screens/GoalDetailsScreen';
+import MetricDetailScreen from '../screens/MetricDetailScreen';
+import BodyMetricsListScreen from '../screens/BodyMetricsListScreen';
 import CalendarScreen from '../screens/CalendarScreen';
 import AppointmentEditScreen from '../screens/AppointmentEditScreen';
 import PreferredTimeScreen from '../screens/PreferredTimeScreen';
@@ -127,6 +129,8 @@ const AppNavigator = () => {
       <Stack.Screen name="ClinicalRecords" component={ClinicalRecordsScreen} />
       <Stack.Screen name="Uploads" component={UploadsScreen} />
       <Stack.Screen name="GoalDetails" component={GoalDetailsScreen} />
+      <Stack.Screen name="MetricDetailScreen" component={MetricDetailScreen} />
+      <Stack.Screen name="BodyMetricsListScreen" component={BodyMetricsListScreen} />
       <Stack.Screen name="Calendar" component={CalendarScreen} />
       <Stack.Screen name="AppointmentEdit" component={AppointmentEditScreen} />
       <Stack.Screen name="PreferredTime" component={PreferredTimeScreen} />

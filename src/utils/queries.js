@@ -1796,3 +1796,79 @@ export const GET_FILES_QUERY = `
     }
   }
 `;
+
+// Get matches query (VALD assessment data) - DEPRECATED, use VALD_DATA_QUERY instead
+export const MATCHES_QUERY = `
+  query GetMatches($stanceId: String!) {
+    matches(stanceId: $stanceId) {
+      _id
+      stanceId
+      lastRecordedUtc
+      savedResponse {
+        success
+        message
+        data
+      }
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+// Get VALD data query (NEW - cleaner API)
+export const VALD_DATA_QUERY = `
+  query GetValdData($stanceId: String!) {
+    valdData(stanceId: $stanceId) {
+      _id
+      stanceId
+      lastRecordedUtc
+      is_forceframe
+      is_forcedeck
+      is_dynamo
+      forceFrame
+      forceDeck
+      dynamo
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+// Get VALD exercise metadata (display names and metric details)
+export const VALD_EXERCISE_METADATA_QUERY = `
+  query GetValdExerciseMetadata {
+    valdExerciseMetadata {
+      key
+      displayName
+      description
+      bodyPart
+      category
+      deviceType
+      metrics {
+        key
+        name
+        description
+        unit
+        displayFormat
+      }
+    }
+  }
+`;
+
+// Get VALD exercise names query
+export const VALD_EXERCISE_NAMES_QUERY = `
+  query GetValdExerciseNames($stanceId: String!) {
+    valdExerciseNames(stanceId: $stanceId)
+  }
+`;
+
+// Get specific VALD exercise query
+export const VALD_EXERCISE_QUERY = `
+  query GetValdExercise($stanceId: String!, $exerciseName: String!) {
+    valdExercise(stanceId: $stanceId, exerciseName: $exerciseName) {
+      deviceType
+      exerciseName
+      data
+    }
+  }
+`;
