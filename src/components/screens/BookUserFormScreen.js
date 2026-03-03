@@ -234,11 +234,12 @@ const BookUserFormScreen = () => {
     <GradientLayout>
       <ScreenHeader title="Complete Your Profile" onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        enabled={Platform.OS === 'ios'}
         style={[twStyles.container, { flex: 1 }]}
       >
         <ScrollView
-          contentContainerStyle={[twStyles.scrollContent, { flexGrow: 1, paddingBottom: 100 }]}
+          contentContainerStyle={[twStyles.scrollContent, { paddingBottom: 100 }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
