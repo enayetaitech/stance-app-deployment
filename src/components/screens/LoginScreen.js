@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+/* eslint-disable prettier/prettier */
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { H1Text, SmallText } from '../ui-atoms/Typography';
@@ -11,24 +12,34 @@ import GradientLayout from '../layouts/GradientLayout';
 
 const LoginScreen = ({ onSubmit, navigation }) => {
   const route = useRoute();
-  const initialEmail = route?.params?.email || '';
-  const [email, setEmail] = useState(initialEmail);
+  const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   
   // Get route params if available (for existing users coming from phone verification)
   const isExistingUser = route?.params?.isExistingUser || false;
   const phone = route?.params?.phone || null;
   const isCrossOrg = route?.params?.isCrossOrg || false;
+  const routeEmail = route?.params?.email;
 
-  const handleSendOTP = async () => {
+  useEffect(() => {
+    if (typeof routeEmail === 'string') {
+      setEmail(routeEmail);
+    }
+  }, [routeEmail]);
+
+  const normalizedEmail = useMemo(() => email.trim(), [email]);
+  const isSendDisabled = isLoading || !normalizedEmail;
+
+  const handleSendOTP = useCallback(async () => {
+    // eslint-disable-next-line prettier/prettier
     try {
       setIsLoading(true);
-      const response = await sendOTP(`${email}`);
+      const response = await sendOTP(normalizedEmail);
       if (onSubmit) {
-        onSubmit(email);
+        onSubmit(normalizedEmail);
       }
       navigation.navigate('OTP', {
-        email,
+        email: normalizedEmail,
         token: response.sendEmailOTP,
         isExistingUser: isExistingUser,
         phone: phone,
@@ -39,16 +50,17 @@ const LoginScreen = ({ onSubmit, navigation }) => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [isCrossOrg, isExistingUser, navigation, normalizedEmail, onSubmit, phone]);
 
   return (
     <GradientLayout>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        enabled={Platform.OS === 'ios'}
         style={[twStyles.container, { flex: 1 }]}
       >
         <ScrollView
-          contentContainerStyle={[twStyles.scrollContent, { flexGrow: 1 }]}
+          contentContainerStyle={twStyles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -68,6 +80,8 @@ const LoginScreen = ({ onSubmit, navigation }) => {
               onChangeText={setEmail}
               placeholder="Enter your email address"
               keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
               style={[twStyles['mt-40']]}
             />
           </View>
@@ -77,7 +91,7 @@ const LoginScreen = ({ onSubmit, navigation }) => {
           <PrimaryButton
             title={isLoading ? 'Sending OTP...' : 'Send OTP'}
             onPress={handleSendOTP}
-            disabled={isLoading || !email}
+            disabled={isSendDisabled}
           />
         </View>
       </KeyboardAvoidingView>
