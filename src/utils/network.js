@@ -35,13 +35,20 @@ import {
   UPDATE_PREFERRED_TIMING,
   UPLOAD_FILE_MUTATION,
   GET_FILES_QUERY,
+  MATCHES_QUERY,
+  VALD_DATA_QUERY,
+  VALD_EXERCISE_METADATA_QUERY,
+  VALD_EXERCISE_NAMES_QUERY,
+  VALD_EXERCISE_QUERY,
 } from './queries';
 import { DEFAULT_ORGANIZATION_ID, DEFAULT_CENTER_ID, API_KEY } from './constants';
 
 // Use environment variable for API URL, fallback to dev API
 // For local development, set EXPO_PUBLIC_API_URL=http://localhost:4000/graphql
 // Or use your local IP: EXPO_PUBLIC_API_URL=http://192.168.0.71:4000/graphql
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://devapi.stance.health/graphql';
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4000/graphql';
+console.log('🌐 API BASE_URL:', BASE_URL);
+console.log('🔍 EXPO_PUBLIC_API_URL env var:', process.env.EXPO_PUBLIC_API_URL);
 
 // Create Apollo Client instance (use HttpLink with uri per Apollo Client 3.14+)
 const client = new ApolloClient({
@@ -751,3 +758,34 @@ export const uploadFile = async (fileUploadInput) => {
     throw error;
   }
 };
+
+// Get matches (VALD assessment data) - DEPRECATED, use getValdData instead
+export const getMatches = async (stanceId) => {
+  console.log('Fetching matches for stanceId:', stanceId);
+  return executeQuery(MATCHES_QUERY, { stanceId });
+};
+
+// Get VALD data (NEW - cleaner API)
+export const getValdData = async (stanceId) => {
+  console.log('Fetching VALD data for stanceId:', stanceId);
+  return executeQuery(VALD_DATA_QUERY, { stanceId });
+};
+
+// Get VALD exercise metadata (display names and metric details)
+export const getValdExerciseMetadata = async () => {
+  console.log('Fetching VALD exercise metadata');
+  return executeQuery(VALD_EXERCISE_METADATA_QUERY, {});
+};
+
+// Get VALD exercise names
+export const getValdExerciseNames = async (stanceId) => {
+  console.log('Fetching VALD exercise names for stanceId:', stanceId);
+  return executeQuery(VALD_EXERCISE_NAMES_QUERY, { stanceId });
+};
+
+// Get specific VALD exercise
+export const getValdExercise = async (stanceId, exerciseName) => {
+  console.log('Fetching VALD exercise:', exerciseName, 'for stanceId:', stanceId);
+  return executeQuery(VALD_EXERCISE_QUERY, { stanceId, exerciseName });
+};
+
