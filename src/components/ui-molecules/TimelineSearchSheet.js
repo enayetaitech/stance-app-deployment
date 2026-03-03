@@ -3,7 +3,6 @@ import {
   View,
   Platform,
   ScrollView,
-  Keyboard,
   TouchableOpacity,
   TextInput,
 } from 'react-native';
@@ -24,22 +23,6 @@ const TimelineSearchSheet = ({
   onTextSearch,
 }) => {
   const [localSearchValue, setLocalSearchValue] = useState('');
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-
-  useEffect(() => {
-    const keyboardWillShow = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      (e) => setKeyboardHeight(e.endCoordinates.height),
-    );
-    const keyboardWillHide = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => setKeyboardHeight(0),
-    );
-    return () => {
-      keyboardWillShow.remove();
-      keyboardWillHide.remove();
-    };
-  }, []);
 
   // Reset local value when sheet opens
   useEffect(() => {
@@ -88,7 +71,12 @@ const TimelineSearchSheet = ({
   const hasInput = localSearchValue.trim().length > 0;
 
   return (
-    <BottomSheet isVisible={isVisible} onClose={handleClose} isFullExpanded={true}>
+    <BottomSheet
+      isVisible={isVisible}
+      onClose={handleClose}
+      isFullExpanded={true}
+      keyboardAware={true}
+    >
       <View style={{ flex: 1 }}>
         {/* Header with search input */}
         <View style={sheetStyles.header}>
@@ -120,6 +108,7 @@ const TimelineSearchSheet = ({
         {/* Content */}
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -196,12 +185,7 @@ const TimelineSearchSheet = ({
         </ScrollView>
 
         {/* Bottom button */}
-        <View
-          style={[
-            sheetStyles.bottomBar,
-            { bottom: Math.max(keyboardHeight - 16, 0) },
-          ]}
-        >
+        <View style={sheetStyles.bottomBar}>
           <PrimaryButton
             title={hasInput ? `Search "${localSearchValue}"` : 'Show Results'}
             onPress={handleShowResults}
@@ -304,6 +288,7 @@ const sheetStyles = {
     position: 'absolute',
     left: 0,
     right: 0,
+    bottom: 0,
     paddingHorizontal: 20,
     paddingVertical: 12,
     backgroundColor: 'white',
