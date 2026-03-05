@@ -8,7 +8,7 @@ import { executeQuery, executeMutation } from '../../../utils/network';
 import { GET_USER, CREATE_APPOINTMENT_MUTATION, SEND_APPOINTMENT_EMAIL_MUTATION } from '../../../utils/queries';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
+const InPersonConfirmationStep = ({ bookingData, onConfirm, onProceedToPayment, onBack }) => {
   const [patientData, setPatientData] = useState(null);
   const [consultantData, setConsultantData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -46,6 +46,13 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
   };
 
   const handleConfirm = async () => {
+    // For new users, proceed to payment step instead of creating appointment directly
+    if (bookingData.isNewUser && onProceedToPayment) {
+      onProceedToPayment();
+      return;
+    }
+
+    // For repeat users, create appointment directly (no payment required)
     try {
       setIsCreating(true);
       setError(null);
@@ -66,7 +73,7 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
         center: bookingData.centerId,
         category: 'WEBSITE',
         status: 'BOOKED',
-        visitType: bookingData.isNewUser ? 'FIRST_VISIT' : 'FOLLOW_UP',
+        visitType: 'FOLLOW_UP',
         event: {
           startTime: startTimeDate.getTime(),
           endTime: endTimeDate.getTime(),
@@ -203,6 +210,13 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
               <SmallText style={styles.detailLabel}>Service</SmallText>
               <BodyText style={styles.detailValue}>{bookingData.serviceName}</BodyText>
             </View>
+
+            {bookingData.isNewUser && bookingData.servicePrice > 0 && (
+              <View style={styles.detailRow}>
+                <SmallText style={styles.detailLabel}>Amount</SmallText>
+                <BodyText style={styles.detailValueBold}>{'\u20B9'}{bookingData.servicePrice}</BodyText>
+              </View>
+            )}
           </View>
 
           {error && (
@@ -217,7 +231,13 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
       {/* Footer */}
       <View style={styles.footer}>
         <PrimaryButton
-          title={isCreating ? 'Creating Booking...' : 'Confirm Booking'}
+          title={
+            bookingData.isNewUser
+              ? 'Proceed to Payment'
+              : isCreating
+                ? 'Creating Booking...'
+                : 'Confirm Booking'
+          }
           onPress={handleConfirm}
           disabled={isCreating}
         />

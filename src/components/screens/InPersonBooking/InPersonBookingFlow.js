@@ -6,12 +6,14 @@ import { colors } from '../../../theme/colors';
 import InPersonSessionDetailsStep from './InPersonSessionDetailsStep';
 import InPersonSlotSelectionStep from './InPersonSlotSelectionStep';
 import InPersonConfirmationStep from './InPersonConfirmationStep';
+import InPersonPaymentStep from './InPersonPaymentStep';
 import InPersonBookingConfirmedStep from './InPersonBookingConfirmedStep';
 
 const STEPS = {
   SESSION_DETAILS: 'SESSION_DETAILS',
   SLOT_SELECTION: 'SLOT_SELECTION',
   CONFIRMATION: 'CONFIRMATION',
+  PAYMENT: 'PAYMENT',
   CONFIRMED: 'CONFIRMED',
 };
 
@@ -19,6 +21,7 @@ const STEP_TITLES = {
   [STEPS.SESSION_DETAILS]: 'Book In-Person Session',
   [STEPS.SLOT_SELECTION]: 'Slot Availability',
   [STEPS.CONFIRMATION]: 'Confirm Booking',
+  [STEPS.PAYMENT]: 'Payment',
   [STEPS.CONFIRMED]: 'Booking Confirmed',
 };
 
@@ -57,6 +60,9 @@ const InPersonBookingFlow = ({ navigation, route }) => {
       case STEPS.CONFIRMATION:
         setCurrentStep(STEPS.SLOT_SELECTION);
         break;
+      case STEPS.PAYMENT:
+        setCurrentStep(STEPS.CONFIRMATION);
+        break;
       case STEPS.CONFIRMED:
         // Don't allow going back from confirmed
         break;
@@ -92,6 +98,10 @@ const InPersonBookingFlow = ({ navigation, route }) => {
       selectedDate,
     }));
     setCurrentStep(STEPS.CONFIRMATION);
+  };
+
+  const handleProceedToPayment = () => {
+    setCurrentStep(STEPS.PAYMENT);
   };
 
   const handleBookingConfirmed = (appointmentId) => {
@@ -133,6 +143,15 @@ const InPersonBookingFlow = ({ navigation, route }) => {
           <InPersonConfirmationStep
             bookingData={bookingData}
             onConfirm={handleBookingConfirmed}
+            onProceedToPayment={handleProceedToPayment}
+            onBack={handleBack}
+          />
+        );
+      case STEPS.PAYMENT:
+        return (
+          <InPersonPaymentStep
+            bookingData={bookingData}
+            onPaymentSuccess={handleBookingConfirmed}
             onBack={handleBack}
           />
         );
