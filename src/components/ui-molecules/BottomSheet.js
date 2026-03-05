@@ -7,6 +7,8 @@ import {
   PanResponder,
   Dimensions,
   Pressable,
+  Keyboard,
+  Platform,
 } from 'react-native';
 import { H3Text } from '../ui-atoms/Typography';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,7 +20,14 @@ const BOTTOM_SHEET_MAX_HEIGHT = Math.floor(SCREEN_HEIGHT * 0.8);
 const BOTTOM_SHEET_MIN_HEIGHT = 100;
 const DRAG_THRESHOLD = 50;
 
-const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = false }) => {
+const BottomSheet = ({
+  isVisible,
+  onClose,
+  title,
+  children,
+  isFullExpanded = false,
+  keyboardAware = false,
+}) => {
   // Ensure title is always a string and handle objects safely
   const safeTitle = React.useMemo(() => {
     if (!title) return null;
@@ -32,6 +41,7 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
   }, [title]);
   const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const opacity = useRef(new Animated.Value(0)).current;
+  const [keyboardHeight, setKeyboardHeight] = React.useState(0);
 
   const panResponder = useRef(
     PanResponder.create({
@@ -87,6 +97,29 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
     }
   }, [isVisible, isFullExpanded]);
 
+  useEffect(() => {
+    if (!keyboardAware) return;
+
+    const keyboardShow = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => setKeyboardHeight(e.endCoordinates.height || 0),
+    );
+    const keyboardHide = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardHeight(0),
+    );
+
+    return () => {
+      keyboardShow.remove();
+      keyboardHide.remove();
+    };
+  }, [keyboardAware]);
+
+  const sheetMaxHeight = useMemo(() => {
+    if (!keyboardAware || keyboardHeight <= 0) return BOTTOM_SHEET_MAX_HEIGHT;
+    return Math.max(BOTTOM_SHEET_MIN_HEIGHT, BOTTOM_SHEET_MAX_HEIGHT - keyboardHeight);
+  }, [keyboardAware, keyboardHeight]);
+
   if (!isVisible) return null;
 
   return (
@@ -113,13 +146,13 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
             styles.bottomSheetContainer,
             {
               transform: [{ translateY }],
-              maxHeight: BOTTOM_SHEET_MAX_HEIGHT,
+              maxHeight: sheetMaxHeight,
             },
           ]}
         >
           <LinearGradient
             colors={[colors.backgroundGradient.start, colors.backgroundGradient.end]}
-            style={[styles.gradient, isFullExpanded && { height: BOTTOM_SHEET_MAX_HEIGHT }]}
+            style={[styles.gradient, isFullExpanded && { height: sheetMaxHeight }]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
           >
@@ -135,7 +168,14 @@ const BottomSheet = ({ isVisible, onClose, title, children, isFullExpanded = fal
                 </>
               )}
             </View>
-            <View style={{ height: 400, paddingBottom: 20 }}>{children}</View>
+            <View
+              style={[
+                styles.contentContainer,
+                isFullExpanded ? styles.contentContainerExpanded : styles.contentContainerDefault,
+              ]}
+            >
+              {children}
+            </View>
           </LinearGradient>
         </Animated.View>
       </View>
@@ -163,6 +203,16 @@ const styles = StyleSheet.create({
   gradient: {
     width: '100%',
     paddingBottom: 16,
+  },
+  contentContainer: {
+    paddingBottom: 20,
+  },
+  contentContainerDefault: {
+    height: 400,
+  },
+  contentContainerExpanded: {
+    flex: 1,
+    minHeight: 320,
   },
   header: {
     alignItems: 'center',

@@ -110,6 +110,8 @@ const PhoneVerificationScreen = ({ navigation }) => {
         // If checkPatientByPhone fails (e.g., requires auth), treat as new user
         // Navigate directly to book user form
         await AsyncStorage.setItem('phoneForOTP', phone);
+        await AsyncStorage.setItem('booking-user-type', 'new');
+        await AsyncStorage.removeItem('booking-patient-status');
         navigation.navigate('BookUserForm', {
           phone,
         });
@@ -118,6 +120,22 @@ const PhoneVerificationScreen = ({ navigation }) => {
       }
       
       const { exists, isInDifferentOrg, patient } = checkResult?.checkPatientByPhone || {};
+      const patientEmail = patient?.email || '';
+      const patientStatus = patient?.profileData?.status || null;
+      const isRepeatStatus = patientStatus === 'ACTIVE' || patientStatus === 'PACKAGE';
+
+      if (exists) {
+        const userType = isRepeatStatus ? 'repeat' : 'new';
+        await AsyncStorage.setItem('booking-user-type', userType);
+        if (patientStatus) {
+          await AsyncStorage.setItem('booking-patient-status', patientStatus);
+        } else {
+          await AsyncStorage.removeItem('booking-patient-status');
+        }
+      } else {
+        await AsyncStorage.setItem('booking-user-type', 'new');
+        await AsyncStorage.removeItem('booking-patient-status');
+      }
 
       if (exists && !isInDifferentOrg) {
         // Existing user - navigate to email input screen (LoginScreen)
@@ -125,6 +143,7 @@ const PhoneVerificationScreen = ({ navigation }) => {
         navigation.navigate('Login', {
           isExistingUser: true,
           phone: phone,
+          ...(patientEmail ? { email: patientEmail } : {}),
         });
       } else if (exists && isInDifferentOrg) {
         // User exists in different organization - navigate to email input screen
@@ -134,6 +153,7 @@ const PhoneVerificationScreen = ({ navigation }) => {
           isExistingUser: true,
           phone: phone,
           isCrossOrg: true,
+          ...(patientEmail ? { email: patientEmail } : {}),
         });
       } else {
         // New user - navigate to book user form

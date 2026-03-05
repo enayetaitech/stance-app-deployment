@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, SafeAreaView } from 'react-native';
+import { View, SafeAreaView, StatusBar, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '../../theme/colors';
 import { twStyles } from '../../theme/utils';
@@ -17,7 +17,14 @@ const GradientLayout = ({ children }) => {
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }} // Vertical gradient (top to bottom)
       >
-        <SafeAreaView style={{ flex: 1 }}>{children}</SafeAreaView>
+        <SafeAreaView
+          style={{
+            flex: 1,
+            paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0,
+          }}
+        >
+          {children}
+        </SafeAreaView>
       </LinearGradient>
     </View>
   );

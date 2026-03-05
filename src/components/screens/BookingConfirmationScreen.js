@@ -24,6 +24,7 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
     selectedTime,
     timeSlots = [],
     selectedCenter,
+    serviceId,
   } = route.params || {};
 
   const [patientDetails, setPatientDetails] = useState({
@@ -62,16 +63,26 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
         }
 
         // Use selectedCenter from route params or get from user profile
-        if (selectedCenter) {
-          setCenterDetails(selectedCenter);
+          if (selectedCenter) {
+            setCenterDetails(selectedCenter);
 
-          // Fetch services data
-          const servicesData = await executeQuery(GET_SERVICES, { centerId: [selectedCenter._id] });
-          const firstVisitService = servicesData?.services?.find(
-            (service) => service.name === '2025 - First visit assessment',
-          ) || { name: 'First Visit', price: 100 };
-          setServiceDetails(firstVisitService);
-        } else {
+            // Fetch services data
+            const servicesData = await executeQuery(GET_SERVICES, { centerId: [selectedCenter._id] });
+            let chosenService = null;
+
+            if (serviceId && servicesData?.services) {
+              chosenService = servicesData.services.find((service) => service._id === serviceId) || null;
+            }
+
+            if (!chosenService) {
+              chosenService =
+                servicesData?.services?.find(
+                  (service) => service.name === '2025 - First visit assessment',
+                ) || { name: 'First Visit', price: 100 };
+            }
+
+            setServiceDetails(chosenService);
+          } else {
           // Fallback: Get center ID from user profile
           const centers = userData.user?.profileData?.centers;
           if (centers && centers.length > 0) {
@@ -84,10 +95,20 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
 
             // Fetch services data
             const servicesData = await executeQuery(GET_SERVICES, { centerId: [centerId] });
-            const firstVisitService = servicesData?.services?.find(
-              (service) => service.name === '2025 - First visit assessment',
-            ) || { name: 'First Visit', price: 100 };
-            setServiceDetails(firstVisitService);
+            let chosenService = null;
+
+            if (serviceId && servicesData?.services) {
+              chosenService = servicesData.services.find((service) => service._id === serviceId) || null;
+            }
+
+            if (!chosenService) {
+              chosenService =
+                servicesData?.services?.find(
+                  (service) => service.name === '2025 - First visit assessment',
+                ) || { name: 'First Visit', price: 100 };
+            }
+
+            setServiceDetails(chosenService);
           }
         }
       }

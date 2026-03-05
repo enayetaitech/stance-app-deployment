@@ -6,12 +6,14 @@ import { colors } from '../../../theme/colors';
 import InPersonSessionDetailsStep from './InPersonSessionDetailsStep';
 import InPersonSlotSelectionStep from './InPersonSlotSelectionStep';
 import InPersonConfirmationStep from './InPersonConfirmationStep';
+import InPersonPaymentStep from './InPersonPaymentStep';
 import InPersonBookingConfirmedStep from './InPersonBookingConfirmedStep';
 
 const STEPS = {
   SESSION_DETAILS: 'SESSION_DETAILS',
   SLOT_SELECTION: 'SLOT_SELECTION',
   CONFIRMATION: 'CONFIRMATION',
+  PAYMENT: 'PAYMENT',
   CONFIRMED: 'CONFIRMED',
 };
 
@@ -19,6 +21,7 @@ const STEP_TITLES = {
   [STEPS.SESSION_DETAILS]: 'Book In-Person Session',
   [STEPS.SLOT_SELECTION]: 'Slot Availability',
   [STEPS.CONFIRMATION]: 'Confirm Booking',
+  [STEPS.PAYMENT]: 'Payment',
   [STEPS.CONFIRMED]: 'Booking Confirmed',
 };
 
@@ -31,6 +34,9 @@ const InPersonBookingFlow = ({ navigation, route }) => {
     organizationId,
     centerId: null,
     centerName: null,
+    centerAddress: null,
+    centerPhone: null,
+    centerLocation: null,
     serviceId: null,
     serviceName: null,
     serviceDuration: null,
@@ -54,6 +60,9 @@ const InPersonBookingFlow = ({ navigation, route }) => {
       case STEPS.CONFIRMATION:
         setCurrentStep(STEPS.SLOT_SELECTION);
         break;
+      case STEPS.PAYMENT:
+        setCurrentStep(STEPS.CONFIRMATION);
+        break;
       case STEPS.CONFIRMED:
         // Don't allow going back from confirmed
         break;
@@ -67,6 +76,9 @@ const InPersonBookingFlow = ({ navigation, route }) => {
       ...prev,
       centerId: data.centerId,
       centerName: data.centerName,
+      centerAddress: data.centerAddress ?? null,
+      centerPhone: data.centerPhone ?? null,
+      centerLocation: data.centerLocation ?? null,
       serviceId: data.serviceId,
       serviceName: data.serviceName,
       serviceDuration: data.serviceDuration,
@@ -88,6 +100,10 @@ const InPersonBookingFlow = ({ navigation, route }) => {
     setCurrentStep(STEPS.CONFIRMATION);
   };
 
+  const handleProceedToPayment = () => {
+    setCurrentStep(STEPS.PAYMENT);
+  };
+
   const handleBookingConfirmed = (appointmentId) => {
     setBookingData((prev) => ({
       ...prev,
@@ -97,7 +113,8 @@ const InPersonBookingFlow = ({ navigation, route }) => {
   };
 
   const handleDone = () => {
-    navigation.navigate('YourConcern');
+    // Temporarily disable feedback flow and go back to home
+    navigation.navigate('MainTabs', { screen: 'Home' });
   };
 
   const renderStep = () => {
@@ -126,6 +143,15 @@ const InPersonBookingFlow = ({ navigation, route }) => {
           <InPersonConfirmationStep
             bookingData={bookingData}
             onConfirm={handleBookingConfirmed}
+            onProceedToPayment={handleProceedToPayment}
+            onBack={handleBack}
+          />
+        );
+      case STEPS.PAYMENT:
+        return (
+          <InPersonPaymentStep
+            bookingData={bookingData}
+            onPaymentSuccess={handleBookingConfirmed}
             onBack={handleBack}
           />
         );

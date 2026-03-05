@@ -87,7 +87,16 @@ export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm =
         </SmallText>
       )}
       <View style={styles.appointmentHeader}>
-        <H3Text style={{ fontSize: 12 }}>
+        <H3Text
+          style={{
+            fontSize: 12,
+            flex: 1,
+            flexShrink: 1,
+            marginRight: 8,
+          }}
+          numberOfLines={2}
+          ellipsizeMode="tail"
+        >
           {highlightText(getAppointmentTitle(appointment), searchTerm)}
         </H3Text>
         <View style={[twStyles.row, twStyles['items-center']]}>
@@ -167,12 +176,10 @@ export const AppointmentHeader = ({ appointment, event, searchTerm = '' }) => {
             </SmallText>
             <FontAwesome6 name="user-doctor" size={10} color={colors.tertiary} />
             <SmallText style={[{ color: colors.tertiary, marginLeft: 4, marginRight: 12 }]}>
-              {highlightText(
-                appointment?.consultant?.profileData?.firstName +
-                  ' ' +
-                  appointment?.consultant?.profileData?.lastName || 'No doctor assigned',
-                searchTerm,
-              )}
+              {appointment?.consultant?.profileData
+                ? `${appointment.consultant.profileData.firstName || ''} ${appointment.consultant.profileData.lastName || ''}`.trim() ||
+                  'No doctor assigned'
+                : 'No doctor assigned'}
             </SmallText>
           </View>
         </View>
@@ -192,12 +199,10 @@ export const AppointmentDetails = ({ appointment, searchTerm = '' }) => {
             Consultant
           </SmallText>
           <BodyText style={{ color: colors.primary }}>
-            {highlightText(
-              appointment?.consultant
-                ? `${appointment?.consultant?.profileData?.firstName} ${appointment?.consultant?.profileData?.lastName}`
-                : 'No doctor assigned',
-              searchTerm,
-            )}
+            {appointment?.consultant?.profileData
+              ? `${appointment.consultant.profileData.firstName || ''} ${appointment.consultant.profileData.lastName || ''}`.trim() ||
+                'No doctor assigned'
+              : 'No doctor assigned'}
           </BodyText>
         </View>
         <View style={[twStyles['basis-1/2'], twStyles['mb-10']]}>
@@ -285,7 +290,9 @@ export const RPEScale = ({ value = null }) => {
     );
   }
 
-  const clampedValue = Math.max(0, Math.min(10, value));
+  const maxValue = 100;
+  const clampedValue = Math.max(0, Math.min(maxValue, value));
+  const scaleFactor = 240 / maxValue; // SVG width is 240
 
   return (
     <View style={[twStyles['mb-8']]}>
@@ -298,12 +305,12 @@ export const RPEScale = ({ value = null }) => {
             {/* Background bar */}
             <Rect x="0" y="14" width="240" height="4" rx="2" fill="#E6EEF2" />
             {/* Highlighted RPE bar */}
-            <Rect x="0" y="14" width={clampedValue * 24} height="4" rx="2" fill={colors.primary} />
-            {/* Dashed area for 5-7 */}
+            <Rect x="0" y="14" width={clampedValue * scaleFactor} height="4" rx="2" fill={colors.primary} />
+            {/* Dashed area for mid-range (50-70) */}
             <Rect
-              x={5 * 24}
+              x={50 * scaleFactor}
               y="14"
-              width={2 * 24}
+              width={20 * scaleFactor}
               height="4"
               rx="2"
               fill="#BFD8E6"
@@ -311,15 +318,15 @@ export const RPEScale = ({ value = null }) => {
             />
             {/* RPE value marker */}
             <Circle
-              cx={clampedValue * 24}
+              cx={clampedValue * scaleFactor}
               cy="16"
-              r="8"
+              r="11"
               fill="#fff"
               stroke={colors.primary}
               strokeWidth="2"
             />
             <Text
-              x={clampedValue * 24}
+              x={clampedValue * scaleFactor}
               y="21"
               textAnchor="middle"
               fontSize="12"
@@ -333,13 +340,13 @@ export const RPEScale = ({ value = null }) => {
               0
             </Text>
             <Text x="120" y="30" fontSize="10" fill="#A0A0A0">
-              5
+              50
             </Text>
-            <Text x="168" y="30" fontSize="10" fill="#A0A0A0">
-              7
+            <Text x={168} y="30" fontSize="10" fill="#A0A0A0">
+              70
             </Text>
             <Text x="240" y="30" fontSize="10" fill="#A0A0A0" textAnchor="end">
-              10
+              100
             </Text>
           </Svg>
         </View>

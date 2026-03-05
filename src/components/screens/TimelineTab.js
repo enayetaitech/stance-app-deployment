@@ -144,7 +144,6 @@ const TimelineTab = ({ navigation }) => {
       const response = await getAllReports(userData.user._id);
       const reports = response?.reports || [];
       const map = {};
-      const exerciseNamesSet = new Set();
 
       for (const report of reports) {
         if (!report?.appointment?._id) continue;
@@ -156,13 +155,10 @@ const TimelineTab = ({ navigation }) => {
         const exercises = plans
           .filter((plan) => plan.exercise)
           .map((plan) => {
-            const exerciseName = typeof plan.exercise === 'string'
-              ? plan.exercise
-              : plan.exercise?.name || 'Unknown Exercise';
-
-            if (exerciseName && exerciseName !== 'Unknown Exercise') {
-              exerciseNamesSet.add(exerciseName);
-            }
+            const exerciseName =
+              typeof plan.exercise === 'string'
+                ? plan.exercise
+                : plan.exercise?.name || 'Unknown Exercise';
 
             const sets = (plan.set || []).map((s) => ({
               reps: s.repetitions,
@@ -199,7 +195,6 @@ const TimelineTab = ({ navigation }) => {
       }
 
       setReportMap(map);
-      setAllExerciseNames([...exerciseNamesSet].sort());
     } catch (error) {
       console.log('Error loading reports:', error);
     }
@@ -270,6 +265,26 @@ const TimelineTab = ({ navigation }) => {
   );
 
   useEffect(() => {
+    const namesSet = new Set();
+
+    events.forEach((event) => {
+      const appointmentId = event?.appointment?._id;
+      if (!appointmentId) return;
+      const data = reportMap[appointmentId];
+      if (!data?.exercises || data.exercises.length === 0) return;
+
+      data.exercises.forEach((exercise) => {
+        const name = exercise?.name;
+        if (name && name !== 'Unknown Exercise') {
+          namesSet.add(name);
+        }
+      });
+    });
+
+    setAllExerciseNames([...namesSet].sort());
+  }, [events, reportMap]);
+
+  useEffect(() => {
     if (userData?.user?._id) {
       loadAppointments();
       loadReports();
@@ -321,9 +336,10 @@ const TimelineTab = ({ navigation }) => {
       });
     }
 
-    // Filter by text search
-    if (searchValue.trim()) {
-      const lowerSearchTerm = searchValue.toLowerCase();
+    // Filter by text search (case-insensitive, ignores leading/trailing spaces)
+    const trimmedSearch = searchValue.trim();
+    if (trimmedSearch) {
+      const lowerSearchTerm = trimmedSearch.toLowerCase();
       filteredEvents = filteredEvents.filter((event) => {
         const consultantName = event.appointment?.consultant?.profileData
           ? `${event.appointment.consultant.profileData.firstName || ''} ${event.appointment.consultant.profileData.lastName || ''}`.toLowerCase()

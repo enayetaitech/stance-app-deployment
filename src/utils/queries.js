@@ -610,7 +610,7 @@ export const GET_USER_PROFILE = `
                         zip
                     }
                 }
-                consultant {
+            consultant {
                     _id
                     createdAt
                     updatedAt
@@ -628,18 +628,6 @@ export const GET_USER_PROFILE = `
                             gender
                             designation
                             specialization
-                            services {
-                                _id
-                                createdAt
-                                updatedAt
-                                isActive
-                                seqNo
-                                name
-                                internalName
-                                price
-                                duration
-                                description
-                            }
                         }
                     }
                 }
@@ -1467,6 +1455,7 @@ export const CHECK_PATIENT_BY_PHONE_QUERY = `
             lastName
             gender
             dob
+            status
           }
         }
       }
@@ -1641,7 +1630,10 @@ export const CREATE_ONLINE_APPOINTMENT_MUTATION = `
 // Send appointment email
 export const SEND_APPOINTMENT_EMAIL_MUTATION = `
   mutation SendAppointmentEmail($input: SendAppointmentEmailInput!) {
-    sendAppointmentEmail(input: $input)
+    sendAppointmentEmail(input: $input) {
+      success
+      message
+    }
   }
 `;
 

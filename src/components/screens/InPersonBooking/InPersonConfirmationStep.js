@@ -5,10 +5,10 @@ import { H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
 import { colors } from '../../../theme/colors';
 import { executeQuery, executeMutation } from '../../../utils/network';
-import { GET_USER, CREATE_APPOINTMENT_MUTATION } from '../../../utils/queries';
+import { GET_USER, CREATE_APPOINTMENT_MUTATION, SEND_APPOINTMENT_EMAIL_MUTATION } from '../../../utils/queries';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
+const InPersonConfirmationStep = ({ bookingData, onConfirm, onProceedToPayment, onBack }) => {
   const [patientData, setPatientData] = useState(null);
   const [consultantData, setConsultantData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -46,6 +46,13 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
   };
 
   const handleConfirm = async () => {
+    // For new users, proceed to payment step instead of creating appointment directly
+    if (bookingData.isNewUser && onProceedToPayment) {
+      onProceedToPayment();
+      return;
+    }
+
+    // For repeat users, create appointment directly (no payment required)
     try {
       setIsCreating(true);
       setError(null);
@@ -66,7 +73,7 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
         center: bookingData.centerId,
         category: 'WEBSITE',
         status: 'BOOKED',
-        visitType: bookingData.isNewUser ? 'FIRST_VISIT' : 'FOLLOW_UP',
+        visitType: 'FOLLOW_UP',
         event: {
           startTime: startTimeDate.getTime(),
           endTime: endTimeDate.getTime(),
@@ -81,6 +88,42 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
 
       if (result?.createAppointment?._id) {
         const appointmentId = result.createAppointment._id;
+
+        // Send confirmation email to patient (non-blocking)
+        if (patientData?.email) {
+          const patientName =
+            patientData?.profileData
+              ? `${patientData.profileData.firstName || ''} ${patientData.profileData.lastName || ''}`.trim()
+              : '';
+          const timeSlot = bookingData.selectedTimeSlot;
+          try {
+            await executeMutation(
+              SEND_APPOINTMENT_EMAIL_MUTATION,
+              {
+                input: {
+                  email: patientData.email,
+                  patientName: patientName || 'Patient',
+                  date: bookingData.selectedDate,
+                  time: timeSlot.displayTime,
+                  centerName: bookingData.centerName || 'Stance Health',
+                  centerAddress: bookingData.centerAddress || '',
+                  centerPhone: bookingData.centerPhone || '',
+                  treatmentName: bookingData.serviceName || 'In Person Consultation',
+                  amount: bookingData.servicePrice || 0,
+                  centerLocation: bookingData.centerLocation || '',
+                  startDateTime: timeSlot.startTimeRaw,
+                  endDateTime: timeSlot.endTimeRaw,
+                  isOnlineAssessment: false,
+                  meetingLink: '',
+                },
+              },
+              { token },
+            );
+          } catch (emailErr) {
+            console.error('Error sending confirmation email:', emailErr);
+          }
+        }
+
         onConfirm(appointmentId);
       } else {
         throw new Error('Failed to create appointment');
@@ -167,6 +210,13 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
               <SmallText style={styles.detailLabel}>Service</SmallText>
               <BodyText style={styles.detailValue}>{bookingData.serviceName}</BodyText>
             </View>
+
+            {bookingData.isNewUser && bookingData.servicePrice > 0 && (
+              <View style={styles.detailRow}>
+                <SmallText style={styles.detailLabel}>Amount</SmallText>
+                <BodyText style={styles.detailValueBold}>{'\u20B9'}{bookingData.servicePrice}</BodyText>
+              </View>
+            )}
           </View>
 
           {error && (
@@ -181,7 +231,13 @@ const InPersonConfirmationStep = ({ bookingData, onConfirm, onBack }) => {
       {/* Footer */}
       <View style={styles.footer}>
         <PrimaryButton
-          title={isCreating ? 'Creating Booking...' : 'Confirm Booking'}
+          title={
+            bookingData.isNewUser
+              ? 'Proceed to Payment'
+              : isCreating
+                ? 'Creating Booking...'
+                : 'Confirm Booking'
+          }
           onPress={handleConfirm}
           disabled={isCreating}
         />

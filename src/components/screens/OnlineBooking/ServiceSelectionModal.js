@@ -21,35 +21,59 @@ const ServiceSelectionModal = ({
   selectedService,
   onSelectService,
   designation,
+  isNewUser = false,
 }) => {
-  // Filter services based on designation
-  const filteredServices = services.filter((service) => {
+  // Base filtering: match stance-booking online service rules and new vs repeat users
+  const baseFilteredServices = (services || []).filter((service) => {
+    // Must have online booking enabled
+    if (!service.allowOnlineBooking) {
+      return false;
+    }
+
+    // Only non-prepaid services in this flow
+    if (service.isPrePaid) {
+      return false;
+    }
+
+    // Must support online delivery
+    if (!service.allowOnlineDelivery) {
+      return false;
+    }
+
+    // Filter by new user vs repeat user
+    if (isNewUser && !service.isNewUserService) {
+      return false;
+    }
+    if (!isNewUser && service.isNewUserService) {
+      return false;
+    }
+
+    return true;
+  });
+
+  // Apply designation filtering after base filtering (matching stance-booking)
+  const filteredServices = baseFilteredServices.filter((service) => {
+    if (!designation) return true;
+
     const serviceName = service.name?.toLowerCase() || '';
-    const serviceDesignation = service.designation?.toLowerCase() || '';
+    const physioKeywords = ['physio', 'physiotherapy', 'msk'];
+    const sncKeywords = [
+      'strength',
+      's & c',
+      's&c',
+      'snc',
+      'strength and conditioning',
+      'strength & conditioning',
+    ];
 
     if (designation === 'Physiotherapist') {
-      // Physiotherapy services typically include these keywords
-      return (
-        serviceName.includes('physiotherapy') ||
-        serviceName.includes('physio') ||
-        serviceName.includes('consultation') ||
-        serviceName.includes('assessment') ||
-        serviceDesignation.includes('physiotherapist') ||
-        serviceDesignation === '' ||
-        !serviceDesignation
-      );
-    } else if (designation === 'S&C Coach') {
-      // S&C Coach services
-      return (
-        serviceName.includes('strength') ||
-        serviceName.includes('conditioning') ||
-        serviceName.includes('s&c') ||
-        serviceName.includes('fitness') ||
-        serviceName.includes('training') ||
-        serviceDesignation.includes('s&c') ||
-        serviceDesignation.includes('coach')
-      );
+      return physioKeywords.some((keyword) => serviceName.includes(keyword));
     }
+
+    if (designation === 'S&C Coach' || designation === 'SNC_Coach') {
+      return sncKeywords.some((keyword) => serviceName.includes(keyword));
+    }
+
     return true;
   });
 

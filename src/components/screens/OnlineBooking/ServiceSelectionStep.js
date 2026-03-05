@@ -30,6 +30,22 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
 
   const checkIfNewUser = async () => {
     try {
+      // Prefer explicit classification set during phone verification
+      const storedType = await AsyncStorage.getItem('booking-user-type');
+      if (storedType === 'repeat') {
+        setIsNewUser(false);
+        return;
+      }
+      if (storedType === 'new') {
+        setIsNewUser(true);
+        return;
+      }
+    } catch (storageError) {
+      console.log('Error reading booking-user-type from AsyncStorage:', storageError);
+      // Fallback to API-based check below
+    }
+
+    try {
       const userDataString = await AsyncStorage.getItem('userData');
       if (!userDataString) {
         setIsNewUser(true);
@@ -44,7 +60,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
         return;
       }
 
-      // Check if patient has any previous appointments
+      // Fallback: infer from previous appointments
       const currentDate = new Date();
       const startDate = new Date(
         currentDate.getFullYear() - 20,
@@ -65,18 +81,16 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
           attendees: [patientId],
         },
         pagination: {
-          limit: 1, // Only need to check if any exist
+          limit: 1,
         },
       };
 
       const data = await executeQuery(GET_APPOINTMENTS_SAFE, payload, { isPublicQuery: true });
 
-      // If patient has any appointments, they are an existing user
       const hasAppointments = data?.events?.data && data.events.data.length > 0;
       setIsNewUser(!hasAppointments);
     } catch (err) {
       console.error('Error checking user status:', err);
-      // Default to new user if check fails
       setIsNewUser(true);
     }
   };
@@ -241,6 +255,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
         selectedService={selectedService}
         onSelectService={handleServiceSelect}
         designation={selectedConsultantType}
+        isNewUser={isNewUser}
       />
     </View>
   );

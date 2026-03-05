@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { TouchableOpacity, StyleSheet, View } from 'react-native';
 import { BodyText } from './Typography';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+
+const ENABLED_PRIMARY_GRADIENT = [colors.primaryButtonGradient.start, colors.primaryButtonGradient.end];
+const DISABLED_PRIMARY_GRADIENT = [colors.disabled, colors.disabled];
 /**
  * PrimaryButton - Main call-to-action button
  */
-export const PrimaryButton = ({
+const PrimaryButtonComponent = ({
   title,
   icon,
   onPress,
@@ -17,6 +20,8 @@ export const PrimaryButton = ({
   fullWidth = true,
   ...props
 }) => {
+  const gradientColors = disabled ? DISABLED_PRIMARY_GRADIENT : ENABLED_PRIMARY_GRADIENT;
+
   return (
     <TouchableOpacity
       style={[
@@ -27,16 +32,18 @@ export const PrimaryButton = ({
       ]}
       onPress={onPress}
       disabled={disabled}
-      activeOpacity={disabled ? 1 : 0.7}
+      // Avoid opacity animation flicker with nested gradients on Android.
+      activeOpacity={1}
+      renderToHardwareTextureAndroid
       {...props}
     >
-      <View style={[styles.borderContainer, disabled && styles.disabledBorder]}>
+      <View
+        style={[styles.borderContainer, disabled && styles.disabledBorder]}
+        renderToHardwareTextureAndroid
+        collapsable={false}
+      >
         <LinearGradient
-          colors={
-            disabled
-              ? [colors.disabled, colors.disabled]
-              : [colors.primaryButtonGradient.start, colors.primaryButtonGradient.end]
-          }
+          colors={gradientColors}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.primaryButton}
@@ -58,6 +65,8 @@ export const PrimaryButton = ({
     </TouchableOpacity>
   );
 };
+
+export const PrimaryButton = memo(PrimaryButtonComponent);
 
 /**
  * SecondaryButton - Alternative action button
@@ -117,7 +126,6 @@ export const BackButton = ({ onPress, style, disabled, ...props }) => {
 const styles = StyleSheet.create({
   primaryButtonContainer: {
     borderRadius: 10,
-    overflow: 'hidden',
     width: '100%',
   },
   notFullWidth: {
@@ -125,6 +133,7 @@ const styles = StyleSheet.create({
   },
   borderContainer: {
     borderRadius: 10,
+    overflow: 'hidden',
     padding: 1,
     backgroundColor: colors.borderGradient.start,
   },

@@ -13,6 +13,8 @@ import {
   UPDATE_ORDER_MUTATION,
   CREATE_ONLINE_APPOINTMENT_MUTATION,
 } from '../../../utils/queries';
+import { SEND_APPOINTMENT_EMAIL_MUTATION, GET_CENTERS_QUERY } from '../../../utils/queries';
+import { executeQuery } from '../../../utils/network';
 import RazorLoader from '../../ui-molecules/RazorLoader';
 
 const PaymentStep = ({
@@ -91,7 +93,60 @@ const PaymentStep = ({
 
       console.log('✅ Appointment created:', data);
 
-      return data?.createAppointment;
+      const appointment = data?.createAppointment;
+
+      // Fire-and-forget confirmation email to patient (if email present)
+      try {
+        const patientEmail = patientDetails.email;
+        if (appointment && patientEmail) {
+          const timeSlot = slot;
+          // Resolve center address/phone for email (online centers may still have contact info)
+          let centerAddress = 'Online';
+          let centerPhone = '';
+          let centerLocation = '';
+          if (centerId) {
+            try {
+              const centersData = await executeQuery(GET_CENTERS_QUERY, {}, { isPublicQuery: true });
+              const center = centersData?.centers?.find((c) => String(c._id) === String(centerId));
+              if (center) {
+                if (center.address) {
+                  centerAddress = [center.address.street, center.address.city, center.address.state, center.address.zip]
+                    .filter(Boolean)
+                    .join(', ') || 'Online';
+                }
+                centerPhone = center.phone || '';
+                centerLocation = center.location || '';
+              }
+            } catch (e) {
+              console.warn('Could not fetch center details for email:', e);
+            }
+          }
+          await executeMutation(SEND_APPOINTMENT_EMAIL_MUTATION, {
+            input: {
+              email: patientEmail,
+              patientName: patientDetails.name || 'Patient',
+              date: bookingData.selectedDate || (timeSlot?.startTimeRaw
+                ? new Date(timeSlot.startTimeRaw).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' })
+                : ''),
+              time: timeSlot.displayTime,
+              centerName: centerName || 'Stance Online Services',
+              centerAddress,
+              centerPhone,
+              treatmentName: service?.name || 'Online Consultation',
+              amount: price || 0,
+              centerLocation,
+              startDateTime: timeSlot.startTimeRaw,
+              endDateTime: timeSlot.endTimeRaw,
+              isOnlineAssessment: true,
+              meetingLink: appointment.meetingLink || '',
+            },
+          });
+        }
+      } catch (emailError) {
+        console.error('❌ Error sending online appointment email:', emailError);
+      }
+
+      return appointment;
     } catch (error) {
       console.error('❌ Error creating appointment:', error);
       throw error;
@@ -377,7 +432,7 @@ const PaymentStep = ({
 
           <View style={styles.summaryRow}>
             <BodyText style={styles.summaryLabel}>Service</BodyText>
-            <BodyText style={styles.summaryValue}>{service?.name}</BodyText>
+            <BodyText style={[styles.summaryValue, styles.summaryService]}>{service?.name}</BodyText>
           </View>
 
           <View style={styles.summaryRow}>
@@ -453,7 +508,7 @@ const styles = StyleSheet.create({
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 12,
   },
   summaryLabel: {
@@ -467,6 +522,10 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     flex: 1,
     marginLeft: 16,
+  },
+  summaryService: {
+    maxWidth: '70%',
+    flexShrink: 1,
   },
   onlineBadge: {
     flexDirection: 'row',
