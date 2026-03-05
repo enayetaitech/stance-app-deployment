@@ -11,12 +11,15 @@ import { Card } from '../ui-atoms/Card';
 import { ErrorCard } from '../ui-molecules/ErrorCard';
 import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import SessionTypeModal from '../ui-molecules/SessionTypeModal';
+import BodyMetricCard from '../ui-molecules/BodyMetricCard';
+import StanceHealthLoader from '../ui-molecules/StanceHealthLoader';
 import { Ionicons } from '@expo/vector-icons';
-import { getGoalSets } from '../../utils/network';
+import { getGoalSets, getValdData, getValdExerciseMetadata } from '../../utils/network';
 import { twStyles } from '../../theme/utils';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
 import { PROFILE_IMAGE, DEFAULT_ORGANIZATION_ID } from '../../utils/constants';
+import { getExerciseDisplayName, setMetadataCache, getMetadataCache } from '../../utils/valdExerciseMapper';
 
 /**
  * StatusFilter - Filter button component
@@ -57,6 +60,10 @@ const HomeTab = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
   const [error, setError] = useState(null);
   const [showSessionTypeModal, setShowSessionTypeModal] = useState(false);
+  const [valdData, setValdData] = useState(null);
+  const [isLoadingVald, setIsLoadingVald] = useState(false);
+  const [valdError, setValdError] = useState(null);
+  const [exerciseMetadata, setExerciseMetadata] = useState(null);
   const filterScrollRef = useRef(null);
   const filterPositions = useRef({}).current;
 
@@ -70,10 +77,46 @@ const HomeTab = ({ navigation }) => {
       if (userDataString) {
         const data = JSON.parse(userDataString);
         setUserData(data);
+        // Fetch exercise metadata first (only once)
+        const metadata = await fetchExerciseMetadata();
         await fetchGoalSets(data.user._id);
+        // Fetch VALD data using the user's ID as stanceId
+        await fetchValdData(data.user._id, metadata);
       }
     } catch (error) {
       console.log('Error loading user data:', error);
+    }
+  };
+
+  const fetchExerciseMetadata = async () => {
+    try {
+      // Check if metadata is already cached
+      const cached = getMetadataCache();
+      if (cached) {
+        console.log('📦 Using cached exercise metadata:', cached.length, 'entries');
+        setExerciseMetadata(cached);
+        return cached;
+      }
+
+      console.log('🔄 Fetching exercise metadata from API...');
+      const response = await getValdExerciseMetadata();
+      console.log('📥 Metadata API response:', response);
+      
+      const metadata = response?.valdExerciseMetadata || [];
+      console.log(`✅ Fetched ${metadata.length} exercise metadata entries`);
+      
+      if (metadata.length > 0) {
+        console.log('📋 First 3 metadata entries:', metadata.slice(0, 3));
+      }
+      
+      setExerciseMetadata(metadata);
+      setMetadataCache(metadata);
+      return metadata;
+    } catch (error) {
+      console.log('⚠️ Error fetching exercise metadata:', error);
+      console.log('⚠️ Error details:', error.message, error.stack);
+      setExerciseMetadata([]);
+      return [];
     }
   };
 
@@ -90,6 +133,265 @@ const HomeTab = ({ navigation }) => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const fetchValdData = async (stanceId, metadata = null) => {
+    try {
+      setIsLoadingVald(true);
+      setValdError(null);
+      
+      const response = await getValdData(stanceId);
+      const valdDataResponse = response?.valdData;
+      
+      if (!valdDataResponse) {
+        setValdData([]);
+        return;
+      }
+      
+      // The new API returns clean data directly
+      const valdDataWithTimestamp = {
+        is_forceframe: valdDataResponse.is_forceframe,
+        is_forcedeck: valdDataResponse.is_forcedeck,
+        is_dynamo: valdDataResponse.is_dynamo,
+        forceFrame: valdDataResponse.forceFrame,
+        forceDeck: valdDataResponse.forceDeck,
+        dynamo: valdDataResponse.dynamo,
+        lastRecordedUtc: valdDataResponse.lastRecordedUtc,
+      };
+      
+      const transformedMetrics = transformValdDataToMetrics(valdDataWithTimestamp, metadata);
+      setValdData(transformedMetrics);
+    } catch (error) {
+      console.log('Error fetching VALD data:', error);
+      setValdError(error.message || 'Failed to load body metrics');
+      setValdData([]);
+    } finally {
+      setIsLoadingVald(false);
+    }
+  };
+
+  const transformValdDataToMetrics = (valdData, metadata = null) => {
+    console.log('🔍 Transforming VALD data');
+    
+    // Use passed metadata parameter first, fallback to state
+    const activeMetadata = metadata || exerciseMetadata;
+    console.log('📊 exerciseMetadata:', activeMetadata ? `${activeMetadata.length} entries` : 'NULL/UNDEFINED');
+    console.log('📊 Device flags:', {
+      is_forceframe: valdData?.is_forceframe,
+      is_forcedeck: valdData?.is_forcedeck,
+      is_dynamo: valdData?.is_dynamo,
+    });
+    
+    const metrics = [];
+    
+    // ForceFrame: Look for graph object with sub-objects containing graph_type
+    const findForceFrameGraph = (exerciseData) => {
+      if (!exerciseData?.graph || typeof exerciseData.graph !== 'object') {
+        return null;
+      }
+      
+      // Priority order for ForceFrame graphs (impulse is most common)
+      const priority = ['impulse', 'maxForce', 'avgForce', 'repetitions'];
+      
+      for (const key of priority) {
+        const graphObj = exerciseData.graph[key];
+        if (graphObj && graphObj.graph_type) {
+          return graphObj;
+        }
+      }
+      
+      // Fallback: find any graph with graph_type
+      for (const [key, value] of Object.entries(exerciseData.graph)) {
+        if (value && typeof value === 'object' && value.graph_type) {
+          return value;
+        }
+      }
+      
+      return null;
+    };
+    
+    // ForceDeck/Dynamo: Look for data object with metrics containing left/right/trial
+    const findForceDeckGraph = (exerciseData) => {
+      if (!exerciseData?.data || typeof exerciseData.data !== 'object') {
+        return null;
+      }
+      
+      // Priority order for ForceDeck metrics
+      const priority = [
+        'concentricMeanPowerBm',
+        'jumpHeightImpDis',
+        'concentricMeanForce',
+        'peakPowerBm',
+        'flightTime',
+        'concentricPeakVelocity',
+        'concentricImpulse',
+        'meanVelocityAnteriorPosterior',
+        'copRangeAnteriorPosterior'
+      ];
+      
+      for (const key of priority) {
+        const metric = exerciseData.data[key];
+        if (metric && (metric.left || metric.right || metric.trial)) {
+          // Convert ForceDeck data structure to graph-like structure
+          const sessionDates = exerciseData.sessionDates || [];
+          return {
+            graph_type: 'line',
+            x_axis_entities: sessionDates,
+            y_axis_entities_left: metric.left?.values || [],
+            y_axis_entities_right: metric.right?.values || [],
+            y_axis_entities_asym: metric.asym?.values || [],
+            unit: '', // ForceDeck doesn't always have units in the data
+            y_axis_label: key.replace(/([A-Z])/g, ' $1').trim(),
+          };
+        }
+      }
+      
+      return null;
+    };
+    
+    const extractChartData = (graphData) => {
+      if (!graphData) {
+        return null;
+      }
+      
+      const chartType = graphData.graph_type === 'line' ? 'line' : 'bar';
+      
+      // Handle multiple field name conventions:
+      // - y_axis_entities_left/right (some ForceFrame data)
+      // - x_axis_entity_left/right (other ForceFrame data)
+      // - y_axis_entity_left/right (ForceDeck converted data)
+      const leftData = graphData.y_axis_entities_left || graphData.y_axis_entity_left || graphData.x_axis_entity_left || [];
+      const rightData = graphData.y_axis_entities_right || graphData.y_axis_entity_right || graphData.x_axis_entity_right || [];
+      const asymData = graphData.y_axis_entities_asym || graphData.y_axis_entity_asym || graphData.x_axis_entity_asym || [];
+      const labels = graphData.x_axis_entities || graphData.x_vals || [];
+      
+      if (leftData.length > 0 || rightData.length > 0) {
+        return {
+          type: chartType,
+          leftData: leftData,
+          rightData: rightData,
+          asymData: asymData,
+          labels: labels,
+        };
+      }
+      
+      if (graphData.y_axis_entities && graphData.y_axis_entities.length > 0) {
+        return {
+          type: chartType,
+          data: graphData.y_axis_entities,
+          labels: labels,
+        };
+      }
+      
+      return null;
+    };
+    
+    // Process ForceFrame exercises
+    const processForceFrameExercises = (exercises) => {
+      if (!exercises || typeof exercises !== 'object') {
+        return;
+      }
+      
+      console.log(`📦 Processing ForceFrame data`);
+      Object.entries(exercises).forEach(([exerciseName, exerciseData]) => {
+        console.log(`\n🏋️ Processing ForceFrame exercise: ${exerciseName}`);
+        
+        if (!exerciseData || typeof exerciseData !== 'object') {
+          console.log(`⚠️ Skipping ${exerciseName}: no data`);
+          return;
+        }
+        
+        // Don't skip exercises without sessionDates - they may have sessionDate
+        
+        const graphData = findForceFrameGraph(exerciseData);
+        const chartData = extractChartData(graphData);
+        
+        console.log(`📈 ForceFrame chartData for ${exerciseName}:`, chartData ? 'FOUND' : 'NULL');
+        
+        // Get display name from metadata
+        const displayName = activeMetadata 
+          ? getExerciseDisplayName(exerciseName, activeMetadata)
+          : exerciseName;
+        
+        console.log(`🏷️ Exercise name mapping: "${exerciseName}" → "${displayName}"`);
+        
+        metrics.push({
+          id: exerciseName,
+          exerciseName: displayName, // Use display name instead of raw key
+          asymmetrySide: exerciseData.asymmetry_side 
+            ? exerciseData.asymmetry_side.charAt(0).toUpperCase() + exerciseData.asymmetry_side.slice(1).toLowerCase()
+            : null,
+          asymmetryPercentage: exerciseData.asymmetry_val ?? null,
+          chartData: chartData,
+          rawData: exerciseData,
+          lastRecordedUtc: valdData.lastRecordedUtc || null,
+          deviceType: 'forceframe',
+        });
+      });
+    };
+    
+    // Process ForceDeck/Dynamo exercises
+    const processForceDeckExercises = (exercises, deviceType) => {
+      if (!exercises || typeof exercises !== 'object') {
+        return;
+      }
+      
+      console.log(`📦 Processing ${deviceType} data`);
+      Object.entries(exercises).forEach(([exerciseName, exerciseData]) => {
+        console.log(`\n🏋️ Processing ${deviceType} exercise: ${exerciseName}`);
+        
+        if (!exerciseData || typeof exerciseData !== 'object') {
+          console.log(`⚠️ Skipping ${exerciseName}: no data`);
+          return;
+        }
+        
+        // Don't skip exercises without sessionDates - they may have sessionDate
+        
+        const graphData = findForceDeckGraph(exerciseData);
+        const chartData = extractChartData(graphData);
+        
+        console.log(`📈 ${deviceType} chartData for ${exerciseName}:`, chartData ? 'FOUND' : 'NULL');
+        
+        // Get display name from metadata
+        const displayName = activeMetadata 
+          ? getExerciseDisplayName(exerciseName, activeMetadata)
+          : exerciseName;
+        
+        console.log(`🏷️ Exercise name mapping: "${exerciseName}" → "${displayName}"`);
+        
+        metrics.push({
+          id: exerciseName,
+          exerciseName: displayName, // Use display name instead of raw key
+          asymmetrySide: exerciseData.asymmetry_side 
+            ? exerciseData.asymmetry_side.charAt(0).toUpperCase() + exerciseData.asymmetry_side.slice(1).toLowerCase()
+            : null,
+          asymmetryPercentage: exerciseData.asymmetry_val ?? null,
+          chartData: chartData,
+          rawData: exerciseData,
+          lastRecordedUtc: valdData.lastRecordedUtc || null,
+          deviceType: deviceType,
+        });
+      });
+    };
+    
+    // Process ForceFrame data
+    if (valdData?.is_forceframe && valdData?.forceFrame) {
+      processForceFrameExercises(valdData.forceFrame);
+    }
+    
+    // Process ForceDeck data
+    if (valdData?.is_forcedeck && valdData?.forceDeck) {
+      processForceDeckExercises(valdData.forceDeck, 'forcedeck');
+    }
+    
+    // Process Dynamo data
+    if (valdData?.is_dynamo && valdData?.dynamo) {
+      processForceDeckExercises(valdData.dynamo, 'dynamo');
+    }
+    
+    console.log('\n✅ Transformed metrics:', metrics.length, 'exercises');
+    console.log('📊 Metrics with charts:', metrics.filter(m => m.chartData).length);
+    return metrics;
   };
 
   const handleBookAppointment = () => {
@@ -134,6 +436,20 @@ const HomeTab = ({ navigation }) => {
 
   const handleProfilePress = () => {
     navigation.navigate('Profile');
+  };
+
+  const handleMetricPress = (metric) => {
+    navigation.navigate('MetricDetailScreen', {
+      exerciseName: metric.exerciseName,
+      exerciseData: metric.rawData,
+      exerciseId: metric.id, // Pass the raw exercise key for metadata lookup
+    });
+  };
+
+  const handleViewAllMetrics = () => {
+    navigation.navigate('BodyMetricsListScreen', {
+      valdData: valdData,
+    });
   };
 
   // Transform goal sets into the format expected by GoalCard
@@ -287,14 +603,70 @@ const HomeTab = ({ navigation }) => {
           )}
 
           <View style={[twStyles['mt-20']]}>
-            <Card style={styles.chartCard}>
-              <View style={styles.comingSoonContainer}>
-                <H2Text style={styles.comingSoonText}>Coming Soon</H2Text>
-                <BodyText style={styles.comingSoonDescription}>
-                  We're working on bringing you detailed health charts and progress tracking. Check back soon!
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+              <H3Text>Body Metrics</H3Text>
+              <TouchableOpacity 
+                onPress={handleViewAllMetrics}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+              >
+                <BodyText style={{ color: colors.primary, fontFamily: fonts.dmSans.medium, fontSize: 14 }}>
+                  View All
                 </BodyText>
-              </View>
-            </Card>
+                <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+              </TouchableOpacity>
+            </View>
+            
+            {isLoadingVald ? (
+              <Card style={styles.chartCard}>
+                <StanceHealthLoader />
+              </Card>
+            ) : valdError ? (
+              <ErrorCard
+                title="Unable to Load Body Metrics"
+                subtitle={valdError}
+                icon={{
+                  name: 'alert-circle-outline',
+                  size: 48,
+                  color: '#FF6B6B',
+                }}
+                style={twStyles['mt-12']}
+                action={{
+                  label: 'Retry',
+                  onPress: () => {
+                    if (userData?.user?._id) {
+                      fetchValdData(userData.user._id, exerciseMetadata);
+                    }
+                  },
+                }}
+              />
+            ) : !valdData || valdData.length === 0 ? (
+              <ErrorCard
+                title="No Body Metrics Available"
+                subtitle="Body metrics will appear here once you complete a VALD assessment."
+                icon={{
+                  name: 'fitness-outline',
+                  size: 48,
+                  color: '#FF6B6B',
+                }}
+                style={twStyles['mt-12']}
+              />
+            ) : (
+              <>
+                {valdData.slice(0, 2).map((metric, index) => (
+                  <BodyMetricCard
+                    key={metric.id}
+                    exerciseName={metric.exerciseName}
+                    asymmetrySide={metric.asymmetrySide}
+                    asymmetryPercentage={metric.asymmetryPercentage}
+                    chartData={metric.chartData}
+                    rawData={metric.rawData}
+                    lastRecordedUtc={metric.lastRecordedUtc}
+                    deviceType={metric.deviceType}
+                    onPress={() => handleMetricPress(metric)}
+                  />
+                ))}
+              </>
+            )}
           </View>
         </ScrollView>
       </View>
@@ -315,24 +687,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 200,
-  },
-  comingSoonContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 20,
-  },
-  comingSoonText: {
-    color: colors.primary,
-    fontFamily: fonts.dmSans.medium,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  comingSoonDescription: {
-    color: colors.tertiary,
-    textAlign: 'center',
-    fontSize: 16,
-    lineHeight: 24,
-    paddingHorizontal: 20,
   },
 });
 

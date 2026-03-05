@@ -51,9 +51,9 @@ const EditProfileScreen = ({ navigation }) => {
           setBio(profileData.bio || '');
 
           // Convert timestamp to date string (DD-MM-YYYY)
-          // dob is stored as timestamp in milliseconds
+          // dob is stored as seconds since epoch
           if (profileData.dob) {
-            const date = new Date(profileData.dob);
+            const date = new Date(profileData.dob * 1000);
             const day = String(date.getDate()).padStart(2, '0');
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const year = date.getFullYear();
@@ -101,9 +101,9 @@ const EditProfileScreen = ({ navigation }) => {
           return;
         }
 
-        // Convert date string (DD-MM-YYYY) to timestamp (in milliseconds)
+        // Convert date string (DD-MM-YYYY) to timestamp (seconds since epoch)
         const [day, month, year] = dateOfBirth.split('-');
-        const dobTimestamp = new Date(`${year}-${month}-${day}`).getTime();
+        const dobTimestamp = Math.floor(new Date(`${year}-${month}-${day}`).getTime() / 1000);
 
         // Prepare the input for the API
         const updateInput = {
