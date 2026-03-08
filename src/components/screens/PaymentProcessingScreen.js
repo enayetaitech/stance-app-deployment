@@ -1,55 +1,47 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Alert } from 'react-native';
 import GradientLayout from '../layouts/GradientLayout';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
 import PublicRazorpayPayment from './PublicRazorpayPayment';
 import RazorLoader from '../ui-molecules/RazorLoader';
-import { createAppointment } from '../../utils/network';
+import { executeMutation } from '../../utils/network';
+import { CREATE_APPOINTMENT_MUTATION } from '../../utils/queries';
 import { twStyles } from '../../theme/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const PaymentProcessingScreen = ({ navigation, route }) => {
-  const { amount, patientDetails, sessionType, selectedSlot, centerDetails, consultant, serviceId, isNewUser } =
+  const { amount, serviceFullPrice, patientDetails, sessionType, selectedSlot, centerDetails, consultant, serviceId, isNewUser } =
     route.params || {};
 
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [paymentCompleted, setPaymentCompleted] = useState(false);
   const [patientId, setPatientId] = useState(null);
-  const [isLoadingPatient, setIsLoadingPatient] = useState(true);
+  const [isCreatingAppointment, setIsCreatingAppointment] = useState(true);
+  const [appointmentId, setAppointmentId] = useState(null);
+  const [error, setError] = useState(null);
+
+  const isFullPayment = amount >= (serviceFullPrice || 0);
 
   useEffect(() => {
-    getUserData()
-      .then((userData) => {
-        setPatientId(userData.user._id);
-        setIsLoadingPatient(false);
-      })
-      .catch((error) => {
-        console.error('Error getting user data:', error);
-        setIsLoadingPatient(false);
-      });
+    initializePayment();
   }, []);
 
-  const handlePaymentSuccess = async (paymentId) => {
-    if (paymentCompleted) {
-      return;
-    }
-
-    setPaymentCompleted(true);
-    setIsProcessing(true);
-
+  const initializePayment = async () => {
     try {
+      // Step 1: Get user data
       const userDataString = await AsyncStorage.getItem('userData');
       const userData = JSON.parse(userDataString);
+      const pid = userData.user._id;
+      setPatientId(pid);
 
+      // Step 2: Create appointment BEFORE payment (matching stance-booking flow)
       const appointmentInput = {
-        patient: userData.user._id,
+        patient: pid,
         medium: sessionType === 'in-person' ? 'IN_PERSON' : 'ONLINE',
         center: centerDetails._id,
         consultant: consultant?.id || null,
         treatment: serviceId,
         notes: '',
         category: 'WEBSITE',
-        status: 'PRE_PAID',
+        status: 'BOOKED',
         visitType: isNewUser ? 'FIRST_VISIT' : 'FOLLOW_UP',
         event: {
           startTime: new Date(selectedSlot.startTime).getTime(),
@@ -57,33 +49,37 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
         },
       };
 
-      await createAppointment(appointmentInput);
+      console.log('📅 Creating appointment before payment:', appointmentInput);
 
-      // Navigate to success screen
-      navigation.navigate('PaymentSuccess', {
-        patientDetails,
-        centerDetails,
-        selectedSlot,
-        amount,
-      });
-    } catch (error) {
-      console.error('Error creating appointment:', error);
-      Alert.alert(
-        'Payment Successful',
-        'Payment was successful but there was an issue creating the appointment. Please contact support.',
-        [
-          {
-            text: 'OK',
-            onPress: () => navigation.navigate('MainTabs'),
-          },
-        ],
-      );
+      const data = await executeMutation(CREATE_APPOINTMENT_MUTATION, { input: appointmentInput });
+      const apptId = data?.createAppointment?._id;
+
+      if (!apptId) {
+        throw new Error('Failed to create appointment');
+      }
+
+      console.log('✅ Appointment created:', apptId);
+      setAppointmentId(apptId);
+      setIsCreatingAppointment(false);
+    } catch (err) {
+      console.error('❌ Error initializing payment:', err);
+      const errorMsg = err?.message || 'Failed to initialize payment. Please try again.';
+      Alert.alert('Error', errorMsg, [
+        { text: 'OK', onPress: () => navigation.goBack() },
+      ]);
     }
   };
 
-  const handlePaymentFailure = (error) => {
-    setIsProcessing(false);
+  const handlePaymentSuccess = () => {
+    navigation.navigate('PaymentSuccess', {
+      patientDetails,
+      centerDetails,
+      selectedSlot,
+      amount,
+    });
+  };
 
+  const handlePaymentFailure = (error) => {
     const errorMsg =
       typeof error === 'string'
         ? error
@@ -91,41 +87,18 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
 
     Alert.alert('Payment Failed', errorMsg, [
       {
-        text: 'Retry',
-        onPress: () => {
-          setPaymentCompleted(false);
-          setIsProcessing(false);
-        },
-      },
-      {
-        text: 'Cancel',
+        text: 'OK',
         onPress: () => navigation.goBack(),
       },
     ]);
   };
 
-  const getUserData = async () => {
-    const userDataString = await AsyncStorage.getItem('userData');
-    return JSON.parse(userDataString);
-  };
-
-  if (isLoadingPatient) {
+  if (isCreatingAppointment) {
     return (
       <GradientLayout>
-        <ScreenHeader title="Loading" />
+        <ScreenHeader title="Preparing Payment" />
         <View style={[twStyles.container, twStyles.center, { flex: 1 }]}>
-          <RazorLoader message="Loading patient information..." />
-        </View>
-      </GradientLayout>
-    );
-  }
-
-  if (isProcessing) {
-    return (
-      <GradientLayout>
-        <ScreenHeader title="Creating Appointment" />
-        <View style={[twStyles.container, twStyles.center, { flex: 1 }]}>
-          <RazorLoader message="Creating your appointment..." />
+          <RazorLoader message="Setting up your appointment..." />
         </View>
       </GradientLayout>
     );
@@ -136,10 +109,12 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
       <ScreenHeader title="Payment Gateway" />
       <PublicRazorpayPayment
         amount={amount}
+        serviceFullPrice={serviceFullPrice}
         patientDetails={patientDetails}
         patientId={patientId}
         centerId={centerDetails._id}
         centerName={centerDetails.name}
+        appointmentId={appointmentId}
         onPaymentSuccess={handlePaymentSuccess}
         onPaymentFailure={handlePaymentFailure}
       />
