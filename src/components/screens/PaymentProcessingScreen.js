@@ -5,7 +5,7 @@ import ScreenHeader from '../ui-molecules/ScreenHeader';
 import PublicRazorpayPayment from './PublicRazorpayPayment';
 import RazorLoader from '../ui-molecules/RazorLoader';
 import { executeMutation } from '../../utils/network';
-import { CREATE_APPOINTMENT_MUTATION } from '../../utils/queries';
+import { CREATE_APPOINTMENT_MUTATION, UPDATE_PATIENT_MUTATION } from '../../utils/queries';
 import { twStyles } from '../../theme/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -70,7 +70,22 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
     }
   };
 
-  const handlePaymentSuccess = () => {
+  const handlePaymentSuccess = async () => {
+    // Update patient status from LEAD to ACTIVE after successful payment (matching stance-booking)
+    if (patientId) {
+      try {
+        await executeMutation(UPDATE_PATIENT_MUTATION, {
+          id: patientId,
+          input: {
+            status: 'ACTIVE',
+          },
+        });
+        console.log('✅ Patient status updated to ACTIVE');
+      } catch (err) {
+        console.error('❌ Failed to update patient status:', err);
+      }
+    }
+
     navigation.navigate('PaymentSuccess', {
       patientDetails,
       centerDetails,
