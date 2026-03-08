@@ -148,6 +148,7 @@ const OnlineBookingFlow = ({ navigation }) => {
             service={bookingData.service}
             designation={bookingData.designation}
             organizationId={DEFAULT_ORGANIZATION_ID}
+            patientId={userData?.user?._id}
             onSlotSelect={handleSlotSelect}
             onBack={() => setCurrentStep(STEPS.SERVICE_SELECTION)}
           />

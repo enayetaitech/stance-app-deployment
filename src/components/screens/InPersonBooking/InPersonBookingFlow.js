@@ -134,6 +134,7 @@ const InPersonBookingFlow = ({ navigation, route }) => {
             centerId={bookingData.centerId}
             serviceDuration={bookingData.serviceDuration}
             designation={bookingData.designation}
+            patientId={bookingData.patientId}
             onSlotSelect={handleSlotSelect}
             onBack={handleBack}
           />

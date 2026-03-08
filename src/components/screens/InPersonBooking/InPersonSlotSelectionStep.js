@@ -12,13 +12,14 @@ import { H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
 import { colors } from '../../../theme/colors';
 import { executeQuery } from '../../../utils/network';
-import { GET_CENTER_AVAILABILITY } from '../../../utils/queries';
+import { GET_CENTER_AVAILABILITY, GET_APPOINTMENTS_SAFE } from '../../../utils/queries';
 import InPersonConsultantSelectionModal from './InPersonConsultantSelectionModal';
 
 const InPersonSlotSelectionStep = ({
   centerId,
   serviceDuration,
   designation,
+  patientId,
   onSlotSelect,
   onBack,
 }) => {
@@ -133,6 +134,25 @@ const InPersonSlotSelectionStep = ({
 
       const consultants = data?.getCenterAvailability || [];
 
+      // Fetch patient's existing appointments for this date to filter out booked slots
+      let patientAppointments = [];
+      if (patientId) {
+        try {
+          const appointmentsData = await executeQuery(GET_APPOINTMENTS_SAFE, {
+            filter: {
+              startDate: startOfDay.getTime(),
+              endDate: endOfDay.getTime(),
+              eventType: 'APPOINTMENT',
+              attendees: [patientId],
+            },
+            pagination: { limit: 50 },
+          });
+          patientAppointments = appointmentsData?.events?.data || [];
+        } catch (err) {
+          console.log('Error fetching patient appointments:', err);
+        }
+      }
+
       // Extract unique consultants for the dropdown
       const uniqueConsultants = consultants.map((c) => ({
         consultantId: c.consultantId,
@@ -141,7 +161,7 @@ const InPersonSlotSelectionStep = ({
       }));
       setAvailableConsultants(uniqueConsultants);
 
-      const processedSlots = processSlots(consultants);
+      const processedSlots = processSlots(consultants, patientAppointments);
       setAllTimeSlots(processedSlots);
       setTimeSlots(processedSlots);
 
@@ -162,13 +182,22 @@ const InPersonSlotSelectionStep = ({
     }
   };
 
-  const processSlots = (consultants) => {
+  const processSlots = (consultants, patientAppointments = []) => {
     const slotMap = new Map();
 
     consultants.forEach((consultant) => {
       consultant.availableSlots?.forEach((slot) => {
         const startTime = new Date(slot.startTime * 1000);
         const endTime = new Date(slot.endTime * 1000);
+
+        // Check if this slot overlaps with any of the patient's existing appointments
+        const hasOverlap = patientAppointments.some((appt) => {
+          const apptStart = new Date(appt.startTime);
+          const apptEnd = new Date(appt.endTime);
+          return startTime < apptEnd && endTime > apptStart;
+        });
+        if (hasOverlap) return; // Skip this slot
+
         const timeKey = startTime.toISOString();
 
         if (!slotMap.has(timeKey)) {

@@ -12,10 +12,10 @@ import { H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
 import { colors } from '../../../theme/colors';
 import { executeQuery } from '../../../utils/network';
-import { GET_ORGANIZATION_AVAILABILITY } from '../../../utils/queries';
+import { GET_ORGANIZATION_AVAILABILITY, GET_APPOINTMENTS_SAFE } from '../../../utils/queries';
 import ConsultantSelectionModal from './ConsultantSelectionModal';
 
-const ConsultantSlotSelectionStep = ({ service, designation, organizationId, onSlotSelect }) => {
+const ConsultantSlotSelectionStep = ({ service, designation, organizationId, patientId, onSlotSelect }) => {
   const [availableDates, setAvailableDates] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [allTimeSlots, setAllTimeSlots] = useState([]); // All slots from API
@@ -129,6 +129,25 @@ const ConsultantSlotSelectionStep = ({ service, designation, organizationId, onS
 
       const consultants = data?.getOrganizationAvailability || [];
 
+      // Fetch patient's existing appointments for this date to filter out booked slots
+      let patientAppointments = [];
+      if (patientId) {
+        try {
+          const appointmentsData = await executeQuery(GET_APPOINTMENTS_SAFE, {
+            filter: {
+              startDate: startOfDay.getTime(),
+              endDate: endOfDay.getTime(),
+              eventType: 'APPOINTMENT',
+              attendees: [patientId],
+            },
+            pagination: { limit: 50 },
+          });
+          patientAppointments = appointmentsData?.events?.data || [];
+        } catch (err) {
+          console.log('Error fetching patient appointments:', err);
+        }
+      }
+
       // Extract unique consultants for the dropdown
       const uniqueConsultants = consultants.map((c) => ({
         consultantId: c.consultantId,
@@ -137,7 +156,7 @@ const ConsultantSlotSelectionStep = ({ service, designation, organizationId, onS
       }));
       setAvailableConsultants(uniqueConsultants);
 
-      const processedSlots = processSlots(consultants);
+      const processedSlots = processSlots(consultants, patientAppointments);
       setAllTimeSlots(processedSlots);
       setTimeSlots(processedSlots); // Initially show all slots
 
@@ -158,13 +177,22 @@ const ConsultantSlotSelectionStep = ({ service, designation, organizationId, onS
     }
   };
 
-  const processSlots = (consultants) => {
+  const processSlots = (consultants, patientAppointments = []) => {
     const slotMap = new Map();
 
     consultants.forEach((consultant) => {
       consultant.availableSlots?.forEach((slot) => {
         const startTime = new Date(slot.startTime * 1000);
         const endTime = new Date(slot.endTime * 1000);
+
+        // Check if this slot overlaps with any of the patient's existing appointments
+        const hasOverlap = patientAppointments.some((appt) => {
+          const apptStart = new Date(appt.startTime);
+          const apptEnd = new Date(appt.endTime);
+          return startTime < apptEnd && endTime > apptStart;
+        });
+        if (hasOverlap) return; // Skip this slot
+
         const timeKey = startTime.toISOString();
 
         if (!slotMap.has(timeKey)) {
