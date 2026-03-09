@@ -22,6 +22,7 @@ const OnlineBookingFlow = ({ navigation }) => {
   const [bookingData, setBookingData] = useState({
     service: null,
     designation: null,
+    isNewUser: false,
     consultant: null,
     slot: null,
     centerId: null,
@@ -75,11 +76,12 @@ const OnlineBookingFlow = ({ navigation }) => {
     return false;
   };
 
-  const handleServiceSelect = (service, designation) => {
+  const handleServiceSelect = (service, designation, isNewUser) => {
     setBookingData((prev) => ({
       ...prev,
       service,
       designation,
+      isNewUser,
     }));
     setCurrentStep(STEPS.SLOT_SELECTION);
   };

@@ -82,7 +82,7 @@ const PaymentStep = ({
         medium: 'ONLINE',
         status: 'BOOKED',
         category: 'WEBSITE',
-        visitType: 'FIRST_VISIT',
+        visitType: bookingData.isNewUser ? 'FIRST_VISIT' : 'FOLLOW_UP',
         event: {
           startTime: slot.startTimeRaw,
           endTime: slot.endTimeRaw,

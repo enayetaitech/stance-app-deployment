@@ -146,7 +146,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
 
   const handleContinue = () => {
     if (selectedService) {
-      onServiceSelect(selectedService, selectedConsultantType);
+      onServiceSelect(selectedService, selectedConsultantType, isNewUser);
     }
   };
 
