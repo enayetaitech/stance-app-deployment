@@ -305,17 +305,26 @@ const TimelineTab = ({ navigation }) => {
 
   const getFilteredAppointments = () => {
     let filteredEvents = events;
+    const now = Date.now();
 
     // Filter by status
     if (activeFilter !== FILTER_TYPES.ALL) {
       const filterConfig = FILTER_CONFIG[activeFilter];
       if (filterConfig) {
         if (activeFilter === FILTER_TYPES.UPCOMING) {
+          // Future appointments that aren't cancelled — includes Paid status
+          // (e.g. online bookings paid in advance are still upcoming)
           filteredEvents = events.filter(
             (event) =>
               event.appointment.status !== AppointmentStatus.Cancelled &&
-              event.appointment.status !== AppointmentStatus.Paid &&
-              event.appointment.status !== AppointmentStatus.Visited,
+              (event.startTime ?? 0) >= now,
+          );
+        } else if (activeFilter === FILTER_TYPES.COMPLETE) {
+          // Only past appointments count as complete
+          filteredEvents = events.filter(
+            (event) =>
+              filterConfig.statuses.includes(event.appointment.status) &&
+              (event.startTime ?? 0) < now,
           );
         } else {
           filteredEvents = events.filter((event) =>
