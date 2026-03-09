@@ -1,24 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Alert } from 'react-native';
 import GradientLayout from '../layouts/GradientLayout';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
 import PublicRazorpayPayment from './PublicRazorpayPayment';
 import RazorLoader from '../ui-molecules/RazorLoader';
 import { executeMutation } from '../../utils/network';
-import { CREATE_APPOINTMENT_MUTATION, UPDATE_PATIENT_MUTATION } from '../../utils/queries';
+import { CREATE_APPOINTMENT_MUTATION, UPDATE_PATIENT_MUTATION, SEND_APPOINTMENT_EMAIL_MUTATION } from '../../utils/queries';
 import { twStyles } from '../../theme/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const PaymentProcessingScreen = ({ navigation, route }) => {
-  const { amount, serviceFullPrice, patientDetails, sessionType, selectedSlot, centerDetails, consultant, serviceId, isNewUser } =
+  const { amount, serviceFullPrice, serviceName, patientDetails, sessionType, selectedSlot, centerDetails, consultant, serviceId, isNewUser } =
     route.params || {};
 
   const [patientId, setPatientId] = useState(null);
   const [isCreatingAppointment, setIsCreatingAppointment] = useState(true);
   const [appointmentId, setAppointmentId] = useState(null);
-  const [error, setError] = useState(null);
-
-  const isFullPayment = amount >= (serviceFullPrice || 0);
 
   useEffect(() => {
     initializePayment();
@@ -60,6 +57,50 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
 
       console.log('✅ Appointment created:', apptId);
       setAppointmentId(apptId);
+
+      // Send confirmation email (fire-and-forget, matching repeat user flows)
+      if (patientDetails?.email) {
+        try {
+          const isOnline = sessionType !== 'in-person';
+          const startTime = new Date(selectedSlot.startTime);
+          const endTime = new Date(selectedSlot.endTime);
+          const formattedDate = startTime.toLocaleDateString('en-US', {
+            weekday: 'short', month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata',
+          });
+          const formatTime = (d) => d.toLocaleTimeString('en-US', {
+            hour: '2-digit', minute: '2-digit', hour12: true,
+          });
+          const displayTime = `${formatTime(startTime)} - ${formatTime(endTime)}`;
+
+          const centerAddress = centerDetails?.address
+            ? [centerDetails.address.street, centerDetails.address.city, centerDetails.address.state, centerDetails.address.zip]
+                .filter(Boolean).join(', ')
+            : isOnline ? 'Online' : '';
+
+          await executeMutation(SEND_APPOINTMENT_EMAIL_MUTATION, {
+            input: {
+              email: patientDetails.email,
+              patientName: patientDetails.name || 'Patient',
+              date: formattedDate,
+              time: displayTime,
+              centerName: centerDetails?.name || 'Stance Health',
+              centerAddress: centerAddress,
+              centerPhone: centerDetails?.phone || '',
+              treatmentName: serviceName || (isOnline ? 'Online Consultation' : 'In Person Consultation'),
+              amount: amount || 0,
+              centerLocation: centerDetails?.location || '',
+              startDateTime: startTime.toISOString(),
+              endDateTime: endTime.toISOString(),
+              isOnlineAssessment: isOnline,
+              meetingLink: '',
+            },
+          });
+          console.log('✅ Confirmation email sent');
+        } catch (emailErr) {
+          console.error('❌ Error sending confirmation email:', emailErr);
+        }
+      }
+
       setIsCreatingAppointment(false);
     } catch (err) {
       console.error('❌ Error initializing payment:', err);

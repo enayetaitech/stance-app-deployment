@@ -188,6 +188,7 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
     navigation.navigate('PaymentProcessing', {
       amount: serviceDetails?.bookingAmount || serviceDetails?.price || 100,
       serviceFullPrice: serviceDetails?.price || 0,
+      serviceName: serviceDetails?.name || 'Consultation',
       patientDetails,
       sessionType,
       selectedSlot,
