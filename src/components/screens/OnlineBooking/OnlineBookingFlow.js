@@ -8,6 +8,8 @@ import ConsultantSlotSelectionStep from './ConsultantSlotSelectionStep';
 import PaymentStep from './PaymentStep';
 import BookingConfirmedStep from './BookingConfirmedStep';
 import { DEFAULT_ORGANIZATION_ID } from '../../../utils/constants';
+import { executeMutation } from '../../../utils/network';
+import { UPDATE_PATIENT_MUTATION } from '../../../utils/queries';
 
 const STEPS = {
   SERVICE_SELECTION: 'service-selection',
@@ -97,7 +99,29 @@ const OnlineBookingFlow = ({ navigation }) => {
     setCurrentStep(STEPS.PAYMENT);
   };
 
-  const handlePaymentSuccess = (appointment) => {
+  const handlePaymentSuccess = async (appointment) => {
+    const patientId = userData?.user?._id;
+
+    // Update patient status from LEAD to ACTIVE after successful payment.
+    // Uses skipAuth:true (API key) because new users have no JWT token.
+    if (patientId) {
+      try {
+        await executeMutation(UPDATE_PATIENT_MUTATION, {
+          id: patientId,
+          input: { status: 'ACTIVE' },
+        }, { skipAuth: true });
+        console.log('✅ Patient status updated to ACTIVE');
+      } catch (err) {
+        console.error('❌ Failed to update patient status:', err);
+      }
+    }
+
+    // Mark user as repeat for future booking sessions
+    try {
+      await AsyncStorage.setItem('booking-user-type', 'repeat');
+    } catch (e) {
+      console.log('Error updating booking-user-type:', e);
+    }
     setBookingData((prev) => ({
       ...prev,
       appointment,
@@ -106,8 +130,13 @@ const OnlineBookingFlow = ({ navigation }) => {
     setCurrentStep(STEPS.CONFIRMED);
   };
 
-  const handlePaymentSkip = (appointment) => {
+  const handlePaymentSkip = async (appointment) => {
     // For cases where payment is skipped (e.g., prepaid users)
+    try {
+      await AsyncStorage.setItem('booking-user-type', 'repeat');
+    } catch (e) {
+      console.log('Error updating booking-user-type:', e);
+    }
     setBookingData((prev) => ({
       ...prev,
       appointment,

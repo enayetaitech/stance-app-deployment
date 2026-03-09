@@ -30,19 +30,16 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
 
   const checkIfNewUser = async () => {
     try {
-      // Prefer explicit classification set during phone verification
+      // If explicitly marked as repeat, trust it and return early
       const storedType = await AsyncStorage.getItem('booking-user-type');
       if (storedType === 'repeat') {
         setIsNewUser(false);
         return;
       }
-      if (storedType === 'new') {
-        setIsNewUser(true);
-        return;
-      }
+      // For 'new' or unset, always verify against actual appointments
+      // (user may have completed their first booking and status is now ACTIVE)
     } catch (storageError) {
       console.log('Error reading booking-user-type from AsyncStorage:', storageError);
-      // Fallback to API-based check below
     }
 
     try {
@@ -60,7 +57,7 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
         return;
       }
 
-      // Fallback: infer from previous appointments
+      // Always check actual appointments to determine current user status
       const currentDate = new Date();
       const startDate = new Date(
         currentDate.getFullYear() - 20,
@@ -88,6 +85,10 @@ const ServiceSelectionStep = ({ onServiceSelect, onBack }) => {
       const data = await executeQuery(GET_APPOINTMENTS_SAFE, payload, { isPublicQuery: true });
 
       const hasAppointments = data?.events?.data && data.events.data.length > 0;
+      if (hasAppointments) {
+        // User has prior appointments — update AsyncStorage to keep it in sync
+        await AsyncStorage.setItem('booking-user-type', 'repeat');
+      }
       setIsNewUser(!hasAppointments);
     } catch (err) {
       console.error('Error checking user status:', err);

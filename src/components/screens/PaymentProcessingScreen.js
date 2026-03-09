@@ -120,11 +120,19 @@ const PaymentProcessingScreen = ({ navigation, route }) => {
           input: {
             status: 'ACTIVE',
           },
-        });
+        }, { skipAuth: true });
         console.log('✅ Patient status updated to ACTIVE');
       } catch (err) {
         console.error('❌ Failed to update patient status:', err);
       }
+    }
+
+    // Mark user as repeat for future booking sessions
+    try {
+      await AsyncStorage.setItem('booking-user-type', 'repeat');
+      console.log('✅ User type updated to repeat');
+    } catch (e) {
+      console.log('Error updating booking-user-type:', e);
     }
 
     navigation.navigate('PaymentSuccess', {

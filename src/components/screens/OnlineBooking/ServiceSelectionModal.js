@@ -23,55 +23,31 @@ const ServiceSelectionModal = ({
   designation,
   isNewUser = false,
 }) => {
-  // Base filtering: match stance-booking online service rules and new vs repeat users
-  const baseFilteredServices = (services || []).filter((service) => {
-    // Must have online booking enabled
-    if (!service.allowOnlineBooking) {
-      return false;
-    }
+  // Filter services:
+  // - Base: allowOnlineBooking, allowOnlineDelivery, !isPrePaid
+  // - New users: only isNewUserService=true
+  // - Repeat users: all services (no isNewUserService restriction)
+  // - Designation: filter by service name keywords
+  const filteredServices = (services || []).filter((service) => {
+    if (!service.allowOnlineBooking) return false;
+    if (!service.allowOnlineDelivery) return false;
+    if (service.isPrePaid) return false;
 
-    // Only non-prepaid services in this flow
-    if (service.isPrePaid) {
-      return false;
-    }
+    // New users only see services marked for new users
+    if (isNewUser && !service.isNewUserService) return false;
 
-    // Must support online delivery
-    if (!service.allowOnlineDelivery) {
-      return false;
-    }
+    // Designation keyword filter (matching stance-booking)
+    if (designation) {
+      const serviceName = service.name?.toLowerCase() || '';
+      const physioKeywords = ['physio', 'physiotherapy', 'msk'];
+      const sncKeywords = ['strength', 's & c', 's&c', 'snc', 'strength and conditioning', 'strength & conditioning'];
 
-    // Filter by new user vs repeat user
-    if (isNewUser && !service.isNewUserService) {
-      return false;
-    }
-    if (!isNewUser && service.isNewUserService) {
-      return false;
-    }
-
-    return true;
-  });
-
-  // Apply designation filtering after base filtering (matching stance-booking)
-  const filteredServices = baseFilteredServices.filter((service) => {
-    if (!designation) return true;
-
-    const serviceName = service.name?.toLowerCase() || '';
-    const physioKeywords = ['physio', 'physiotherapy', 'msk'];
-    const sncKeywords = [
-      'strength',
-      's & c',
-      's&c',
-      'snc',
-      'strength and conditioning',
-      'strength & conditioning',
-    ];
-
-    if (designation === 'Physiotherapist') {
-      return physioKeywords.some((keyword) => serviceName.includes(keyword));
-    }
-
-    if (designation === 'S&C Coach' || designation === 'SNC_Coach') {
-      return sncKeywords.some((keyword) => serviceName.includes(keyword));
+      if (designation === 'Physiotherapist') {
+        return physioKeywords.some((keyword) => serviceName.includes(keyword));
+      }
+      if (designation === 'SNC_Coach' || designation === 'S&C Coach') {
+        return sncKeywords.some((keyword) => serviceName.includes(keyword));
+      }
     }
 
     return true;
@@ -110,7 +86,7 @@ const ServiceSelectionModal = ({
                   <View style={styles.emptyContainer}>
                     <Ionicons name="calendar-outline" size={48} color={colors.secondary} />
                     <BodyText style={styles.emptyText}>
-                      No services available for {designation}
+                      No services available
                     </BodyText>
                   </View>
                 ) : (
