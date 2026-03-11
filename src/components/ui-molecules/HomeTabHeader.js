@@ -8,12 +8,21 @@ import { colors } from '../../theme/colors';
 const PROFILE_IMAGE =
   'https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=120&q=80';
 
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  console.log('hour', hour)
+  if (hour < 12) return 'Good Morning';
+  if (hour < 17) return 'Good Afternoon';
+  if (hour < 21) return 'Good Evening';
+  return 'Good Night';
+};
+
 const HomeTabHeader = ({ userData, onProfilePress }) => {
   return (
     <View style={[twStyles.row, twStyles['space-between'], twStyles['mb-20']]}>
       <View>
         <H1Text style={{ fontSize: 20 }}>
-          Good Afternoon,{'\n'}
+          {getGreeting()},{'\n'}
           {userData?.user?.profileData?.firstName || 'User'}!
         </H1Text>
       </View>
