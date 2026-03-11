@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -12,17 +12,18 @@ import { H3Text, BodyText, SmallText } from '../../ui-atoms/Typography';
 import { PrimaryButton } from '../../ui-atoms/Buttons';
 import { colors } from '../../../theme/colors';
 import { executeQuery } from '../../../utils/network';
-import { GET_ORGANIZATION_AVAILABILITY } from '../../../utils/queries';
+import { GET_APPOINTMENTS_SAFE } from '../../../utils/queries';
+import { useAvailability } from '../../../hooks/useAvailability';
 import ConsultantSelectionModal from './ConsultantSelectionModal';
 
-const ConsultantSlotSelectionStep = ({ service, designation, organizationId, onSlotSelect }) => {
+const ConsultantSlotSelectionStep = ({ service, designation, organizationId, patientId, onSlotSelect }) => {
   const [availableDates, setAvailableDates] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
+  const [currentSelectedDate, setCurrentSelectedDate] = useState(null);
   const [allTimeSlots, setAllTimeSlots] = useState([]); // All slots from API
   const [timeSlots, setTimeSlots] = useState([]); // Filtered slots to display
   const [selectedTimeSlot, setSelectedTimeSlot] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [patientAppointments, setPatientAppointments] = useState([]);
   const dateScrollRef = useRef(null);
 
   // Consultant selection state
@@ -30,13 +31,95 @@ const ConsultantSlotSelectionStep = ({ service, designation, organizationId, onS
   const [selectedConsultant, setSelectedConsultant] = useState(null); // null = Any available
   const [showConsultantModal, setShowConsultantModal] = useState(false);
 
+  const startOfDay = useMemo(() => {
+    if (!currentSelectedDate) return new Date();
+    const start = new Date(currentSelectedDate);
+    start.setHours(0, 0, 0, 0);
+    return start;
+  }, [currentSelectedDate]);
+
+  const endOfDay = useMemo(() => {
+    if (!currentSelectedDate) return new Date();
+    const end = new Date(currentSelectedDate);
+    end.setHours(23, 59, 59, 999);
+    return end;
+  }, [currentSelectedDate]);
+
+  const { consultants: availabilityConsultants, loading, error } = useAvailability({
+    organizationId,
+    startDate: startOfDay,
+    endDate: endOfDay,
+    serviceDuration: service?.duration,
+    designation: designation || 'Physiotherapist',
+    enabled: !!currentSelectedDate && !!service,
+  });
+
   useEffect(() => {
     const dates = generateNext14Days();
     setAvailableDates(dates);
     if (dates.length > 0) {
-      handleDateSelect(dates[0]);
+      const firstDate = dates[0];
+      const dateKey = `${firstDate.day}, ${firstDate.date} ${firstDate.month}`;
+      setSelectedDate(dateKey);
+      setCurrentSelectedDate(firstDate.fullDate);
     }
   }, []);
+
+  // Process slots when availability data or patient appointments change
+  useEffect(() => {
+    if (!currentSelectedDate || loading) return;
+
+    const processedSlots = processSlots(availabilityConsultants, patientAppointments);
+    setAllTimeSlots(processedSlots);
+
+    // Update date slot count badge
+    setAvailableDates((prev) =>
+      prev.map((d) => {
+        if (d.fullDate.toDateString() === currentSelectedDate.toDateString()) {
+          return { ...d, slots: processedSlots.length };
+        }
+        return d;
+      }),
+    );
+
+    // Extract unique consultants for the dropdown
+    const uniqueConsultants = availabilityConsultants.map((c) => ({
+      consultantId: c.consultantId,
+      consultantName: c.consultantName,
+      designation: c.designation || designation || 'Physiotherapist',
+    }));
+    setAvailableConsultants(uniqueConsultants);
+  }, [availabilityConsultants, patientAppointments, loading, currentSelectedDate]);
+
+  // Fetch patient's existing appointments when date changes (to filter double-bookings)
+  useEffect(() => {
+    if (!currentSelectedDate || !patientId) return;
+
+    const fetchPatientAppointments = async () => {
+      try {
+        const start = new Date(currentSelectedDate);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(currentSelectedDate);
+        end.setHours(23, 59, 59, 999);
+
+        const appointmentsData = await executeQuery(GET_APPOINTMENTS_SAFE, {
+          filter: {
+            startDate: start.getTime(),
+            endDate: end.getTime(),
+            eventType: 'APPOINTMENT',
+            attendees: [patientId],
+          },
+          pagination: { limit: 50 },
+        });
+        setPatientAppointments(appointmentsData?.events?.data || []);
+      } catch (err) {
+        console.log('Error fetching patient appointments:', err);
+        setPatientAppointments([]);
+      }
+    };
+
+    fetchPatientAppointments();
+  }, [currentSelectedDate, patientId]);
 
   // Filter time slots when consultant selection changes
   useEffect(() => {
@@ -92,79 +175,31 @@ const ConsultantSlotSelectionStep = ({ service, designation, organizationId, onS
     return dates;
   };
 
-  const handleDateSelect = async (date) => {
+  const handleDateSelect = (date) => {
     const dateKey = `${date.day}, ${date.date} ${date.month}`;
     setSelectedDate(dateKey);
     setSelectedTimeSlot(null);
     setSelectedConsultant(null); // Reset consultant selection when date changes
-    await fetchAvailability(date.fullDate);
+    setPatientAppointments([]); // Clear while loading new date
+    setCurrentSelectedDate(date.fullDate);
   };
 
-  const fetchAvailability = async (selectedDateObj) => {
-    if (!service || !organizationId) return;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const startOfDay = new Date(selectedDateObj);
-      startOfDay.setHours(0, 0, 0, 0);
-
-      const endOfDay = new Date(selectedDateObj);
-      endOfDay.setHours(23, 59, 59, 999);
-
-      const data = await executeQuery(
-        GET_ORGANIZATION_AVAILABILITY,
-        {
-          input: {
-            organizationId,
-            startDate: Math.floor(startOfDay.getTime() / 1000),
-            endDate: Math.floor(endOfDay.getTime() / 1000),
-            serviceDuration: service.duration,
-            designation: designation || 'Physiotherapist',
-          },
-        },
-        { isPublicQuery: true },
-      );
-
-      const consultants = data?.getOrganizationAvailability || [];
-
-      // Extract unique consultants for the dropdown
-      const uniqueConsultants = consultants.map((c) => ({
-        consultantId: c.consultantId,
-        consultantName: c.consultantName,
-        designation: c.designation || designation || 'Physiotherapist',
-      }));
-      setAvailableConsultants(uniqueConsultants);
-
-      const processedSlots = processSlots(consultants);
-      setAllTimeSlots(processedSlots);
-      setTimeSlots(processedSlots); // Initially show all slots
-
-      // Update date slot count
-      setAvailableDates((prev) =>
-        prev.map((d) => {
-          if (d.fullDate.toDateString() === selectedDateObj.toDateString()) {
-            return { ...d, slots: processedSlots.length };
-          }
-          return d;
-        }),
-      );
-    } catch (err) {
-      console.error('Error fetching availability:', err);
-      setError('Failed to load available slots. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const processSlots = (consultants) => {
+  const processSlots = (consultants, patientAppointments = []) => {
     const slotMap = new Map();
 
     consultants.forEach((consultant) => {
       consultant.availableSlots?.forEach((slot) => {
         const startTime = new Date(slot.startTime * 1000);
         const endTime = new Date(slot.endTime * 1000);
+
+        // Check if this slot overlaps with any of the patient's existing appointments
+        const hasOverlap = patientAppointments.some((appt) => {
+          const apptStart = new Date(appt.startTime);
+          const apptEnd = new Date(appt.endTime);
+          return startTime < apptEnd && endTime > apptStart;
+        });
+        if (hasOverlap) return; // Skip this slot
+
         const timeKey = startTime.toISOString();
 
         if (!slotMap.has(timeKey)) {

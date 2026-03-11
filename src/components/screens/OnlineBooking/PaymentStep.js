@@ -38,6 +38,10 @@ const PaymentStep = ({
 
   const { service, slot, centerId, centerName, consultant } = bookingData;
   const price = service?.bookingAmount || service?.price || 0;
+  const serviceFullPrice = service?.price || 0;
+  const isFullPayment = price >= serviceFullPrice;
+
+  const appointmentRef = useRef(null);
 
   const patientId = userData?.user?._id;
   const patientDetails = {
@@ -78,7 +82,7 @@ const PaymentStep = ({
         medium: 'ONLINE',
         status: 'BOOKED',
         category: 'WEBSITE',
-        visitType: 'FIRST_VISIT',
+        visitType: bookingData.isNewUser ? 'FIRST_VISIT' : 'FOLLOW_UP',
         event: {
           startTime: slot.startTimeRaw,
           endTime: slot.endTimeRaw,
@@ -172,10 +176,7 @@ const PaymentStep = ({
         if (data?.updateOrder?.status === 'PAID') {
           console.log('✅ Payment successful on first check!');
           isPollingRef.current = false;
-
-          // Create appointment
-          const appointment = await createAppointment(data.updateOrder.payment?.razorpayPaymentId);
-          onPaymentSuccess(appointment);
+          onPaymentSuccess(appointmentRef.current);
           return;
         } else if (data?.updateOrder?.status === 'ATTEMPTED') {
           console.log('❌ Payment failed on first check');
@@ -187,8 +188,7 @@ const PaymentStep = ({
         console.error('❌ Initial status check failed:', error);
         if (error.message?.includes('already paid')) {
           isPollingRef.current = false;
-          const appointment = await createAppointment('payment_success');
-          onPaymentSuccess(appointment);
+          onPaymentSuccess(appointmentRef.current);
           return;
         }
       }
@@ -211,8 +211,7 @@ const PaymentStep = ({
           if (data?.updateOrder?.status === 'PAID') {
             console.log('✅ Payment successful during polling!');
             clearPollingInterval();
-            const appointment = await createAppointment(data.updateOrder.payment?.razorpayPaymentId);
-            onPaymentSuccess(appointment);
+            onPaymentSuccess(appointmentRef.current);
           } else if (data?.updateOrder?.status === 'ATTEMPTED') {
             clearPollingInterval();
             handlePaymentFailure('Payment failed');
@@ -221,8 +220,7 @@ const PaymentStep = ({
           console.error('❌ Polling error:', error);
           if (error.message?.includes('already paid')) {
             clearPollingInterval();
-            const appointment = await createAppointment('payment_success');
-            onPaymentSuccess(appointment);
+            onPaymentSuccess(appointmentRef.current);
           }
         }
       }, 3000);
@@ -240,18 +238,22 @@ const PaymentStep = ({
     ]);
   };
 
-  const createOrder = async () => {
+  const createOrder = async (appointmentId) => {
     try {
-      const tokenPackageId = getPackageIdForCenter(centerName);
-
       const orderInput = {
         amount: price,
         currency: 'INR',
         center: centerId,
         patient: patientId,
-        type: 'ADVANCE',
-        packageId: tokenPackageId,
       };
+
+      if (isFullPayment && appointmentId) {
+        orderInput.type = 'INVOICE';
+        orderInput.appointment = appointmentId;
+      } else {
+        orderInput.type = 'ADVANCE';
+        orderInput.packageId = getPackageIdForCenter(centerName);
+      }
 
       console.log('📝 Creating order:', orderInput);
 
@@ -273,7 +275,16 @@ const PaymentStep = ({
     setIsCreatingOrder(true);
 
     try {
-      const orderData = await createOrder();
+      // Step 1: Create appointment BEFORE payment (matching stance-booking flow)
+      const appointment = await createAppointment();
+      if (!appointment?._id) {
+        throw new Error('Failed to create appointment');
+      }
+      appointmentRef.current = appointment;
+      setLoaderMessage(null);
+
+      // Step 2: Create order with appointmentId for INVOICE, or packageId for ADVANCE
+      const orderData = await createOrder(appointment._id);
       if (!orderData) {
         throw new Error('Failed to create order');
       }
@@ -346,9 +357,10 @@ const PaymentStep = ({
       setIsProcessingPayment(true);
     } catch (error) {
       setIsCreatingOrder(false);
-      Alert.alert('Error', 'Failed to initiate payment. Please try again.', [
-        { text: 'Retry', onPress: initiatePayment },
-        { text: 'Cancel', onPress: onBack },
+      setLoaderMessage(null);
+      const errorMsg = error?.message || 'Failed to initiate payment. Please try again.';
+      Alert.alert('Error', errorMsg, [
+        { text: 'OK', onPress: onBack },
       ]);
     }
   };
@@ -365,12 +377,18 @@ const PaymentStep = ({
           }
           break;
         case 'payment_failed':
-          clearPollingInterval();
-          handlePaymentFailure(message.data?.description || 'Payment failed');
+          // Ignore if polling already started (payment_success was received)
+          if (!isPollingRef.current) {
+            clearPollingInterval();
+            handlePaymentFailure(message.data?.description || 'Payment failed');
+          }
           break;
         case 'payment_cancelled':
-          clearPollingInterval();
-          handlePaymentFailure('Payment cancelled by user');
+          // Ignore if polling already started (Razorpay modal auto-closes after success)
+          if (!isPollingRef.current) {
+            clearPollingInterval();
+            handlePaymentFailure('Payment cancelled by user');
+          }
           break;
       }
     } catch (error) {
@@ -387,16 +405,7 @@ const PaymentStep = ({
     );
   }
 
-  // Render processing state after payment
-  if (loaderMessage) {
-    return (
-      <View style={styles.loadingContainer}>
-        <RazorLoader message={loaderMessage} />
-      </View>
-    );
-  }
-
-  // Render payment WebView
+  // Render payment WebView (must come before loaderMessage check so Razorpay stays visible)
   if (paymentUrl && isProcessingPayment) {
     return (
       <View style={styles.webViewContainer}>
@@ -407,11 +416,7 @@ const PaymentStep = ({
           domStorageEnabled={true}
           startInLoadingState={true}
           onLoad={() => {
-            setTimeout(() => {
-              if (!isPollingRef.current && currentOrderData) {
-                pollPaymentStatus(currentOrderData.orderDbId);
-              }
-            }, 10000);
+            console.log('📱 Razorpay WebView loaded');
           }}
           renderLoading={() => (
             <View style={styles.loadingContainer}>
@@ -419,6 +424,15 @@ const PaymentStep = ({
             </View>
           )}
         />
+      </View>
+    );
+  }
+
+  // Render processing state (after payment completes, during polling)
+  if (loaderMessage) {
+    return (
+      <View style={styles.loadingContainer}>
+        <RazorLoader message={loaderMessage} />
       </View>
     );
   }

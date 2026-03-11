@@ -186,13 +186,16 @@ const BookingConfirmationScreen = ({ navigation, route }) => {
 
     // Navigate to payment processing screen
     navigation.navigate('PaymentProcessing', {
-      amount: 100,
+      amount: serviceDetails?.bookingAmount || serviceDetails?.price || 100,
+      serviceFullPrice: serviceDetails?.price || 0,
+      serviceName: serviceDetails?.name || 'Consultation',
       patientDetails,
       sessionType,
       selectedSlot,
       centerDetails,
       consultant,
       serviceId: serviceDetails?._id,
+      isNewUser: true,
     });
   };
 

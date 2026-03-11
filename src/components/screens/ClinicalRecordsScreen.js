@@ -34,20 +34,13 @@ const ClinicalRecordsScreen = ({ navigation }) => {
 
         const reports = reportsResponse?.reports || [];
 
-        // Prefer reports explicitly marked as first assessment; if multiple exist,
-        // pick the earliest one by appointment date. If none are marked, fall back
-        // to the earliest report that actually has clinical/assessment data.
-        const firstAssessmentCandidates = reports.filter((r) => r.isFirstAssessment);
-
-        const getReportTimeMs = (report) => {
-          const raw =
-            report?.appointment?.event?.startTime ||
-            report?.appointment?.createdAt ||
-            report?.createdAt;
-
-          const ms = raw ? new Date(raw).getTime() : Number.POSITIVE_INFINITY;
-          return Number.isFinite(ms) ? ms : Number.POSITIVE_INFINITY;
-        };
+        // Match dashboard frontend logic:
+        // 1) pick first report marked as isFirstAssessment (in API order)
+        // 2) fallback to first available report in API order
+        const firstAssessment =
+          reports.find((report) => report.isFirstAssessment) ||
+          reports[0] ||
+          null;
 
         const hasAnyClinicalRecords = (report) => {
           const r = report?.records;
@@ -71,23 +64,6 @@ const ClinicalRecordsScreen = ({ navigation }) => {
             !!r.doctorsNote
           );
         };
-
-        const pickEarliest = (list) =>
-          [...list].sort((a, b) => getReportTimeMs(a) - getReportTimeMs(b))[0] || null;
-
-        let firstAssessment = null;
-
-        if (firstAssessmentCandidates.length > 0) {
-          firstAssessment = pickEarliest(firstAssessmentCandidates);
-        } else {
-          const reportsWithRecords = reports.filter(hasAnyClinicalRecords);
-          if (reportsWithRecords.length > 0) {
-            firstAssessment = pickEarliest(reportsWithRecords);
-          } else if (reports.length > 0) {
-            // As a last resort, still show the earliest report (even if empty)
-            firstAssessment = pickEarliest(reports);
-          }
-        }
 
         setFirstAssessmentReport(firstAssessment || null);
         setHasRecords(firstAssessment ? hasAnyClinicalRecords(firstAssessment) : false);

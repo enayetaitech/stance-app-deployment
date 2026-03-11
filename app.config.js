@@ -27,6 +27,17 @@ module.exports = ({ config }) => {
       },
       package: 'com.stance.health',
     },
+    plugins: [
+      [
+        'expo-build-properties',
+        {
+          android: {
+            targetSdkVersion: 35,
+            compileSdkVersion: 35,
+          },
+        },
+      ],
+    ],
     web: {
       favicon: './assets/favicon.png',
     },
