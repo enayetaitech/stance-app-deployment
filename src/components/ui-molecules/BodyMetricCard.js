@@ -333,7 +333,8 @@ const BodyMetricCard = ({
                       borderRadius: 8,
                     },
                     propsForDots: {
-                      r: '0',
+                      r: '2.5',
+                      strokeWidth: '1.5',
                     },
                     propsForBackgroundLines: {
                       strokeDasharray: '',

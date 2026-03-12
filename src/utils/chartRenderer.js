@@ -285,8 +285,8 @@ function renderLineChart(data, width, height, customConfig) {
       borderRadius: 8,
     },
     propsForDots: {
-      r: isCardView ? '0' : '4',
-      strokeWidth: '2',
+      r: isCardView ? '2.5' : '4',
+      strokeWidth: '1.5',
     },
     propsForBackgroundLines: {
       strokeDasharray: '',
@@ -318,17 +318,17 @@ function renderLineChart(data, width, height, customConfig) {
         data: leftData.length > 0 ? leftData : rightData.map(() => 0),
         color: leftColor,
         strokeWidth: 2,
-        withDots: !isCardView,
+        withDots: true,
       });
     }
-    
+
     // Add right dataset if it has data
     if (rightData.length > 0) {
       chartData.datasets.push({
         data: rightData,
         color: rightColor,
         strokeWidth: 2,
-        withDots: !isCardView,
+        withDots: true,
       });
     }
   } else if (data.y_axis_entities) {
@@ -336,7 +336,7 @@ function renderLineChart(data, width, height, customConfig) {
       data: data.y_axis_entities,
       color: leftColor,
       strokeWidth: 2,
-      withDots: !isCardView,
+      withDots: true,
     });
   }
 
@@ -354,7 +354,7 @@ function renderLineChart(data, width, height, customConfig) {
       withOuterLines={!isCardView}
       withHorizontalLabels={!isCardView}
       withVerticalLabels={!isCardView}
-      withDots={!isCardView}
+      withDots={true}
       withShadow={false}
       transparent={true}
       bezier={!isCardView}
