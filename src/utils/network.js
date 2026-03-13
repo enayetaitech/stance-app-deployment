@@ -642,12 +642,12 @@ export const rescheduleAppointment = async (oldAppointmentId, newAppointmentId) 
 };
 
 // Update patient profile
-export const updatePatient = async (patientId, input) => {
+export const updatePatient = async (patientId, input, options = {}) => {
   console.log('Updating patient profile:', patientId, input);
   return executeMutation(UPDATE_PATIENT_MUTATION, {
     id: patientId,
     input,
-  });
+  }, options);
 };
 
 // Preferred Timings

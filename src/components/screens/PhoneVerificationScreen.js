@@ -143,6 +143,7 @@ const PhoneVerificationScreen = ({ navigation }) => {
         navigation.navigate('Login', {
           isExistingUser: true,
           phone: phone,
+          patientId: patient?._id || null,
           ...(patientEmail ? { email: patientEmail } : {}),
         });
       } else if (exists && isInDifferentOrg) {
@@ -153,6 +154,7 @@ const PhoneVerificationScreen = ({ navigation }) => {
           isExistingUser: true,
           phone: phone,
           isCrossOrg: true,
+          patientId: patient?._id || null,
           ...(patientEmail ? { email: patientEmail } : {}),
         });
       } else {
