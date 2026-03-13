@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, ActivityIndicator, Image } from 'react-native';
-import { H2Text, H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
+import { H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import GradientLayout from '../layouts/GradientLayout';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
 import { colors } from '../../theme/colors';
+import { fonts } from '../../theme/fonts';
 import { getUserProfile, getAllReports } from '../../utils/network';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -173,37 +174,38 @@ const ClinicalRecordsScreen = ({ navigation }) => {
 
             {hasRecords ? (
               <View style={styles.section}>
-                {firstAssessmentReport?.records?.clinicalDetails && (
-                  <View style={styles.subSection}>
-                    <H3Text style={styles.groupTitle}>Clinical details</H3Text>
-                    <SmallText style={styles.subSectionLabel}>Chief complaints</SmallText>
-                    <BodyText style={styles.subSectionValue}>
-                      {firstAssessmentReport.records.clinicalDetails.chiefComplaints || 'No data yet'}
-                    </BodyText>
-                    <SmallText style={[styles.subSectionLabel, { marginTop: 8 }]}>
-                      Clinical history
-                    </SmallText>
-                    <BodyText style={styles.subSectionValue}>
-                      {firstAssessmentReport.records.clinicalDetails.clientHistory || 'No data yet'}
-                    </BodyText>
-                    <SmallText style={[styles.subSectionLabel, { marginTop: 8 }]}>
-                      Duration
-                    </SmallText>
-                    <BodyText style={styles.subSectionValue}>
-                      {firstAssessmentReport.records.clinicalDetails.duration || 'No data yet'}
-                    </BodyText>
-                    {firstAssessmentReport.records.clinicalDetails.bodyChart && (
-                      <View style={{ marginTop: 12 }}>
-                        <SmallText style={styles.subSectionLabel}>Body chart</SmallText>
-                        <Image
-                          source={{ uri: firstAssessmentReport.records.clinicalDetails.bodyChart }}
-                          style={styles.bodyChartImage}
-                          resizeMode="contain"
-                        />
-                      </View>
-                    )}
-                  </View>
-                )}
+                <View style={styles.detailsCard}>
+                  {firstAssessmentReport?.records?.clinicalDetails && (
+                    <View style={styles.subSection}>
+                      <H3Text style={styles.groupTitle}>Clinical details</H3Text>
+                      <SmallText style={styles.subSectionLabel}>Chief complaints</SmallText>
+                      <BodyText style={styles.subSectionValue}>
+                        {firstAssessmentReport.records.clinicalDetails.chiefComplaints || 'No data yet'}
+                      </BodyText>
+                      <SmallText style={[styles.subSectionLabel, { marginTop: 8 }]}>
+                        Clinical history
+                      </SmallText>
+                      <BodyText style={styles.subSectionValue}>
+                        {firstAssessmentReport.records.clinicalDetails.clientHistory || 'No data yet'}
+                      </BodyText>
+                      <SmallText style={[styles.subSectionLabel, { marginTop: 8 }]}>
+                        Duration
+                      </SmallText>
+                      <BodyText style={styles.subSectionValue}>
+                        {firstAssessmentReport.records.clinicalDetails.duration || 'No data yet'}
+                      </BodyText>
+                      {firstAssessmentReport.records.clinicalDetails.bodyChart && (
+                        <View style={{ marginTop: 12 }}>
+                          <SmallText style={styles.subSectionLabel}>Body chart</SmallText>
+                          <Image
+                            source={{ uri: firstAssessmentReport.records.clinicalDetails.bodyChart }}
+                            style={styles.bodyChartImage}
+                            resizeMode="contain"
+                          />
+                        </View>
+                      )}
+                    </View>
+                  )}
 
                 {firstAssessmentReport?.records?.subjectiveAssessment?.assessment && (
                   <View style={styles.subSection}>
@@ -434,7 +436,8 @@ const ClinicalRecordsScreen = ({ navigation }) => {
                   </View>
                 )}
               </View>
-            ) : (
+            </View>
+        ) : (
               <View style={styles.section}>
                 <BodyText style={{ color: colors.tertiary }}>
                   No detailed clinical records have been added yet.
@@ -477,6 +480,34 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.primary,
     marginBottom: 4,
+  },
+  detailsCard: {
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
+  },
+  subSection: {
+    paddingBottom: 16,
+    marginBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderGradient.start,
+    borderStyle: 'dashed',
+  },
+  subSectionLabel: {
+    color: colors.tertiary,
+    marginBottom: 4,
+    fontSize: 12,
+  },
+  subSectionValue: {
+    color: colors.primary,
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: fonts.dmSans.medium,
   },
   bodyChartImage: {
     width: '100%',
