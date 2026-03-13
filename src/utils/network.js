@@ -373,7 +373,13 @@ export const getAllReports = async (patientId) => {
   return executeQuery(ALL_REPORTS_QUERY, { patientId });
 };
 
-export const getAllAppointments = async (patientId, search = '', cursor = null, limit = 20) => {
+export const getAllAppointments = async (
+  patientId,
+  search = '',
+  cursor = null,
+  limit = 20,
+  options = {},
+) => {
   const currentDate = new Date();
   const randomDays = Math.floor(Math.random() * 30);
   const startDate = new Date(
@@ -401,6 +407,7 @@ export const getAllAppointments = async (patientId, search = '', cursor = null, 
       endDate: endDate.getTime(),
       eventType: 'APPOINTMENT',
       attendees: [patientId],
+      ...(options.appointmentFilter ? { appointmentFilter: options.appointmentFilter } : {}),
     },
     search: search,
     pagination: pagination,

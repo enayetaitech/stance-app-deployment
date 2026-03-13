@@ -411,6 +411,7 @@ export const GET_ALL_APPOINTMENTS = `
           hostType
           appointment {
             status
+            cancelledAt
             medium
             visitType
             seqNo
