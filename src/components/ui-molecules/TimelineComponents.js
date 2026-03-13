@@ -24,6 +24,7 @@ const UPCOMING_STATUSES = new Set([
   AppointmentStatus.TokenPaid,
   AppointmentStatus.InvoiceGenerated,
 ]);
+const COMPLETE_STATUSES = new Set([AppointmentStatus.Paid, AppointmentStatus.Visited]);
 
 const highlightText = (text, searchTerm) => {
   if (!searchTerm || !text) return text;
@@ -143,7 +144,7 @@ export const AppointmentCard = ({
               </TouchableOpacity>
             )
           )}
-          {appointment.status !== AppointmentStatus.Cancelled && (
+          {!COMPLETE_STATUSES.has(appointment.status) && appointment.status !== AppointmentStatus.Cancelled && (
             <TouchableOpacity>
               <Ionicons name="chevron-forward" size={12} color={colors.primary} />
             </TouchableOpacity>
