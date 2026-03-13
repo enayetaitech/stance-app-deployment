@@ -291,7 +291,7 @@ const TimelineTab = ({ navigation }) => {
     }
   }, [userData, loadAppointments, loadReports]);
 
-  const handleLoadMore = () => {
+  const handleLoadMore = useCallback(() => {
     let cursorToUse = nextCursor;
     if (!cursorToUse && events.length > 0 && hasNext) {
       const lastEvent = events[events.length - 1];
@@ -301,7 +301,22 @@ const TimelineTab = ({ navigation }) => {
     if (cursorToUse && !loadingMore) {
       loadAppointments(cursorToUse, true);
     }
-  };
+  }, [events, hasNext, loadAppointments, loadingMore, nextCursor]);
+
+  const handleTimelineScroll = useCallback(
+    ({ nativeEvent }) => {
+      if (loading || loadingMore || !hasNext) return;
+
+      const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+      const distanceFromBottom =
+        contentSize.height - (layoutMeasurement.height + contentOffset.y);
+
+      if (distanceFromBottom < 160) {
+        handleLoadMore();
+      }
+    },
+    [handleLoadMore, hasNext, loading, loadingMore],
+  );
 
   const getFilteredAppointments = () => {
     let filteredEvents = events;
@@ -423,6 +438,8 @@ const TimelineTab = ({ navigation }) => {
         <ScrollView
           style={[twStyles.scrollView, twStyles['px-20']]}
           showsVerticalScrollIndicator={false}
+          onScroll={handleTimelineScroll}
+          scrollEventThrottle={16}
         >
           {loading ? (
             <View style={[twStyles.center, twStyles['py-40'], { minHeight: 300 }]}>
@@ -515,20 +532,9 @@ const TimelineTab = ({ navigation }) => {
                 )}
               </View>
 
-              {/* Load More Button */}
-              {hasNext && !loading && (
+              {loadingMore && (
                 <View style={[twStyles.center, twStyles['py-20']]}>
-                  <TouchableOpacity
-                    style={[styles.loadMoreButton, loadingMore && styles.loadMoreButtonDisabled]}
-                    onPress={handleLoadMore}
-                    disabled={loadingMore || !nextCursor}
-                  >
-                    {loadingMore ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
-                    ) : (
-                      <BodyText style={styles.loadMoreText}>Load More</BodyText>
-                    )}
-                  </TouchableOpacity>
+                  <ActivityIndicator size="small" color={colors.primary} />
                 </View>
               )}
             </>
@@ -651,26 +657,6 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     marginBottom: 0,
     fontFamily: fonts.dmSans.semi,
-  },
-  loadMoreButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 20,
-    backgroundColor: colors.primaryButtonGradient.start,
-    borderWidth: 1,
-    borderColor: colors.borderGradient.primary,
-    minWidth: 120,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  loadMoreText: {
-    color: colors.primary,
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 0,
-  },
-  loadMoreButtonDisabled: {
-    opacity: 0.6,
   },
 });
 
