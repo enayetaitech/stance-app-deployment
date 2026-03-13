@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, ActivityIndicator, Image } from 'react-native';
 import { H3Text, BodyText, SmallText } from '../ui-atoms/Typography';

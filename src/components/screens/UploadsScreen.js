@@ -274,7 +274,7 @@ const UploadsScreen = ({ navigation }) => {
 
   return (
     <GradientLayout>
-      <ScreenHeader title="Clinical Documents" />
+      <ScreenHeader title="Clinical Uploads" />
       <View style={styles.container}>
         {loading ? (
           <View style={styles.loadingContainer}>

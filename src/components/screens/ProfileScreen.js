@@ -123,7 +123,7 @@ const ProfileScreen = ({ navigation }) => {
       onPress: () => navigation.navigate('ClinicalRecords'),
     },
     {
-      title: 'Clinical Documents',
+      title: 'Clinical Uploads',
       leftElement: <Ionicons name="cloud-upload-outline" size={20} color={colors.primary} />,
       onPress: () => navigation.navigate('Uploads'),
     },
