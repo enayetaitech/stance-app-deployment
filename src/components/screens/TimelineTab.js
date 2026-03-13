@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   TextInput,
+  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BodyText, SmallText } from '../ui-atoms/Typography';
@@ -15,7 +16,7 @@ import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
 import { twStyles } from '../../theme/utils';
-import { getAllAppointments, getAllReports } from '../../utils/network';
+import { cancelAppointment, getAllAppointments, getAllReports } from '../../utils/network';
 import { AppointmentStatus } from '../../generated/graphql';
 import BottomSheet from '../ui-molecules/BottomSheet';
 import AppointmentDetailsSheet from '../ui-molecules/AppointmentDetailsSheet';
@@ -148,6 +149,7 @@ const TimelineTab = ({ navigation }) => {
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [isDetailsSheetVisible, setDetailsSheetVisible] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const [cancelingAppointmentId, setCancelingAppointmentId] = useState(null);
 
   // Report data state
   const [reportMap, setReportMap] = useState({});
@@ -332,6 +334,46 @@ const TimelineTab = ({ navigation }) => {
       }
     },
     [activeFilter, userData?.user?._id],
+  );
+
+  const performCancelAppointment = useCallback(
+    async (event) => {
+      const appointmentId = event?.appointment?._id;
+      if (!appointmentId) return;
+
+      try {
+        setCancelingAppointmentId(event._id);
+        await cancelAppointment(appointmentId, 'PATIENT_REQUEST');
+        Alert.alert(
+          'Appointment cancelled',
+          'This appointment has been cancelled. A cancellation charge will be applied.',
+        );
+        loadAppointments();
+      } catch (error) {
+        console.error('Error cancelling appointment:', error);
+        Alert.alert(
+          'Cancellation failed',
+          'Unable to cancel the appointment. Please try again.',
+        );
+      } finally {
+        setCancelingAppointmentId(null);
+      }
+    },
+    [loadAppointments],
+  );
+
+  const handleCancelPress = useCallback(
+    (event) => {
+      Alert.alert(
+        'Cancel appointment',
+        'Cancelling this appointment will incur a charge. Do you want to proceed?',
+        [
+          { text: 'No', style: 'cancel' },
+          { text: 'Yes, cancel', onPress: () => performCancelAppointment(event) },
+        ],
+      );
+    },
+    [performCancelAppointment],
   );
 
   useEffect(() => {
@@ -692,6 +734,8 @@ const TimelineTab = ({ navigation }) => {
                     key={event._id}
                     event={event}
                     onPress={handleAppointmentPress}
+                    onCancel={handleCancelPress}
+                    cancelingAppointmentId={cancelingAppointmentId}
                     isLastItem={index === filteredAppointments.length - 1}
                     searchTerm={searchValue}
                     reportData={reportMap[event?.appointment?._id]}

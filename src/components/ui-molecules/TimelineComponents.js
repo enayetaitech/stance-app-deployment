@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Image, TouchableOpacity } from 'react-native';
+import { View, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { H3Text, BodyText, SmallText } from '../ui-atoms/Typography';
 import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme/colors';
@@ -18,6 +18,12 @@ const STATUS_COLORS = {
   [AppointmentStatus.Paid]: '#FFFFFF',
   [AppointmentStatus.Visited]: '#FFFFFF',
 };
+
+const UPCOMING_STATUSES = new Set([
+  AppointmentStatus.Booked,
+  AppointmentStatus.TokenPaid,
+  AppointmentStatus.InvoiceGenerated,
+]);
 
 const highlightText = (text, searchTerm) => {
   if (!searchTerm || !text) return text;
@@ -64,7 +70,16 @@ const getAppointmentTitle = (appointment) => {
   return `Visit ${statusText}`;
 };
 
-export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm = '', reportData, exerciseFilter }) => {
+export const AppointmentCard = ({
+  event,
+  onPress,
+  showDate = false,
+  searchTerm = '',
+  reportData,
+  exerciseFilter,
+  onCancel,
+  canceling = false,
+}) => {
   const appointment = event.appointment;
   const appointmentDateMs = event?.startTime ?? appointment?.event?.startTime ?? event?.createdAt;
 
@@ -112,6 +127,21 @@ export const AppointmentCard = ({ event, onPress, showDate = false, searchTerm =
             >
               <Ionicons name="download-outline" size={16} color={colors.primary} />
             </TouchableOpacity>
+          )}
+          {onCancel && UPCOMING_STATUSES.has(appointment.status) && (
+            canceling ? (
+              <ActivityIndicator size="small" color={colors.danger} style={{ marginRight: 8 }} />
+            ) : (
+              <TouchableOpacity
+                onPress={(e) => {
+                  e.stopPropagation();
+                  onCancel(event);
+                }}
+                style={{ marginRight: 8, padding: 4 }}
+              >
+                <Ionicons name="close-circle-outline" size={16} color={colors.danger} />
+              </TouchableOpacity>
+            )
           )}
           {appointment.status !== AppointmentStatus.Cancelled && (
             <TouchableOpacity>
@@ -355,7 +385,16 @@ export const RPEScale = ({ value = null }) => {
   );
 };
 
-export const TimelineItem = ({ event, onPress, isLastItem, searchTerm = '', reportData, exerciseFilter }) => {
+export const TimelineItem = ({
+  event,
+  onPress,
+  isLastItem,
+  searchTerm = '',
+  reportData,
+  exerciseFilter,
+  onCancel,
+  cancelingAppointmentId,
+}) => {
   const appointmentDateMs =
     event?.startTime ?? event?.appointment?.event?.startTime ?? event?.createdAt;
   return (
@@ -370,7 +409,15 @@ export const TimelineItem = ({ event, onPress, isLastItem, searchTerm = '', repo
         {!isLastItem && <View style={[styles.timelineLine]} />}
       </View>
       <View style={styles.appointmentColumn}>
-        <AppointmentCard event={event} onPress={onPress} searchTerm={searchTerm} reportData={reportData} exerciseFilter={exerciseFilter} />
+        <AppointmentCard
+          event={event}
+          onPress={onPress}
+          searchTerm={searchTerm}
+          reportData={reportData}
+          exerciseFilter={exerciseFilter}
+          onCancel={onCancel}
+          canceling={cancelingAppointmentId === event._id}
+        />
       </View>
     </View>
   );
