@@ -184,16 +184,28 @@ export const AppointmentCard = ({
 
 export const AppointmentHeader = ({ appointment, event, searchTerm = '' }) => {
   return (
-    <View style={[twStyles.row, twStyles['space-between'], twStyles['mb-24']]}>
-      <View style={[twStyles.row]}>
+    <View
+      style={[
+        twStyles.row,
+        twStyles['space-between'],
+        twStyles['mb-24'],
+        { flexWrap: 'wrap', alignItems: 'flex-start' },
+      ]}
+    >
+      <View style={[twStyles.row, { flexWrap: 'wrap' }]}>
         <View style={{ height: 48, width: 48, overflow: 'hidden' }}>
           <Image
             source={{ uri: DOCTOR_IMAGE }}
             style={{ height: 48, width: 48, resizeMode: 'cover', borderRadius: 12 }}
           />
         </View>
-        <View style={[twStyles['ml-12']]}>
-          <H3Text style={[twStyles['text-18'], { color: colors.primary }]}>
+          <View style={[twStyles['ml-12']]}>
+            <H3Text
+              style={[
+                twStyles['text-18'],
+                { color: colors.primary, flexWrap: 'wrap', minWidth: 0 },
+              ]}
+            >
             {highlightText(getAppointmentTitle(appointment), searchTerm)}
           </H3Text>
           <View style={[twStyles.row, twStyles['items-center'], twStyles['mt-4']]}>
