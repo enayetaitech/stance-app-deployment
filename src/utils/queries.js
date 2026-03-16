@@ -1248,6 +1248,35 @@ export const GET_INVOICES = `
         status
         createdAt
         updatedAt
+        patient {
+          _id
+          profileData {
+            ... on Patient {
+              firstName
+              lastName
+            }
+          }
+        }
+        appointment {
+          _id
+          event {
+            startTime
+            endTime
+          }
+          consultant {
+            _id
+            profileData {
+              ... on Consultant {
+                firstName
+                lastName
+              }
+            }
+          }
+          treatment {
+            _id
+            name
+          }
+        }
         payment {
           ... on Payment {
             _id

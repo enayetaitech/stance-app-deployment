@@ -1,12 +1,13 @@
 /* eslint-disable prettier/prettier */
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
-import { H2Text, H3Text } from '../ui-atoms/Typography';
+import { H2Text, H3Text, SmallText } from '../ui-atoms/Typography';
 import { PrimaryButton } from '../ui-atoms/Buttons';
 import GradientLayout from '../layouts/GradientLayout';
 import MultipleInfoCard from '../ui-molecules/MultipleInfoCard';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../ui-molecules/ScreenHeader';
+import BottomSheet from '../ui-molecules/BottomSheet';
 import { colors } from '../../theme/colors';
 import { SAMPLE_SAVED_PAYMENT_METHODS } from '../../utils/constants';
 import { twStyles } from '../../theme/utils';
@@ -20,6 +21,7 @@ const PaymentsScreen = () => {
   const [loading, setLoading] = useState(true);
   const [advancesLoading, setAdvancesLoading] = useState(true);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
 
   useEffect(() => {
     loadData();
@@ -77,6 +79,12 @@ const PaymentsScreen = () => {
       month: 'short',
       year: 'numeric',
     });
+  };
+
+  const formatDateTime = (timestamp) => {
+    if (!timestamp) return 'N/A';
+    const date = new Date(timestamp);
+    return `${date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} ${date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
   };
 
   const formatPaymentMode = (invoice) => {
@@ -154,6 +162,7 @@ const PaymentsScreen = () => {
     return {
       title: title,
       description: formatDate(invoice.createdAt),
+      onPress: () => setSelectedInvoice(invoice),
       rightElement: (
         <View style={styles.rightContainer}>
           <H3Text style={styles.amountText}>
@@ -254,7 +263,7 @@ const PaymentsScreen = () => {
                 <ActivityIndicator size="large" color={colors.primary} />
               </View>
             ) : paymentHistoryItems.length > 0 ? (
-              <MultipleInfoCard items={paymentHistoryItems} />
+              <MultipleInfoCard items={paymentHistoryItems} touchable />
             ) : (
               <View style={styles.emptyContainer}>
                 <Ionicons name="receipt-outline" size={48} color={colors.borderGradient?.start || '#ccc'} />
@@ -264,6 +273,65 @@ const PaymentsScreen = () => {
           </View>
         </ScrollView>
       </View>
+
+      {/* Invoice Detail Bottom Sheet */}
+      <BottomSheet
+        isVisible={!!selectedInvoice}
+        onClose={() => setSelectedInvoice(null)}
+        title="Invoice Details"
+      >
+        {selectedInvoice && (
+          <View style={styles.invoiceDetail}>
+            <View style={styles.invoiceDetailRow}>
+              <SmallText style={styles.invoiceDetailLabel}>Invoice No.</SmallText>
+              <H3Text style={styles.invoiceDetailValue}>
+                {selectedInvoice.seqNo ? `#${selectedInvoice.seqNo}` : '—'}
+              </H3Text>
+            </View>
+            <View style={styles.invoiceDetailDivider} />
+            <View style={styles.invoiceDetailRow}>
+              <SmallText style={styles.invoiceDetailLabel}>Patient</SmallText>
+              <H3Text style={styles.invoiceDetailValue}>
+                {[
+                  selectedInvoice.patient?.profileData?.firstName,
+                  selectedInvoice.patient?.profileData?.lastName,
+                ].filter(Boolean).join(' ') || '—'}
+              </H3Text>
+            </View>
+            <View style={styles.invoiceDetailDivider} />
+            <View style={styles.invoiceDetailRow}>
+              <SmallText style={styles.invoiceDetailLabel}>Consultant</SmallText>
+              <H3Text style={styles.invoiceDetailValue}>
+                {[
+                  selectedInvoice.appointment?.consultant?.profileData?.firstName,
+                  selectedInvoice.appointment?.consultant?.profileData?.lastName,
+                ].filter(Boolean).join(' ') || '—'}
+              </H3Text>
+            </View>
+            <View style={styles.invoiceDetailDivider} />
+            <View style={styles.invoiceDetailRow}>
+              <SmallText style={styles.invoiceDetailLabel}>Treatment</SmallText>
+              <H3Text style={styles.invoiceDetailValue}>
+                {selectedInvoice.appointment?.treatment?.name || '—'}
+              </H3Text>
+            </View>
+            <View style={styles.invoiceDetailDivider} />
+            <View style={styles.invoiceDetailRow}>
+              <SmallText style={styles.invoiceDetailLabel}>Start Time</SmallText>
+              <H3Text style={styles.invoiceDetailValue}>
+                {formatDateTime(selectedInvoice.appointment?.event?.startTime)}
+              </H3Text>
+            </View>
+            <View style={styles.invoiceDetailDivider} />
+            <View style={styles.invoiceDetailRow}>
+              <SmallText style={styles.invoiceDetailLabel}>Amount</SmallText>
+              <H3Text style={[styles.invoiceDetailValue, styles.invoiceDetailAmount]}>
+                INR {Number(selectedInvoice.amount || 0).toLocaleString('en-IN')}
+              </H3Text>
+            </View>
+          </View>
+        )}
+      </BottomSheet>
     </GradientLayout>
   );
 };
@@ -342,6 +410,36 @@ const styles = StyleSheet.create({
     marginTop: 16,
     color: colors.borderGradient?.start || '#999',
     fontSize: 16,
+  },
+  invoiceDetail: {
+    paddingHorizontal: 24,
+    paddingTop: 8,
+  },
+  invoiceDetailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  invoiceDetailDivider: {
+    height: 1,
+    backgroundColor: colors.borderGradient?.start || '#E5E7EB',
+    opacity: 0.5,
+  },
+  invoiceDetailLabel: {
+    color: '#6B7280',
+    fontSize: 13,
+  },
+  invoiceDetailValue: {
+    fontSize: 14,
+    color: colors.primary,
+    fontWeight: '500',
+    textAlign: 'right',
+    flex: 1,
+    marginLeft: 16,
+  },
+  invoiceDetailAmount: {
+    fontWeight: '700',
   },
 });
 
