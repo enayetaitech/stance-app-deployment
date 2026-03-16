@@ -1280,6 +1280,40 @@ export const GET_INVOICES = `
   }
 `;
 
+// Patient advance summaries query - returns advances with package names resolved server-side
+export const GET_PATIENT_ADVANCE_SUMMARIES = `
+  query PatientAdvanceSummaries(
+    $filter: AdvanceFilter!
+    $pagination: CursorPaginationInput
+  ) {
+    patientAdvanceSummaries(
+      filter: $filter
+      pagination: $pagination
+    ) {
+      data {
+        _id
+        createdAt
+        total
+        currentBalance
+        pdfUrl
+        packageItems {
+          packageId
+          packageName
+          amount
+          currentBalance
+        }
+      }
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
+      }
+    }
+  }
+`;
+
 // Generate invoice PDF on demand query
 export const GENERATE_INVOICE_PDF_ON_DEMAND = `
   query GenerateInvoicePDFOnDemand($invoiceId: ObjectID!) {

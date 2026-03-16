@@ -11,7 +11,7 @@ import { colors } from '../../theme/colors';
 import { SAMPLE_SAVED_PAYMENT_METHODS } from '../../utils/constants';
 import { twStyles } from '../../theme/utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getUserInvoices, generateInvoicePDF, getUserAdvances } from '../../utils/network';
+import { getUserInvoices, generateInvoicePDF, getPatientAdvanceSummaries } from '../../utils/network';
 import { downloadInvoicePDF } from '../../utils/pdfDownload';
 
 const PaymentsScreen = () => {
@@ -59,8 +59,8 @@ const PaymentsScreen = () => {
   const loadAdvances = async (patientId) => {
     try {
       setAdvancesLoading(true);
-      const response = await getUserAdvances(patientId);
-      const advancesData = response?.advances?.data || [];
+      const response = await getPatientAdvanceSummaries(patientId);
+      const advancesData = response?.patientAdvanceSummaries?.data || [];
       setAdvances(advancesData);
     } catch (error) {
       console.error('Error loading advances:', error);
@@ -148,11 +148,11 @@ const PaymentsScreen = () => {
   };
 
   const transformInvoiceToPaymentHistory = (invoice) => {
-    const paymentMode = formatPaymentMode(invoice);
     const isDownloading = downloadingInvoiceId === invoice._id;
+    const title = invoice.seqNo ? `#${invoice.seqNo}` : formatPaymentMode(invoice);
 
     return {
-      title: paymentMode,
+      title: title,
       description: formatDate(invoice.createdAt),
       rightElement: (
         <View style={styles.rightContainer}>
@@ -179,29 +179,29 @@ const PaymentsScreen = () => {
 
   // Calculate total package balance from all advances
   const getTotalPackageBalance = () => {
-    return advances.reduce((total, advanceData) => {
-      return total + (advanceData.currentBalance || 0);
+    return advances.reduce((total, advance) => {
+      return total + (advance.currentBalance || 0);
     }, 0);
   };
 
   // Transform advances to package balance items for display
-  const transformAdvanceToBalanceItem = (advanceData) => {
-    const advance = advanceData.advance;
-    const paymentMode = advance?.receipt?.payment?.mode || 'CASH';
+  const transformAdvanceToBalanceItem = (advance) => {
+    const packageItem = advance.packageItems?.find((item) => item.packageName);
+    const title = packageItem?.packageName || 'Package';
 
     return {
-      title: paymentMode,
-      description: formatDate(advance?.createdAt),
+      title: title,
+      description: formatDate(advance.createdAt),
       rightElement: (
         <H3Text style={styles.amountText}>
-          INR {Number(advanceData.currentBalance || 0).toLocaleString('en-IN')}
+          INR {Number(advance.currentBalance || 0).toLocaleString('en-IN')}
         </H3Text>
       ),
     };
   };
 
   const packageBalanceItems = advances
-    .filter(advanceData => advanceData.currentBalance > 0)
+    .filter(advance => advance.currentBalance > 0)
     .map(transformAdvanceToBalanceItem);
 
   const handleAddPaymentMethod = () => {

@@ -22,6 +22,7 @@ import {
   GET_PACKAGES,
   GET_CONSULTANT_SERVICES,
   GET_ADVANCES,
+  GET_PATIENT_ADVANCE_SUMMARIES,
   GET_INVOICES,
   GENERATE_INVOICE_PDF_ON_DEMAND,
   GET_CONSULTANT_TIME_SLOTS,
@@ -564,6 +565,14 @@ export const getConsultantServices = async (consultantId) => {
 export const getUserAdvances = async (userId) => {
   console.log('Fetching advances for userId:', userId);
   return executeQuery(GET_ADVANCES, {
+    filter: { patient: userId },
+    pagination: { limit: 50 },
+  });
+};
+
+export const getPatientAdvanceSummaries = async (userId) => {
+  console.log('Fetching patient advance summaries for userId:', userId);
+  return executeQuery(GET_PATIENT_ADVANCE_SUMMARIES, {
     filter: { patient: userId },
     pagination: { limit: 50 },
   });
