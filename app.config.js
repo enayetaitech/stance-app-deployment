@@ -28,12 +28,15 @@ module.exports = ({ config }) => {
       package: 'com.stance.health',
     },
     plugins: [
+      'expo-font',
+      './plugins/withAndroid16KBPageSize',
       [
         'expo-build-properties',
         {
           android: {
             targetSdkVersion: 35,
             compileSdkVersion: 35,
+            ndkVersion: '27.1.12297006',
           },
         },
       ],
