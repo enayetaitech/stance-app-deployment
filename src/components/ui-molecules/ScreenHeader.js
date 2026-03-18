@@ -20,13 +20,18 @@ const ScreenHeader = ({ title, onBack, actionItems, style }) => {
 
   return (
     <View style={[styles.header, style]}>
-      <View style={[twStyles.row]}>
+      <View style={[twStyles.row, { flex: 1, alignItems: 'center' }]}>
         {(onBack || navigation.canGoBack()) && (
           <View style={styles.backButton}>
             <PrimaryButton icon="chevron-back" fullWidth={false} onPress={handleBack} />
           </View>
         )}
-        <H2Text style={{ lineHeight: 24, letterSpacing: -0.5, paddingRight: 20, marginRight: 20 }}>
+        <H2Text
+          style={{ lineHeight: 24, letterSpacing: -0.5, paddingRight: 20, marginRight: 20, flex: 1 }}
+          numberOfLines={2}
+          ellipsizeMode="tail"
+          maxFontSizeMultiplier={1.1}
+        >
           {title}
         </H2Text>
       </View>

@@ -56,7 +56,7 @@ const AppointmentDetailsSheet = ({
 
   const isEditable = appointment?.status && EDITABLE_STATUSES.includes(appointment.status);
   const isCancelled = appointment?.status === 'CANCELLED';
-  const canEdit = isEditable || isCancelled;
+  const canEdit = isEditable;
 
   const handleEditPress = () => {
     if (onEdit) {

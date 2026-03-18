@@ -510,7 +510,7 @@ const HomeTab = ({ navigation }) => {
     <GradientLayout>
       <View style={twStyles.container}>
         <TabScreenHeader
-          title={`Good Afternoon,`}
+          title={(() => { const h = new Date().getHours(); return h < 12 ? 'Good Morning,' : h < 17 ? 'Good Afternoon,' : h < 21 ? 'Good Evening,' : 'Good Night,'; })()}
           subtitle={`${userData?.user?.profileData?.firstName || 'User'}!`}
           rightActions={[
             {

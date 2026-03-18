@@ -411,6 +411,7 @@ export const GET_ALL_APPOINTMENTS = `
           hostType
           appointment {
             status
+            cancelledAt
             medium
             visitType
             seqNo
@@ -1247,6 +1248,35 @@ export const GET_INVOICES = `
         status
         createdAt
         updatedAt
+        patient {
+          _id
+          profileData {
+            ... on Patient {
+              firstName
+              lastName
+            }
+          }
+        }
+        appointment {
+          _id
+          event {
+            startTime
+            endTime
+          }
+          consultant {
+            _id
+            profileData {
+              ... on Consultant {
+                firstName
+                lastName
+              }
+            }
+          }
+          treatment {
+            _id
+            name
+          }
+        }
         payment {
           ... on Payment {
             _id
@@ -1266,6 +1296,40 @@ export const GET_INVOICES = `
               status
             }
           }
+        }
+      }
+      pagination {
+        nextCursor
+        prevCursor
+        hasNext
+        hasPrevious
+        limit
+      }
+    }
+  }
+`;
+
+// Patient advance summaries query - returns advances with package names resolved server-side
+export const GET_PATIENT_ADVANCE_SUMMARIES = `
+  query PatientAdvanceSummaries(
+    $filter: AdvanceFilter!
+    $pagination: CursorPaginationInput
+  ) {
+    patientAdvanceSummaries(
+      filter: $filter
+      pagination: $pagination
+    ) {
+      data {
+        _id
+        createdAt
+        total
+        currentBalance
+        pdfUrl
+        packageItems {
+          packageId
+          packageName
+          amount
+          currentBalance
         }
       }
       pagination {

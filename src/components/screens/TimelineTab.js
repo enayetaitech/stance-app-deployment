@@ -5,6 +5,8 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
+  TextInput,
+  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BodyText, SmallText } from '../ui-atoms/Typography';
@@ -14,7 +16,7 @@ import TabScreenHeader from '../ui-molecules/TabScreenHeader';
 import { colors } from '../../theme/colors';
 import { fonts } from '../../theme/fonts';
 import { twStyles } from '../../theme/utils';
-import { getAllAppointments, getAllReports } from '../../utils/network';
+import { cancelAppointment, getAllAppointments, getAllReports } from '../../utils/network';
 import { AppointmentStatus } from '../../generated/graphql';
 import BottomSheet from '../ui-molecules/BottomSheet';
 import AppointmentDetailsSheet from '../ui-molecules/AppointmentDetailsSheet';
@@ -30,6 +32,13 @@ const FILTER_TYPES = {
   CANCELLED: 'CANCELLED',
   COMPLETE: 'COMPLETE',
   UPCOMING: 'UPCOMING',
+};
+
+const CANCELLED_DATE_FILTERS = {
+  ALL: 'ALL',
+  CURRENT_MONTH: 'CURRENT_MONTH',
+  LAST_MONTH: 'LAST_MONTH',
+  LAST_X_DAYS: 'LAST_X_DAYS',
 };
 
 const STATUS_COLORS = {
@@ -76,8 +85,61 @@ const StatusFilter = ({ title, active, onPress, color }) => (
   </TouchableOpacity>
 );
 
+const getMonthRange = (year, month) => {
+  const start = new Date(year, month, 1, 0, 0, 0, 0);
+  const end = new Date(year, month + 1, 0, 23, 59, 59, 999);
+
+  return {
+    from: start.getTime(),
+    to: end.getTime(),
+  };
+};
+
+const getCancelledRange = (filterType, customDays) => {
+  const now = new Date();
+
+  if (filterType === CANCELLED_DATE_FILTERS.CURRENT_MONTH) {
+    return getMonthRange(now.getFullYear(), now.getMonth());
+  }
+
+  if (filterType === CANCELLED_DATE_FILTERS.LAST_MONTH) {
+    return getMonthRange(now.getFullYear(), now.getMonth() - 1);
+  }
+
+  if (filterType === CANCELLED_DATE_FILTERS.LAST_X_DAYS) {
+    const parsedDays = Number.parseInt(customDays, 10);
+    if (!Number.isFinite(parsedDays) || parsedDays <= 0) return null;
+
+    const from = new Date();
+    from.setHours(0, 0, 0, 0);
+    from.setDate(from.getDate() - (parsedDays - 1));
+
+    return {
+      from: from.getTime(),
+      to: now.getTime(),
+    };
+  }
+
+  return null;
+};
+
+const getCancelledFilterLabel = (filterType, customDays) => {
+  switch (filterType) {
+    case CANCELLED_DATE_FILTERS.CURRENT_MONTH:
+      return 'Cancelled in current month';
+    case CANCELLED_DATE_FILTERS.LAST_MONTH:
+      return 'Cancelled in last month';
+    case CANCELLED_DATE_FILTERS.LAST_X_DAYS:
+      return customDays ? `Cancelled in last ${customDays} day(s)` : 'Cancelled in last X day(s)';
+    default:
+      return 'All cancelled appointments';
+  }
+};
+
 const TimelineTab = ({ navigation }) => {
   const [activeFilter, setActiveFilter] = useState(FILTER_TYPES.ALL);
+  const [cancelledDateFilter, setCancelledDateFilter] = useState(CANCELLED_DATE_FILTERS.ALL);
+  const [cancelledDaysInput, setCancelledDaysInput] = useState('');
   const [userData, setUserData] = useState(null);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -87,6 +149,7 @@ const TimelineTab = ({ navigation }) => {
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [isDetailsSheetVisible, setDetailsSheetVisible] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const [cancelingAppointmentId, setCancelingAppointmentId] = useState(null);
 
   // Report data state
   const [reportMap, setReportMap] = useState({});
@@ -211,7 +274,16 @@ const TimelineTab = ({ navigation }) => {
           setLoading(true);
         }
 
-        const response = await getAllAppointments(userData.user._id, 'a', cursor, 20);
+        const appointmentFilter =
+          activeFilter === FILTER_TYPES.CANCELLED
+            ? {
+                status: AppointmentStatus.Cancelled,
+              }
+            : null;
+
+        const response = await getAllAppointments(userData.user._id, 'a', cursor, 20, {
+          appointmentFilter,
+        });
 
         if (response?.events?.data) {
           const validEvents = response.events.data.filter(
@@ -261,7 +333,47 @@ const TimelineTab = ({ navigation }) => {
         setLoadingMore(false);
       }
     },
-    [userData?.user?._id],
+    [activeFilter, userData?.user?._id],
+  );
+
+  const performCancelAppointment = useCallback(
+    async (event) => {
+      const appointmentId = event?.appointment?._id;
+      if (!appointmentId) return;
+
+      try {
+        setCancelingAppointmentId(event._id);
+        await cancelAppointment(appointmentId, 'PATIENT_REQUEST');
+        Alert.alert(
+          'Appointment cancelled',
+          'This appointment has been cancelled. A cancellation charge will be applied.',
+        );
+        loadAppointments();
+      } catch (error) {
+        console.error('Error cancelling appointment:', error);
+        Alert.alert(
+          'Cancellation failed',
+          'Unable to cancel the appointment. Please try again.',
+        );
+      } finally {
+        setCancelingAppointmentId(null);
+      }
+    },
+    [loadAppointments],
+  );
+
+  const handleCancelPress = useCallback(
+    (event) => {
+      Alert.alert(
+        'Cancel appointment',
+        'Cancelling this appointment will incur a charge. Do you want to proceed?',
+        [
+          { text: 'No', style: 'cancel' },
+          { text: 'Yes, cancel', onPress: () => performCancelAppointment(event) },
+        ],
+      );
+    },
+    [performCancelAppointment],
   );
 
   useEffect(() => {
@@ -287,11 +399,16 @@ const TimelineTab = ({ navigation }) => {
   useEffect(() => {
     if (userData?.user?._id) {
       loadAppointments();
+    }
+  }, [userData, loadAppointments]);
+
+  useEffect(() => {
+    if (userData?.user?._id) {
       loadReports();
     }
-  }, [userData, loadAppointments, loadReports]);
+  }, [userData, loadReports]);
 
-  const handleLoadMore = () => {
+  const handleLoadMore = useCallback(() => {
     let cursorToUse = nextCursor;
     if (!cursorToUse && events.length > 0 && hasNext) {
       const lastEvent = events[events.length - 1];
@@ -301,7 +418,22 @@ const TimelineTab = ({ navigation }) => {
     if (cursorToUse && !loadingMore) {
       loadAppointments(cursorToUse, true);
     }
-  };
+  }, [events, hasNext, loadAppointments, loadingMore, nextCursor]);
+
+  const handleTimelineScroll = useCallback(
+    ({ nativeEvent }) => {
+      if (loading || loadingMore || !hasNext) return;
+
+      const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+      const distanceFromBottom =
+        contentSize.height - (layoutMeasurement.height + contentOffset.y);
+
+      if (distanceFromBottom < 160) {
+        handleLoadMore();
+      }
+    },
+    [handleLoadMore, hasNext, loading, loadingMore],
+  );
 
   const getFilteredAppointments = () => {
     let filteredEvents = events;
@@ -334,6 +466,18 @@ const TimelineTab = ({ navigation }) => {
       }
     }
 
+    if (activeFilter === FILTER_TYPES.CANCELLED) {
+      const cancelledRange = getCancelledRange(cancelledDateFilter, cancelledDaysInput);
+
+      if (cancelledRange) {
+        filteredEvents = filteredEvents.filter((event) => {
+          const cancelledAt = event?.appointment?.cancelledAt;
+          if (!cancelledAt) return false;
+          return cancelledAt >= cancelledRange.from && cancelledAt <= cancelledRange.to;
+        });
+      }
+    }
+
     // Filter by exercise name
     if (exerciseFilter) {
       const lowerFilter = exerciseFilter.toLowerCase();
@@ -362,7 +506,33 @@ const TimelineTab = ({ navigation }) => {
   };
 
   const handleFilterPress = (filter) => {
-    setActiveFilter((currentFilter) => (currentFilter === filter ? FILTER_TYPES.ALL : filter));
+    setActiveFilter((currentFilter) => {
+      const nextFilter = currentFilter === filter ? FILTER_TYPES.ALL : filter;
+
+      if (nextFilter !== FILTER_TYPES.CANCELLED) {
+        setCancelledDateFilter(CANCELLED_DATE_FILTERS.ALL);
+        setCancelledDaysInput('');
+      }
+
+      return nextFilter;
+    });
+  };
+
+  const handleCancelledPresetPress = (filterType) => {
+    setCancelledDateFilter(filterType);
+    if (filterType !== CANCELLED_DATE_FILTERS.LAST_X_DAYS) {
+      setCancelledDaysInput('');
+    }
+  };
+
+  const handleCancelledDaysApply = () => {
+    const parsedDays = Number.parseInt(cancelledDaysInput, 10);
+    if (!Number.isFinite(parsedDays) || parsedDays <= 0) {
+      setCancelledDateFilter(CANCELLED_DATE_FILTERS.ALL);
+      return;
+    }
+
+    setCancelledDateFilter(CANCELLED_DATE_FILTERS.LAST_X_DAYS);
   };
 
   const handleAppointmentPress = (event) => {
@@ -423,6 +593,8 @@ const TimelineTab = ({ navigation }) => {
         <ScrollView
           style={[twStyles.scrollView, twStyles['px-20']]}
           showsVerticalScrollIndicator={false}
+          onScroll={handleTimelineScroll}
+          scrollEventThrottle={16}
         >
           {loading ? (
             <View style={[twStyles.center, twStyles['py-40'], { minHeight: 300 }]}>
@@ -488,6 +660,73 @@ const TimelineTab = ({ navigation }) => {
                 ))}
               </View>
 
+              {activeFilter === FILTER_TYPES.CANCELLED && (
+                <View style={[styles.cancelledFilterPanel, twStyles['mb-16']]}>
+                  <SmallText style={styles.cancelledFilterLabel}>Cancelled Filter</SmallText>
+
+                  <View style={styles.cancelledFilterRow}>
+                    <TouchableOpacity
+                      style={[
+                        styles.cancelledChip,
+                        cancelledDateFilter === CANCELLED_DATE_FILTERS.CURRENT_MONTH &&
+                          styles.cancelledChipActive,
+                      ]}
+                      onPress={() => handleCancelledPresetPress(CANCELLED_DATE_FILTERS.CURRENT_MONTH)}
+                    >
+                      <BodyText style={styles.cancelledChipText}>Current month</BodyText>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.cancelledChip,
+                        cancelledDateFilter === CANCELLED_DATE_FILTERS.LAST_MONTH &&
+                          styles.cancelledChipActive,
+                      ]}
+                      onPress={() => handleCancelledPresetPress(CANCELLED_DATE_FILTERS.LAST_MONTH)}
+                    >
+                      <BodyText style={styles.cancelledChipText}>Last month</BodyText>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.cancelledChip,
+                        cancelledDateFilter === CANCELLED_DATE_FILTERS.ALL &&
+                          styles.cancelledChipActive,
+                      ]}
+                      onPress={() => handleCancelledPresetPress(CANCELLED_DATE_FILTERS.ALL)}
+                    >
+                      <BodyText style={styles.cancelledChipText}>All</BodyText>
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.cancelledCustomRow}>
+                    <TextInput
+                      value={cancelledDaysInput}
+                      onChangeText={setCancelledDaysInput}
+                      placeholder="X days"
+                      placeholderTextColor={colors.tertiary}
+                      keyboardType="number-pad"
+                      style={styles.cancelledDaysInput}
+                    />
+
+                    <TouchableOpacity
+                      style={[
+                        styles.cancelledApplyButton,
+                        cancelledDateFilter === CANCELLED_DATE_FILTERS.LAST_X_DAYS &&
+                          styles.cancelledApplyButtonActive,
+                      ]}
+                      onPress={handleCancelledDaysApply}
+                    >
+                      <BodyText style={styles.cancelledApplyButtonText}>Apply</BodyText>
+                    </TouchableOpacity>
+                  </View>
+
+                  <SmallText style={styles.cancelledSummary}>
+                    {getCancelledFilterLabel(cancelledDateFilter, cancelledDaysInput)}
+                  </SmallText>
+                </View>
+              )}
+
               {/* Timeline Items */}
               <View>
                 {filteredAppointments.map((event, index) => (
@@ -495,6 +734,8 @@ const TimelineTab = ({ navigation }) => {
                     key={event._id}
                     event={event}
                     onPress={handleAppointmentPress}
+                    onCancel={handleCancelPress}
+                    cancelingAppointmentId={cancelingAppointmentId}
                     isLastItem={index === filteredAppointments.length - 1}
                     searchTerm={searchValue}
                     reportData={reportMap[event?.appointment?._id]}
@@ -509,26 +750,17 @@ const TimelineTab = ({ navigation }) => {
                         ? `No appointments found with '${exerciseFilter}'`
                         : searchValue
                           ? `No results for '${searchValue}'`
+                          : activeFilter === FILTER_TYPES.CANCELLED
+                            ? `No ${getCancelledFilterLabel(cancelledDateFilter, cancelledDaysInput).toLowerCase()}`
                           : 'No appointments found'}
                     </SmallText>
                   </View>
                 )}
               </View>
 
-              {/* Load More Button */}
-              {hasNext && !loading && (
+              {loadingMore && (
                 <View style={[twStyles.center, twStyles['py-20']]}>
-                  <TouchableOpacity
-                    style={[styles.loadMoreButton, loadingMore && styles.loadMoreButtonDisabled]}
-                    onPress={handleLoadMore}
-                    disabled={loadingMore || !nextCursor}
-                  >
-                    {loadingMore ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
-                    ) : (
-                      <BodyText style={styles.loadMoreText}>Load More</BodyText>
-                    )}
-                  </TouchableOpacity>
+                  <ActivityIndicator size="small" color={colors.primary} />
                 </View>
               )}
             </>
@@ -652,25 +884,82 @@ const styles = StyleSheet.create({
     marginBottom: 0,
     fontFamily: fonts.dmSans.semi,
   },
-  loadMoreButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 20,
-    backgroundColor: colors.primaryButtonGradient.start,
+  cancelledFilterPanel: {
+    backgroundColor: 'white',
     borderWidth: 1,
-    borderColor: colors.borderGradient.primary,
-    minWidth: 120,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.borderGradient.start,
+    borderRadius: 16,
+    padding: 14,
   },
-  loadMoreText: {
+  cancelledFilterLabel: {
+    color: colors.tertiary,
+    marginBottom: 10,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  cancelledFilterRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 10,
+  },
+  cancelledChip: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colors.borderGradient.start,
+    backgroundColor: '#F5F5F5',
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  cancelledChipActive: {
+    backgroundColor: STATUS_COLORS[AppointmentStatus.Cancelled],
+    borderColor: colors.borderGradient.primary,
+  },
+  cancelledChipText: {
     color: colors.primary,
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 13,
     marginBottom: 0,
   },
-  loadMoreButtonDisabled: {
-    opacity: 0.6,
+  cancelledCustomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  cancelledDaysInput: {
+    flex: 1,
+    height: 44,
+    borderWidth: 1,
+    borderColor: colors.borderGradient.start,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    color: colors.primary,
+    fontFamily: fonts.dmSans.regular,
+    backgroundColor: '#F9F9F9',
+  },
+  cancelledApplyButton: {
+    marginLeft: 10,
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.borderGradient.start,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F5F5F5',
+  },
+  cancelledApplyButtonActive: {
+    backgroundColor: STATUS_COLORS[AppointmentStatus.Cancelled],
+    borderColor: colors.borderGradient.primary,
+  },
+  cancelledApplyButtonText: {
+    color: colors.primary,
+    marginBottom: 0,
+    fontFamily: fonts.dmSans.semi,
+  },
+  cancelledSummary: {
+    color: colors.tertiary,
+    marginTop: 10,
+    marginBottom: 0,
   },
 });
 

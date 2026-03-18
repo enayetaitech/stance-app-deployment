@@ -22,6 +22,7 @@ import {
   GET_PACKAGES,
   GET_CONSULTANT_SERVICES,
   GET_ADVANCES,
+  GET_PATIENT_ADVANCE_SUMMARIES,
   GET_INVOICES,
   GENERATE_INVOICE_PDF_ON_DEMAND,
   GET_CONSULTANT_TIME_SLOTS,
@@ -373,7 +374,13 @@ export const getAllReports = async (patientId) => {
   return executeQuery(ALL_REPORTS_QUERY, { patientId });
 };
 
-export const getAllAppointments = async (patientId, search = '', cursor = null, limit = 20) => {
+export const getAllAppointments = async (
+  patientId,
+  search = '',
+  cursor = null,
+  limit = 20,
+  options = {},
+) => {
   const currentDate = new Date();
   const randomDays = Math.floor(Math.random() * 30);
   const startDate = new Date(
@@ -401,6 +408,7 @@ export const getAllAppointments = async (patientId, search = '', cursor = null, 
       endDate: endDate.getTime(),
       eventType: 'APPOINTMENT',
       attendees: [patientId],
+      ...(options.appointmentFilter ? { appointmentFilter: options.appointmentFilter } : {}),
     },
     search: search,
     pagination: pagination,
@@ -562,6 +570,14 @@ export const getUserAdvances = async (userId) => {
   });
 };
 
+export const getPatientAdvanceSummaries = async (userId) => {
+  console.log('Fetching patient advance summaries for userId:', userId);
+  return executeQuery(GET_PATIENT_ADVANCE_SUMMARIES, {
+    filter: { patient: userId },
+    pagination: { limit: 50 },
+  });
+};
+
 // Get user invoices
 export const getUserInvoices = async (patientId, options = {}) => {
   console.log('Fetching invoices for patientId:', patientId);
@@ -642,12 +658,12 @@ export const rescheduleAppointment = async (oldAppointmentId, newAppointmentId) 
 };
 
 // Update patient profile
-export const updatePatient = async (patientId, input) => {
+export const updatePatient = async (patientId, input, options = {}) => {
   console.log('Updating patient profile:', patientId, input);
   return executeMutation(UPDATE_PATIENT_MUTATION, {
     id: patientId,
     input,
-  });
+  }, options);
 };
 
 // Preferred Timings
